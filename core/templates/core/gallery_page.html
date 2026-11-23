@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags media_tags marketing_tags %}
 {% block body_class %}page-gallery{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/guest-pages.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/guest-pages.css' %}?v=20261123-gallery">{% endblock %}
 
 {% block content %}
-<section class="section page-head">
+<section class="section page-head gallery-page__hero" data-scroll-hero>
   <div class="container container--narrow center">
-    {% include "includes/in_progress_note.html" %}
     <h1>Так это выглядит.<br>Без декораций и улучшений.</h1>
   </div>
   {% comment %}Слот Gallery hero: подтвердить горизонтальный кадр поляны в золотой час.{% endcomment %}
@@ -14,12 +13,12 @@
     {% if gallery_hero %}
       {% picture gallery_hero preset="gallery" alt="Поляна с домами" loading="eager" %}
     {% else %}
-      <img src="{% static 'img/about/aerial.webp' %}" alt="Территория глэмпинга с высоты" fetchpriority="high">
+      <img src="{% static 'img/house-clean-20261112/domik-1-figma-62.webp' %}" alt="Домик на территории «Лучшего сезона»" fetchpriority="high">
     {% endif %}
   </div>
 </section>
 
-<section class="section">
+<section class="section gallery-page__story" data-scroll-after-hero>
   <div class="container">
     <div class="container--narrow center guest-intro">
       <h2>С чего всё началось</h2>
@@ -45,7 +44,7 @@
   </div>
 </section>
 
-<section class="section" aria-label="Фотографии галереи">
+<section class="section gallery-page__photos" aria-label="Фотографии галереи">
   <div class="container">
     <div class="gallery-page__filters">
       {% for name, label, options in gallery_filters %}
@@ -60,10 +59,10 @@
       {% endfor %}
     </div>
     <div class="guest-filter-status">
-      <p role="status"><span data-chips-count="gallery">{{ gallery_items|length }}</span> фотографий</p>
+      <p role="status"><span data-chips-count="gallery">{{ gallery_items|length }}</span> <span data-forms="фотография|фотографии|фотографий">фотографий</span></p>
       <button type="button" class="filter-chip" data-chips-reset="season what house">Показать всё</button>
     </div>
-    <p class="center" data-chips-empty="gallery"{% if gallery_items %} hidden{% endif %}>На это сочетание кадров пока нет. Попробуйте снять один из фильтров</p>
+    <p class="gallery-page__empty center" data-chips-empty="gallery"{% if gallery_items %} hidden{% endif %}>На это сочетание кадров пока нет. Попробуйте снять один из фильтров</p>
     <ul class="mosaic mosaic--photos gallery" data-gallery data-chips-for="season what house" data-chips-result="gallery">
       {% for item in gallery_items %}
         <li class="mosaic__item{% if item.large %} mosaic__item--large{% endif %}" data-tags="" data-tags-season="{{ item.season }}" data-tags-what="{{ item.category }}" data-tags-house="{{ item.house.slug }}" data-reveal>
@@ -85,7 +84,7 @@
 </section>
 
 {% for title, lead, cards in gallery_sections %}
-<section class="section">
+<section class="section {% if forloop.first %}gallery-page__seasons{% else %}gallery-page__locations{% endif %}">
   <div class="container">
     <div class="guest-intro container--narrow center">
       <h2>{{ title }}</h2>
@@ -94,9 +93,9 @@
     <div class="guest-grid">
       {% for name, description, photo in cards %}
         <article class="guest-card">
-          <div class="guest-photo">
+          <div class="guest-photo"{% if not photo %} aria-hidden="true"{% endif %}>
             {% if photo.static_image %}<img src="{% static photo.static_image %}" alt="" loading="lazy">
-            {% else %}{% picture photo.image preset="card" alt="" %}{% endif %}
+            {% elif photo.image %}{% picture photo.image preset="card" alt="" %}{% endif %}
           </div>
           <h3>{{ name }}</h3>
           <p>{{ description }}</p>

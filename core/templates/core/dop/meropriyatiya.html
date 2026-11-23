@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags media_tags content_tags marketing_tags layout_tags %}
 {% block body_class %}page-dop page-events page-with-section-backgrounds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/events.css' %}?v=20261123-events-faq-aligned"><link rel="stylesheet" href="{% static 'css/upcoming-event.css' %}?v=20261121-reference"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-partners-faq">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/events.css' %}?v=20261123-november"><link rel="stylesheet" href="{% static 'css/upcoming-event.css' %}?v=20261121-reference"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-partners-faq">{% endblock %}
 
 {% block extra_js %}<script defer src="{% static 'js/events.js' %}?v=20261121"></script>{% endblock %}
 {% block content %}
@@ -50,11 +50,11 @@
     </div>
     <div data-chips-for="month">
       {% for month in calendar %}
-        <div class="season-calendar__month" data-tags="{{ month.key }}"{% if active_month != month.key %} hidden{% endif %}>
+        <div class="season-calendar__month{% if month.num == 11 %} season-calendar__month--november{% endif %}" data-tags="{{ month.key }}"{% if active_month != month.key %} hidden{% endif %}>
           <div class="season-calendar__overview">
             <div>{% if month.num == current_month %}<p class="season-calendar__current">сейчас</p>{% endif %}<h3>{{ month.name }}</h3></div>
             <ul class="season-calendar__highlights">{% for item in month.items %}<li>{{ item }}</li>{% endfor %}</ul>
-            <p class="season-calendar__weekends"><strong>{{ month.days_off }}</strong>{% if month.num == 11 %}выходных<br> в этом месяце{% else %}суббот и воскресений{% endif %}</p>
+            <p class="season-calendar__weekends"><strong>{{ month.days_off }}</strong>{% if month.num == 11 %}выходных<br>в этом месяце{% else %}суббот и воскресений{% endif %}</p>
           </div>
           {% if month.num == 11 %}<div class="season-calendar__holiday"><span>Праздники</span><strong>День народного единства</strong></div>{% endif %}
           <div class="season-calendar__activities">

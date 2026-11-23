@@ -34,7 +34,8 @@
     var pillars = !!carousel.closest('.about-pillars');
     // 06.10: «Наши ценности» листаются сами раз в 3 с — только в поле зрения,
     // без наведения мыши, касания и prefers-reduced-motion.
-    var auto = !!carousel.closest('.about-values');
+    var hero = carousel.hasAttribute('data-hero-carousel');
+    var auto = hero || !!carousel.closest('.about-values');
     var valuesNavigation = carousel.querySelector('[data-values-navigation]');
     var visible = !('IntersectionObserver' in window), hovered = false, touching = false;
     var instance = null;
@@ -61,7 +62,7 @@
       if (pillars && !small.matches) { dots.hidden = true; return; }
       dots.hidden = false;
       instance = new Swiper(carousel, {
-        slidesPerView: pillars ? 'auto' : 1, spaceBetween: 10, loop: pillars,
+        slidesPerView: pillars ? 'auto' : 1, spaceBetween: hero ? 0 : 10, loop: pillars,
         initialSlide: pillars ? Number(carousel.dataset.mobileStart || 0) : 0,
         rewind: auto,
         autoplay: auto && !reduced.matches ? {delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true} : false,
@@ -69,7 +70,7 @@
         grabCursor: true, simulateTouch: true,
         preventClicks: true, preventClicksPropagation: true,
         threshold: 6, watchOverflow: true,
-        breakpoints: pillars ? {} : {
+        breakpoints: pillars || hero ? {} : {
           700: {slidesPerView: 2, spaceBetween: 20},
           1000: {slidesPerView: 3, spaceBetween: 20}
         },

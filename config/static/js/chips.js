@@ -11,6 +11,7 @@
    Несколько имён в data-chips-for объединяют фильтры по И. Для отдельных
    наборов тегов используются data-tags-<имя>, для общего набора — data-tags.
 
+   data-chips-multiple разрешает выбрать несколько чипов, объединённых по И.
    Пустой data-chip — «всё». Выбор пишется в адрес (?season=summer), чтобы
    ссылкой можно было поделиться. Лишние элементы гаснут 0,2 с и скрываются.
    Поиск без учёта регистра и «ё/е», работает вместе с чипом. */
@@ -34,11 +35,13 @@
   }
 
   function apply(name, instant) {
-    var current = state[name] || { chip: "", query: "" };
+    var current = state[name];
     var group = document.querySelector('[data-chips="' + name + '"]');
     if (group) {
       Array.prototype.forEach.call(group.querySelectorAll("[data-chip]"), function (chip) {
-        chip.setAttribute("aria-pressed", chip.getAttribute("data-chip") === current.chip ? "true" : "false");
+        var value = chip.getAttribute("data-chip");
+        var pressed = value ? current.chips.includes(value) : !current.chips.length;
+        chip.setAttribute("aria-pressed", pressed ? "true" : "false");
       });
     }
     var shown = 0;
@@ -49,8 +52,8 @@
         if (!filter) return true;
         var tags = item.getAttribute("data-tags-" + key);
         if (tags === null) tags = item.getAttribute("data-tags");
-        return (!filter.chip || tags.split(/\s+/).indexOf(filter.chip) !== -1) &&
-          matchesQuery(item, filter.query);
+        var values = tags.split(/\s+/);
+        return filter.chips.every(function (chip) { return values.includes(chip); }) && matchesQuery(item, filter.query);
       });
       clearTimeout(item._chipTimer);
       if (match) {
@@ -111,22 +114,34 @@
     var known = Array.prototype.map.call(group.querySelectorAll("[data-chip]"), function (chip) {
       return chip.getAttribute("data-chip");
     });
+    var multiple = group.hasAttribute("data-chips-multiple");
     var initial = new URLSearchParams(window.location.search).get(name);
-    state[name] = { chip: known.indexOf(initial) !== -1 ? initial : (group.getAttribute("data-chips-default") || ""), query: "" };
+    var selected = multiple && initial ? initial.split(",") : [initial];
+    selected = selected.filter(function (value) { return known.includes(value); });
+    if (!selected.length) selected = [group.getAttribute("data-chips-default")];
+    state[name] = { chips: Array.from(new Set(selected.filter(Boolean))), query: "" };
     apply(name, true);
 
     group.addEventListener("click", function (event) {
       var chip = event.target.closest("[data-chip]");
       if (!chip || !group.contains(chip)) return;
-      state[name].chip = chip.getAttribute("data-chip");
+      var value = chip.getAttribute("data-chip");
+      var selected = state[name].chips;
+      if (!value || !multiple) {
+        state[name].chips = value ? [value] : [];
+      } else if (selected.includes(value)) {
+        state[name].chips = selected.filter(function (item) { return item !== value; });
+      } else {
+        selected.push(value);
+      }
       apply(name, false);
-      remember(name, state[name].chip);
+      remember(name, state[name].chips.join(","));
     });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-chips-search]"), function (input) {
     var name = input.getAttribute("data-chips-search");
-    state[name] = state[name] || { chip: "", query: "" };
+    state[name] = state[name] || { chips: [], query: "" };
     input.addEventListener("input", function () {
       state[name].query = norm(input.value);
       apply(name, true);
@@ -137,7 +152,7 @@
     button.addEventListener("click", function () {
       var names = button.getAttribute("data-chips-reset").split(/\s+/);
       names.forEach(function (name) {
-        state[name].chip = "";
+        state[name].chips = [];
         state[name].query = "";
         var input = document.querySelector('[data-chips-search="' + name + '"]');
         if (input) input.value = "";

@@ -1,25 +1,28 @@
 {% extends "base.html" %}
 {% load static marketing_tags content_tags wagtailcore_tags media_tags %}
 {% block body_class %}page-contacts{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/guest-pages.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/about.css' %}?v=20261123-map-olive"><link rel="stylesheet" href="{% static 'css/guest-pages.css' %}?v=20261123-contacts-slider">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/vendor/swiper-12.0.3.min.js' %}" defer></script><script src="{% static 'js/about.js' %}?v=20261123-contacts-slider" defer></script>{% endblock %}
 
 {% block content %}
 {% with s=settings.core.SiteSettings greeting="Здравствуйте! Хочу забронировать домик" %}
 {% firstof s.telegram_chat_url as telegram %}
 <section class="contacts-hero">
-  {% comment %}Слот BS Contacts hero: требуется согласованный кадр для первого экрана.{% endcomment %}
-  {% if contacts_hero %}
-    {% picture contacts_hero preset="hero" alt="" loading="eager" picture_class="contacts-hero__photo" %}
-  {% else %}
-    <div class="contacts-hero__photo"><img src="{% static 'video/about-hero-poster.webp' %}" alt="" fetchpriority="high"></div>
-  {% endif %}
-  <div class="container center">
+  <div class="about-carousel contacts-hero__carousel" data-about-carousel data-hero-carousel>
+    <ol class="about-track" data-about-track tabindex="0" aria-label="Фотографии глэмпинга">
+      <li>{% if contacts_hero %}{% picture contacts_hero preset="hero" alt="" loading="eager" %}{% else %}<img src="{% static 'video/about-hero-poster.webp' %}" alt="" fetchpriority="high">{% endif %}</li>
+      <li><img src="{% static 'img/territory/hero-house-900.webp' %}" alt="Домик на территории глэмпинга" loading="lazy"></li>
+      <li><img src="{% static 'img/about-20261103/story-terrace.webp' %}" alt="Терраса домика" loading="lazy"></li>
+    </ol>
+    <div class="about-dots" data-about-dots hidden aria-label="Выбор фотографии"></div>
+  </div>
+  <div class="container center contacts-hero__inner">
     <h1>Контакты</h1>
     <p class="section__lead">Свяжитесь с нами любым удобным способом</p>
     <nav class="split__actions guest-actions" aria-label="Разделы контактов">
-      <a class="btn btn--primary" href="tel:{{ s.phone|default:'+79912550837' }}">{{ s.phone_display|default:"+7 (991) 255-08-37" }}</a>
-      {% if s.telegram_chat_url %}<a class="btn btn--outline" href="{{ s.telegram_chat_url }}">Написать в Telegram</a>{% endif %}
-      <a class="btn btn--outline" href="https://yandex.ru/maps/?rtext=~54.726804,37.277633&amp;rtt=auto">Построить маршрут</a>
+      <a class="btn btn--primary" href="#contact-methods">Как связаться</a>
+      <a class="btn btn--outline" href="#contact-directions">Как добраться</a>
+      <a class="btn btn--outline" href="#contact-map">Карта</a>
     </nav>
   </div>
 </section>
@@ -123,7 +126,7 @@
   </div>
 </section>
 
-<section class="section" id="contact-directions">
+<section class="section contacts-directions" id="contact-directions">
   <div class="container">
     <h2>Как добраться</h2>
     <div class="guest-grid guest-grid--pair">

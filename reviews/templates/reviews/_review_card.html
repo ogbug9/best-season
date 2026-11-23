@@ -9,10 +9,10 @@
           {% endif %}
           {% if not review_filter %}<blockquote class="reviews__text"><p>{{ review.text|review_quote }}</p></blockquote>{% endif %}
           <p class="reviews__author">{{ review.author_name }}</p>
-          {% if review_filter and review.house or review_filter and review.source != "site" %}
-            <p class="reviews__meta">{% if review.house %}{{ review.house.title }}{% endif %}{% if review.house and review.source != "site" %} · {% endif %}{% if review.source != "site" %}{{ review.get_source_display }}{% endif %}</p>
-          {% endif %}
           {% if review_filter %}
+            {% if review.house or review.source != "site" and review.source != "other" %}
+              <p class="reviews__meta">{% if review.house %}<span class="reviews__house">{{ review.house.title }}</span>{% endif %}{% if review.source != "site" and review.source != "other" %}{% if review.house %} · {% endif %}{{ review.get_source_display }}{% endif %}</p>
+            {% endif %}
             {% if review.visit_date %}<p class="reviews__meta">{{ review.visit_date|date:"F Y" }}</p>{% endif %}
             {% if review.text|length > 440 %}
               <details class="guest-review">

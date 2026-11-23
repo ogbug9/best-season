@@ -80,9 +80,9 @@
 (function () {
   "use strict";
 
-  if (!document.body.classList.contains("page-home")) return;
-  var hero = document.querySelector(".hero");
-  var next = document.querySelector(".home-after-hero");
+  var home = document.body.classList.contains("page-home");
+  var hero = document.querySelector(home ? ".hero" : "[data-scroll-hero]");
+  var next = document.querySelector(home ? ".home-after-hero" : "[data-scroll-after-hero]");
   if (!hero || !next) return;
 
   var sliding = false;

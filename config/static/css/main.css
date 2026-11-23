@@ -4013,12 +4013,12 @@ body.page-promotions main > .offers-section { padding-top: 226px; padding-bottom
 .header__bar .header__paw {
   color: var(--c-cream);
 }
-.page-home .header__bar { background: var(--c-cream); }
-.page-home .header__bar .nav__link,
-.page-home .header__bar .header__phone,
-.page-home .header__bar .header__logo,
-.page-home .header__bar .header__name,
-.page-home .header__bar .header__paw {
+:is(.page-home, .page-contacts) .header__bar { background: var(--c-cream); }
+:is(.page-home, .page-contacts) .header__bar .nav__link,
+:is(.page-home, .page-contacts) .header__bar .header__phone,
+:is(.page-home, .page-contacts) .header__bar .header__logo,
+:is(.page-home, .page-contacts) .header__bar .header__name,
+:is(.page-home, .page-contacts) .header__bar .header__paw {
   color: var(--c-dark);
 }
 
