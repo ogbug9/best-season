@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
-{% block body_class %}page-dop page-partners{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/partners-page.css' %}?v=20261121-select-height">{% endblock %}
+{% block body_class %}page-dop page-partners page-with-section-backgrounds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/partners-page.css' %}?v=20261123-partners-faq"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-partners-faq">{% endblock %}
 
 {% block extra_js %}<script src="{% static 'js/partner-upload.js' %}" defer></script>{% endblock %}
 
@@ -79,7 +79,7 @@
     {% include "forms/request_form.html" with form=partner_form form_type="partner" title="сотрудничество" title_prefix="Предложить" lead="Обсудим вашу идею и поможем воплотить её в жизнь." submit_label="Отправить" %}
   </div>
 </section>
-<section class="section partner-faq"><div class="container">
+<section class="section partner-faq faq-reference" id="partner-faq"><div class="container">
   <h2 class="section__title section__title--center">Ответы на вопросы</h2>
   {% include "includes/faq_items.html" with faq=partner_faq %}
   <a class="btn btn--primary partner-faq__cta" href="#partner-form">Уточнить детали</a>

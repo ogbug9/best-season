@@ -1,0 +1,222 @@
+.page-with-section-backgrounds .page-content {
+  overflow-x: clip;
+}
+
+.page-with-section-backgrounds #main {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  /* Масштаб координат исходного кадра 1440 px. */
+  --art-unit: min(1px, 100vw / 1440);
+}
+
+.page-with-section-backgrounds #main::before,
+.page-with-section-backgrounds .t-food__pattern,
+.section-faq-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+
+.page-with-section-backgrounds #main::before,
+.page-with-section-backgrounds .t-food__pattern {
+  background-size: 100% auto;
+}
+
+.page-with-section-backgrounds #main::before {
+  /* Учитываем горизонтальный размах части рисунка, видимой ниже верха страницы. */
+  --art-unit: min(1px, (100vw - 24px) / 2506);
+  left: calc(50% - 140 * var(--art-unit));
+  top: 0;
+  width: calc(1396 * var(--art-unit));
+  aspect-ratio: 1396 / 280;
+  background-image: url("../img/home-backgrounds/section-shared-top.webp");
+}
+
+.page-with-section-backgrounds .t-food {
+  position: relative;
+}
+
+.page-with-section-backgrounds .t-food__pattern {
+  left: calc(50% + 342 * var(--art-unit));
+  top: 0;
+  width: min(calc(1040 * var(--art-unit)), calc(50% - 342 * var(--art-unit) - 12px));
+  aspect-ratio: 1040 / 1036;
+  background-image: url("../img/home-backgrounds/section-territory-food.webp");
+}
+
+.section-faq-art {
+  position: relative;
+}
+
+.section-faq-art::before {
+  inset: 0 max(12px, calc((100% - 1880px) / 2));
+  background: var(--faq-art) center / contain no-repeat;
+}
+
+.page-nearby .faq-section { --faq-art: url("../img/home-backgrounds/section-nearby-faq.svg"); }
+
+/* Непрозрачная поверхность сохраняет исходные цвета кнопок и состояний. */
+.site.page-with-section-backgrounds #main :is(.btn--outline, .btn--ghost) {
+  --outline-surface: var(--c-cream);
+  background-color: var(--outline-surface);
+}
+
+.site.page-with-section-backgrounds #main :where(.t-cta) .btn--outline {
+  --outline-surface: var(--t-band-light);
+}
+
+.site.page-with-section-backgrounds #main :where(.scenario__actions, .form, .t-place) .btn--outline {
+  --outline-surface: var(--c-white);
+}
+
+.site.page-with-section-backgrounds #main :is(.btn--outline, .btn--ghost):focus-visible {
+  background-color: color-mix(in srgb, #8ca8fb 30%, var(--outline-surface));
+}
+
+.site.page-with-section-backgrounds #main :is(.btn--outline, .btn--ghost):is(:active, .is-pressed):not(:where(:disabled, [aria-disabled="true"], .is-loading, .is-success, [data-state="loading"], [data-state="success"])) {
+  background-color: var(--button-pressed-bg);
+}
+
+.site.page-with-section-backgrounds #main :is(.btn--outline, .btn--ghost):is(:disabled, [aria-disabled="true"]):not(:where(.is-loading, .is-success, [data-state="loading"], [data-state="success"])) {
+  background-color: #e0d9c9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site.page-with-section-backgrounds #main :is(.btn--outline, .btn--ghost):hover:not(:where(:active, :focus-visible, :disabled, [aria-disabled="true"], .is-pressed, .is-loading, .is-success, [data-state="loading"], [data-state="success"])) {
+    background-color: #e5d0c0;
+  }
+}
+
+.page-with-section-backgrounds :is(.t-food__tabs, .pn-guide) .filter-chip:not(:where(.is-active, [aria-pressed="true"], :hover)),
+.page-with-section-backgrounds .pn-reset {
+  background-color: var(--c-cream);
+}
+
+.page-with-section-backgrounds .pn-guide .filter-chip:not(:where(.is-active, [aria-pressed="true"])):hover {
+  background-color: var(--c-cream);
+}
+
+.page-with-section-backgrounds :is(#event-form, #partner-form) .form {
+  background-color: var(--c-white);
+}
+
+@media (max-width: 699px) {
+  .page-with-section-backgrounds #main::before {
+    --art-unit: calc((100vw - 24px) / 1390);
+    left: calc(12px - 5 * var(--art-unit));
+    top: var(--header-h);
+    opacity: .8;
+  }
+
+  .page-with-section-backgrounds .t-food__pattern {
+    left: auto;
+    right: 12px;
+    width: 47vw;
+    opacity: .75;
+  }
+
+  .section-faq-art::before { opacity: .68; }
+}
+
+/* Боковые контуры выходят за секцию. Нижний рисуется только до начала подвала. */
+.faq-reference :is(.faq, .faq-reference__questions) {
+  position: relative;
+  --faq-unit: min(1px, 100vw / 1440);
+  --faq-art-top: calc(var(--faq-source-y) * var(--faq-unit));
+  --faq-art-width: calc(var(--faq-source-width) * var(--faq-unit));
+}
+
+.faq-reference :is(.faq, .faq-reference__questions)::before,
+.faq-reference--tail :is(.faq, .faq-reference__questions)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: calc(50% + var(--faq-source-x) * var(--faq-unit));
+  width: var(--faq-art-width);
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+}
+
+.faq-reference :is(.faq, .faq-reference__questions)::before {
+  top: var(--faq-art-top);
+  aspect-ratio: var(--faq-source-width) / var(--faq-source-height);
+  background-image: var(--faq-side-art);
+}
+
+.faq-reference--tail :is(.faq, .faq-reference__questions)::after {
+  top: 0;
+  bottom: calc(-1 * var(--faq-footer-gap));
+  background-image: var(--faq-tail-art);
+  background-position: center var(--faq-art-top);
+}
+
+:is(.t-faq, .houses-faq, .promotions-faq) {
+  --faq-source-x: -1109;
+  --faq-source-y: -729.129;
+  --faq-source-width: 2657;
+  --faq-source-height: 1387;
+}
+
+.promotions-faq { --faq-side-art: url("../img/home-backgrounds/section-promotions-faq.svg"); }
+
+.houses-faq {
+  --faq-side-art: url("../img/home-backgrounds/section-houses-faq.svg");
+}
+
+:is(.page-houses, .page-promotions) #main:has(:is(.houses-faq, .promotions-faq).faq-reference) {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+:is(.page-houses, .page-promotions) .page-content:has(:is(.houses-faq, .promotions-faq).faq-reference) { overflow-x: clip; }
+
+/* Отключаем прежний мобильный фон секции, оставляя один слой у списка. */
+:is(.page-houses .houses-faq, .page-promotions .promotions-faq).faq-reference::before { content: none; }
+
+.t-faq {
+  --faq-side-art: url("../img/home-backgrounds/section-territory-faq.svg");
+  --faq-tail-art: url("../img/home-backgrounds/section-territory-faq-tail.svg");
+  --faq-footer-gap: 137.4px;
+}
+
+:is(.things-faq, .events-faq, .partner-faq) {
+  --faq-source-x: -1150;
+  --faq-source-y: -868;
+  --faq-source-width: 2698;
+}
+.things-faq {
+  --faq-source-height: 1330;
+  --faq-side-art: url("../img/home-backgrounds/section-things-faq.svg");
+  --faq-tail-art: url("../img/home-backgrounds/section-things-faq-tail.svg");
+  --faq-footer-gap: 0px;
+}
+@media (min-width: 900px) { .things-faq { --faq-footer-gap: 100px; } }
+
+.events-faq {
+  --faq-source-height: 1330;
+  --faq-side-art: url("../img/home-backgrounds/section-events-faq.svg");
+  --faq-footer-gap: clamp(24px, 3.2vw, 46px);
+}
+
+.partner-faq {
+  --faq-source-height: 1330;
+  --faq-side-art: url("../img/home-backgrounds/section-partners-faq.svg");
+}
+
+@media (max-width: 699px) {
+  .faq-reference :is(.faq, .faq-reference__questions) {
+    --faq-unit: calc((100vw - 32px) / var(--faq-source-width));
+  }
+  .t-faq.faq-reference { --faq-footer-gap: 32px; }
+  .t-faq.faq-reference .faq { --faq-art-top: -180px; }
+  .faq-reference :is(.faq, .faq-reference__questions)::before,
+  .faq-reference--tail :is(.faq, .faq-reference__questions)::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}

@@ -201,6 +201,7 @@
   padding: 10px 16px;
 }
 
+.page-events main .events-faq { padding-bottom: var(--faq-footer-gap); }
 .events-faq .container { max-width: 1000px; }
 .page-events main .events-faq .section__title { margin-bottom: clamp(24px, 3vw, 40px); }
 .events-faq details + details { margin-top: 20px; }
@@ -273,8 +274,11 @@
 
 @media (min-width: 1200px) {
   .page-events main .events-faq {
-    padding-block: 34px 58px;
+    padding-top: 120px;
+    --faq-footer-gap: 58px;
   }
+
+  .page-events main .events-faq .section__title { margin-bottom: 62px; }
 
   .events-intro h2 { line-height: 57px; }
   .events-intro h2 span { display: block; }

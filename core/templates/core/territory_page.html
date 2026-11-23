@@ -2,8 +2,8 @@
 {% load static content_tags %}
 {% load wagtailcore_tags media_tags territory_tags layout_tags marketing_tags %}
 
-{% block body_class %}page-territory{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/territory.css' %}?v=20261121-activity-cards">{% endblock %}
+{% block body_class %}page-territory page-with-section-backgrounds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/territory.css' %}?v=20261123-faq-layers"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-territory-food">{% endblock %}
 
 {% block content %}
 {% with s=settings.core.SiteSettings %}{% firstof s.telegram_chat_url s.telegram_url as telegram %}
@@ -159,7 +159,7 @@
 {% endif %}
 
 {% if faq %}
-<section class="section t-faq" aria-labelledby="faq-title">
+<section class="section t-faq faq-reference faq-reference--tail" aria-labelledby="faq-title">
   <div class="container">
     <h2 class="t-big-title" id="faq-title">Ответы на вопросы</h2>
     {% include "includes/faq_items.html" %}

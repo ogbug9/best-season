@@ -178,43 +178,14 @@ body.page-territory main > .t-hero { padding-top: calc(var(--s-4) + var(--header
 .t-activities__more { margin: 0; text-align: center; }
 .site .t-activities__more .btn { width: 224px; min-width: 0; min-height: 52px; padding: 0; font-size: 20px; }
 
-/* ---------- Контуры из макета, привязанные к секциям ---------- */
-.page-territory .t-food__pattern { display: none; }
 @media (min-width: 900px) {
-  body.page-territory #main { isolation: isolate; }
   .page-territory .footer { position: relative; isolation: isolate; overflow: clip; }
-  .page-territory :is(.t-hero, .t-food) { position: relative; }
-  .page-territory .t-hero::before,
-  .page-territory .t-food__pattern {
-    display: block;
-    position: absolute;
-    z-index: -1;
-    inset-inline: 0;
-    pointer-events: none;
-    background-repeat: no-repeat;
-  }
-  .page-territory .t-hero::before {
-    content: "";
-    top: 0;
-    height: 885px;
-    background-image: url("../img/home-backgrounds/territory-hero-pattern.svg");
-    background-position: min(calc(50% + 402px), calc(100% + 615px)) -981px;
-    background-size: 1866px 1866px;
-  }
-  .page-territory .t-food__pattern {
-    /* Позиция по потоку привязана к заголовку, даже когда видео скрыто. */
-    margin-top: -452px;
-    height: 1271px;
-    background-image: url("../img/home-backgrounds/territory-food-pattern.svg");
-    background-position: min(calc(50% + 746px), calc(100% + 662px)) 0;
-    background-size: 1272px 1271px;
-  }
   .page-territory .footer .home-bg__layer--footer { display: none; }
   .page-territory .home-bg__layer--page-footer { --x: 7px; --y: -131.3px; --w: 1697px; --h: 1697px; }
 }
 
 /* ---------- Ответы на вопросы ---------- */
-.t-faq { padding: 5px 0 137.4px; }
+.t-faq { padding: 5px 0 var(--faq-footer-gap); }
 .t-faq .t-big-title { margin-bottom: 36.9px; }
 .t-faq .faq__answer p + p { margin-top: 0; }
 
@@ -322,7 +293,7 @@ body.page-territory main > .t-hero { padding-top: calc(var(--s-4) + var(--header
 
   .t-activities .territory__chips { justify-content: flex-start; }
   .t-activities__more .btn { width: 100%; min-height: 48px; font-size: 16px; }
-  .t-faq { padding-bottom: 60px; }
+  .t-faq { --faq-footer-gap: 32px; }
   .t-faq .t-big-title { margin-bottom: 24px; }
 }
 @media (max-width: 374px) {

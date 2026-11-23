@@ -6,18 +6,12 @@
 
 .things-head { padding-bottom: 56.5px; }
 /* Общий отступ первой секции (main.css) даёт 139 px; в макете заголовок ниже. */
-/* Перед заголовком стоит слой фона, поэтому отступ под шапкой задаём самому заголовку. */
 body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--header-h) + var(--s-6)); }
 @media (min-width: 700px) { body.page-scenarios main > .things-head { padding-top: 202px; } }
 .things-head h1 { margin: 0; text-align: center; }
 
-/* Фон: узор у шапки тот же, что на «Территории» (вырезан из макета 1:1), подвал — свой узор макета. */
 @media (min-width: 900px) {
-  body.page-scenarios #main { position: relative; isolation: isolate; overflow-x: clip; }
   .page-scenarios .footer { position: relative; isolation: isolate; overflow: clip; }
-  .page-scenarios .home-bg { display: block; position: absolute; inset: 0; pointer-events: none; user-select: none; }
-  .page-scenarios .home-bg__layer { position: absolute; z-index: -1; left: calc(50% - 720px + var(--x)); top: var(--y); width: var(--w); height: var(--h); max-width: none; }
-  .page-scenarios .home-bg__layer--territory-top { --x: 189px; --y: -981px; --w: 1866px; --h: 1866px; }
   .page-scenarios .footer .home-bg__layer--footer { display: none; }
   .page-scenarios .home-bg__layer--page-footer { --x: 7px; --y: 40.5px; --w: 1697px; --h: 1697px; }
 }
@@ -35,6 +29,7 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
 .site .things-title { margin: 0 0 17.8px; text-align: center; font-size: 40px; line-height: 44px; font-weight: 400; color: var(--c-olive); }
 .site .things-title--dark { color: var(--c-dark); }
 .things-faq .faq { max-width: 1000px; margin-inline: auto; }
+
 @media (max-width: 899px) {
   .site .things-faq .faq__item .faq__question { min-height: 44px; padding: 10px; font-size: 14px; line-height: 17px; }
   .site .things-faq .faq__item .faq__answer { padding: 16px 10px; font-size: 14px; line-height: 20px; }
@@ -225,7 +220,7 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
 .site .things-stay__actions .btn--outline { width: 252px; }
 .site .things-stay__map { min-height: 35px; margin-top: 6px; padding: 5px 15px; font-size: 16px; line-height: 1.2; text-align: center; }
 
-.things-faq { padding-bottom: 0; }
+.things-faq { padding-bottom: var(--faq-footer-gap); }
 @media (min-width: 1300px) {
   .things-stay .things-title { margin-bottom: 18.36px; }
   .things-stay__chips .filter-chip { display: inline-grid; place-items: center; text-align: center; line-height: 22px; }
@@ -233,13 +228,6 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
   .things-stay__chips [data-chip="events"] { width: 179.27px; }
   .things-stay__chips [data-chip="nearby"] { width: 221.27px; }
   .things-stay__chips :is([data-chip="active"], [data-chip="nearby"]) span { max-width: 112px; }
-}
-@media (min-width: 900px) {
-  .things-faq {
-    background: url("../img/things/faq-top.svg") center -62px / 1440px 780px no-repeat,
-                url("../img/things/faq-bottom.svg") center bottom / 1440px 208px no-repeat;
-    padding-bottom: 100px;
-  }
 }
 @media (max-width: 1299px) {
   .page-scenarios :is(.things-hook, .scenario, .things-stay, .things-faq .home-desktop-copy) br { display: none; }

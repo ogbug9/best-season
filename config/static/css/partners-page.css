@@ -7,7 +7,6 @@
 .page-partners main > .section.page-head { padding-top: 194px; padding-bottom: 65.5px; text-align: center; }
 .page-partners .page-head h1 { margin: 0; }
 .page-partners .header:not(.header--scrolled) .header__bar { box-shadow: none; }
-.page-partners .page-head { background: url("../img/home-backgrounds/fon-partners-head.svg") right top / 100% auto no-repeat; }
 .page-partners main h2:not(.form__title) {
   margin: 0;
   color: inherit;
@@ -170,11 +169,6 @@
   line-height: 20px;
   font-weight: 400;
 }
-.page-partners .partner-faq {
-  background: url("../img/home-backgrounds/fon-partners-faq.svg#top") center top / 100% auto no-repeat,
-              url("../img/home-backgrounds/fon-partners-faq.svg#bottom") right bottom / 100% auto no-repeat;
-}
-
 .page-partners .footer {
   padding-top: 43px;
   background: url("../img/home-backgrounds/fon-partners-footer.svg") right bottom / 100% auto no-repeat;
@@ -200,7 +194,6 @@
 }
 
 @media (max-width: 899px) {
-  .page-partners .page-head { background-size: max(100%, 720px) auto; }
   .page-partners .footer { background-size: max(100%, 600px) auto; }
   .page-partners main > .section.page-head { padding-top: 124px; padding-bottom: 32px; }
   .partner-intro__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -235,9 +228,3 @@
   .page-partners .partner-faq .faq__item .faq__question { min-height: 44px; padding: 10px 14px; font-size: 16px; line-height: 21px; }
   .page-partners .partner-faq .faq__item .faq__answer { padding: 16px 14px; font-size: 15px; line-height: 20px; }
 }
-
-/* Декор принадлежит блоку FAQ, а не состоянию отдельного ответа. */
-.page-partners .partner-faq { position: relative; isolation: isolate; background: none; }
-.page-partners .partner-faq::before { content: ""; position: absolute; inset: -60px 0; z-index: -1; pointer-events: none; background: url("../img/home-backgrounds/fon-partners-faq.svg#top") center top / 1440px auto no-repeat, url("../img/home-backgrounds/fon-partners-faq.svg#bottom") center bottom / 1440px auto no-repeat; mask-image: linear-gradient(transparent, #000 60px, #000 calc(100% - 60px), transparent); }
-.page-partners .page-head { background-size: 1440px auto; background-position: center top; }
-@media(max-width:899px) { .page-partners .partner-faq::before { background-size: 900px auto; } }

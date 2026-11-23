@@ -3,8 +3,8 @@
 {% load static wagtailcore_tags media_tags layout_tags l10n %}
 
 {% block title %}Интересное рядом — Лучший сезон{% endblock %}
-{% block body_class %}page-nearby{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/nearby-routes.css' %}?v=20261121-guide-type"><link rel="stylesheet" href="{% static 'css/nearby-events-backgrounds.css' %}?v=20261121-shared-footer">{% endblock %}
+{% block body_class %}page-nearby page-with-section-backgrounds{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/nearby-routes.css' %}?v=20261121-guide-type"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-header">{% endblock %}
 
 {% block content %}
 <section class="pn-hero">
@@ -145,7 +145,7 @@
   <a class="btn btn--primary" href="https://t.me/best_season_bs" target="_blank" rel="noopener">Перейти в Telegram</a>
 </aside>
 
-<section class="section faq-section" aria-labelledby="nearby-faq-title">
+<section class="section faq-section section-faq-art" aria-labelledby="nearby-faq-title">
   <div class="container container--narrow"><h2 class="section__title section__title--center" id="nearby-faq-title">Ответы на вопросы</h2>{% include "includes/faq_items.html" with faq=nearby_faq faq_open=False %}</div>
 </section>
 {% endblock %}

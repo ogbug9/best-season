@@ -10,6 +10,8 @@
 
 {% block body_class %}page-houses{% endblock %}
 
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-houses-faq">{% endblock %}
+
 {% block content %}
 
 <section class="section section--pattern houses-catalog">
@@ -119,7 +121,7 @@
   такой же, как между рядом домиков и заголовком «Доп услуги»: 80.
 {% endcomment %}
 {% if faq %}
-<section class="section houses-faq">
+<section class="section houses-faq faq-reference" id="houses-faq">
   <div class="container">
     <h2 class="section__title section__title--center"><span class="home-desktop-copy">{% cms_text "house_index_page-aec7a4625e64" %}</span><span class="home-mobile-copy">{% cms_text "house_index_page-e3fa138ad417" %}<br>{% cms_text "house_index_page-cb6e474f34f1" %}</span></h2>
     {% include "includes/faq_items.html" with faq_layout="catalog_faq" %}
