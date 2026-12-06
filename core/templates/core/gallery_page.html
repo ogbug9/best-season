@@ -1,128 +1,96 @@
-{% extends "base.html" %}
-{% load static wagtailcore_tags media_tags marketing_tags %}
-{% block body_class %}page-gallery{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/guest-pages.css' %}?v=20261123-gallery">{% endblock %}
+{% extends "core/reference_base.html" %}
+{% load static wagtailcore_tags media_tags marketing_tags reference_pages %}
+{% block body_class %}page-gallery ref-page ref-page--photo ref-gallery{% endblock %}
 
 {% block content %}
-<section class="section page-head gallery-page__hero" data-scroll-hero>
-  <div class="container container--narrow center">
-    <h1>Так это выглядит.<br>Без декораций и улучшений.</h1>
-  </div>
-  {% comment %}Слот Gallery hero: подтвердить горизонтальный кадр поляны в золотой час.{% endcomment %}
-  <div class="guest-photo guest-photo--wide">
-    {% if gallery_hero %}
-      {% picture gallery_hero preset="gallery" alt="Поляна с домами" loading="eager" %}
-    {% else %}
-      <img src="{% static 'img/house-clean-20261112/domik-1-figma-62.webp' %}" alt="Домик на территории «Лучшего сезона»" fetchpriority="high">
-    {% endif %}
+{% reference_gallery as design %}
+<section class="ref-cover" data-scroll-hero>
+  {% if page.hero_image %}<div class="ref-cover__image">{% picture page.hero_image preset="hero" alt=page.hero_alt loading="eager" %}</div>
+  {% else %}<img class="ref-cover__image" src="{% static 'img/reference-pages/gallery-hero.webp' %}" alt="" width="1440" height="800" fetchpriority="high">{% endif %}
+  <div class="ref-cover__body ref-width">
+    <h1>{{ page.display_heading|default:"Так это выглядит"|linebreaksbr }}</h1>
+    <p>Без декораций и улучшений</p>
   </div>
 </section>
 
-<section class="section gallery-page__story" data-scroll-after-hero>
-  <div class="container">
-    <div class="container--narrow center guest-intro">
-      <h2>С чего всё началось</h2>
-      <p>Морские контейнеры. Они успели поездить по всему свету, прежде чем остановиться на этой поляне. Мы утеплили их, вставили окна во всю стену и пристроили террасы — и теперь изнутри ни за что не догадаться, с чего всё начиналось.</p>
-    </div>
-    {% comment %}Слоты Gallery archive и Gallery today: нужны подтверждённые снимки одного контейнера.{% endcomment %}
-    <div class="guest-grid guest-grid--pair">
-      <figure>
-        <div class="guest-photo">
-          {% if gallery_archive %}{% picture gallery_archive preset="gallery" alt="" %}
-          {% else %}<img src="{% static 'img/territory/hero-field-600.webp' %}" alt="" loading="lazy">{% endif %}
+{% if page.show_history != False %}
+<section class="ref-width ref-gallery-history" style="--width: 1200px" data-scroll-after-hero>
+  <div class="ref-gallery-history__photos">
+    <figure>
+      {% if gallery_archive %}{% picture gallery_archive preset="gallery" alt="Контейнер на поляне" %}
+      {% else %}<img src="{% static 'img/reference-pages/gallery-before.webp' %}" width="600" height="360" alt="Контейнер на поляне" loading="lazy">{% endif %}
+      <figcaption>{{ page.archive_caption|default:"Контейнер на поляне, 2024 г." }}</figcaption>
+    </figure>
+    <figure>
+      {% if gallery_today %}{% picture gallery_today preset="gallery" alt="Домик после реконструкции" %}
+      {% else %}<img src="{% static 'img/reference-pages/gallery-today.webp' %}" width="600" height="360" alt="Домик после реконструкции" loading="lazy">{% endif %}
+      <figcaption>{{ page.today_caption|default:"Он же сегодня" }}</figcaption>
+    </figure>
+  </div>
+  <div class="ref-gallery-history__copy">
+    <h2>С чего всё началось</h2>
+    <p>Морские контейнеры. Они успели поездить по всему свету, прежде чем остановиться на этой поляне.</p>
+    <p>Мы утеплили их, вставили окна во всю стену и пристроили террасы — и теперь изнутри ни за что не догадаться, с чего всё начиналось.</p>
+  </div>
+</section>
+{% endif %}
+
+<section class="ref-width ref-gallery__canvas" style="--width: 1240px" aria-labelledby="gallery-title"{% if page.show_history == False %} data-scroll-after-hero{% endif %}>
+  <div class="ref-gallery__filters">
+    <h2 id="gallery-title">Фотогалерея</h2>
+    <p>Отметьте, что хочется посмотреть,<br class="ref-desktop-break"> и выберите нужные фильтры.<br class="ref-desktop-break"> Наша галерея покажет фотографии, относящиеся к определённой тематике.</p>
+    {% for name, label, options in gallery_filters %}
+      <div class="ref-gallery__filter">
+        <p id="filter-{{ name }}">{{ label }}</p>
+        <div class="ref-gallery__chips" data-chips="{{ name }}" role="group" aria-labelledby="filter-{{ name }}">
+          <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Все</button>
+          {% for value, option in options %}<button type="button" class="filter-chip" data-chip="{{ value }}" aria-pressed="false">{{ option }}</button>{% endfor %}
+          {% if name == "what" %}{% for value, option in gallery_legacy_categories %}<button type="button" class="filter-chip" data-chip="{{ value }}" aria-pressed="false" hidden>{{ option }}</button>{% endfor %}{% endif %}
         </div>
-        <figcaption>{% if gallery_archive %}Контейнер на поляне, 2024 г.{% else %}Поляна зимой{% endif %}</figcaption>
-      </figure>
-      <figure>
-        <div class="guest-photo">
-          {% if gallery_today %}{% picture gallery_today preset="gallery" alt="" %}
-          {% else %}<img src="{% static 'img/territory/hero-house-900.webp' %}" alt="" loading="lazy">{% endif %}
-        </div>
-        <figcaption>{% if gallery_archive and gallery_today %}Он же сегодня{% else %}Домик глэмпинга{% endif %}</figcaption>
-      </figure>
-    </div>
+      </div>
+    {% endfor %}
+    <button type="button" class="btn btn--outline ref-button" data-chips-reset="season what house">Сбросить фильтры</button>
+    <p class="visually-hidden" role="status"><span data-chips-count="gallery">9</span> <span data-forms="фотография|фотографии|фотографий">фотографий</span></p>
+  </div>
+  <p class="ref-gallery__empty" data-chips-empty="gallery" hidden>По этому сочетанию фильтров фотографий пока нет.</p>
+  <ul class="ref-list ref-gallery__grid" data-gallery data-chips-for="season what house" data-chips-result="gallery">
+    {% for image, alt, season, category in design.featured %}
+    {% static 'img/reference-pages/gallery-'|add:image|add:'.webp' as photo_url %}
+    <li class="ref-gallery__tile ref-gallery__tile--{{ image }}" data-tags="" data-tags-season="{{ season }}" data-tags-what="{{ category }}" data-tags-house="">
+      <a href="{{ photo_url }}" data-gallery-item data-full="{{ photo_url }}" data-caption="{{ alt }}"><img src="{{ photo_url }}" alt="{{ alt }}" loading="lazy"></a>
+    </li>
+    {% endfor %}
+    {% for item in gallery_items %}
+    <li class="ref-gallery__tile" data-filtered-only hidden data-tags="" data-tags-season="{{ item.season }}" data-tags-what="{{ item.category }}" data-tags-house="{{ item.house.slug }}">
+      {% if item.static_image %}
+        {% static item.static_image as photo_url %}
+        <a href="{{ photo_url }}" data-gallery-item data-full="{{ photo_url }}" data-caption="{{ item.alt }}"><img src="{{ photo_url }}" alt="{{ item.alt }}" loading="lazy"></a>
+      {% else %}
+        <a href="{% full_image_url item.image 'jpeg' %}" data-gallery-item data-full="{% full_image_url item.image %}" data-caption="{{ item.alt }}"{% if item.house %} data-link="{% pageurl item.house %}" data-link-label="Смотреть {{ item.house.title }}"{% endif %}>{% picture item.image preset="gallery" alt=item.alt %}</a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="ref-width ref-section ref-gallery__seasons ref-center" style="--width: 1180px">
+  <h2 class="ref-olive">Сезон по сезонам</h2>
+  <p>Поляна одна, но зимой и летом вы побываете как будто в разных местах.</p>
+  <div class="ref-gallery__season-grid">
+    {% for title, description in design.seasons %}
+    <article><div class="ref-gallery__season-placeholder" aria-hidden="true"></div><h3>{{ title }}</h3><p>{{ description }}</p></article>
+    {% endfor %}
   </div>
 </section>
 
-<section class="section gallery-page__photos" aria-label="Фотографии галереи">
-  <div class="container">
-    <div class="gallery-page__filters">
-      {% for name, label, options in gallery_filters %}
-        <div class="guest-filter">
-          <p id="filter-{{ name }}">{{ label }}</p>
-          <div class="chips" data-chips="{{ name }}" role="group" aria-labelledby="filter-{{ name }}">
-            <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Все</button>
-            {% for value, option in options %}<button type="button" class="filter-chip" data-chip="{{ value }}" aria-pressed="false">{{ option }}</button>{% endfor %}
-            {% if name == "what" %}{% for value, option in gallery_legacy_categories %}<button type="button" class="filter-chip" data-chip="{{ value }}" hidden>{{ option }}</button>{% endfor %}{% endif %}
-          </div>
-        </div>
-      {% endfor %}
-    </div>
-    <div class="guest-filter-status">
-      <p role="status"><span data-chips-count="gallery">{{ gallery_items|length }}</span> <span data-forms="фотография|фотографии|фотографий">фотографий</span></p>
-      <button type="button" class="filter-chip" data-chips-reset="season what house">Показать всё</button>
-    </div>
-    <p class="gallery-page__empty center" data-chips-empty="gallery"{% if gallery_items %} hidden{% endif %}>На это сочетание кадров пока нет. Попробуйте снять один из фильтров</p>
-    <ul class="mosaic mosaic--photos gallery" data-gallery data-chips-for="season what house" data-chips-result="gallery">
-      {% for item in gallery_items %}
-        <li class="mosaic__item{% if item.large %} mosaic__item--large{% endif %}" data-tags="" data-tags-season="{{ item.season }}" data-tags-what="{{ item.category }}" data-tags-house="{{ item.house.slug }}" data-reveal>
-          {% if item.static_image %}
-            {% static item.static_image as photo_url %}
-            <a class="gallery__link" href="{{ photo_url }}" data-gallery-item data-full="{{ photo_url }}" data-caption="{{ item.alt }}">
-              <img src="{{ photo_url }}" alt="{{ item.alt }}" loading="lazy">
-            </a>
-          {% else %}
-          <a class="gallery__link" href="{% full_image_url item.image 'jpeg' %}" data-gallery-item data-full="{% full_image_url item.image %}"
-             data-caption="{{ item.alt }}"{% if item.house %} data-link="{% pageurl item.house %}" data-link-label="Смотреть {{ item.house.title }}"{% endif %}>
-            {% picture item.image preset="gallery" alt=item.alt %}
-          </a>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
+<section class="ref-width ref-section ref-center ref-final" style="--width: 760px">
+  <h2 class="ref-olive">Остальное<br>лучше посмотреть вживую</h2>
+  <p>Мы показали всё, что помещается в кадр.<br class="ref-desktop-break"> Запах сена, треск дров и вечерние разговоры у костра<br class="ref-desktop-break"> в объектив не лезут — за ними придётся приехать.</p>
+  <div class="ref-actions ref-actions--center">
+    <button type="button" class="btn btn--primary ref-button" data-booking-open data-entry-point="7" data-entry-page="gallery">Свободные даты</button>
+    {% if houses_index %}<a class="btn btn--outline ref-button" href="{% pageurl houses_index %}">Посмотреть домики</a>{% endif %}
   </div>
+  {% if telegram_url %}<div class="ref-actions ref-actions--center"><a class="btn btn--outline ref-button" href="{% marketing_url telegram_url 'gallery_page' %}" rel="noopener" target="_blank">Больше фото в Telegram</a></div>{% endif %}
 </section>
-
-{% for title, lead, cards in gallery_sections %}
-<section class="section {% if forloop.first %}gallery-page__seasons{% else %}gallery-page__locations{% endif %}">
-  <div class="container">
-    <div class="guest-intro container--narrow center">
-      <h2>{{ title }}</h2>
-      <p>{{ lead }}</p>
-    </div>
-    <div class="guest-grid">
-      {% for name, description, photo in cards %}
-        <article class="guest-card">
-          <div class="guest-photo"{% if not photo %} aria-hidden="true"{% endif %}>
-            {% if photo.static_image %}<img src="{% static photo.static_image %}" alt="" loading="lazy">
-            {% elif photo.image %}{% picture photo.image preset="card" alt="" %}{% endif %}
-          </div>
-          <h3>{{ name }}</h3>
-          <p>{{ description }}</p>
-        </article>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endfor %}
-
-<section class="section section--deep">
-  <div class="container container--narrow center">
-    <h2>Остальное лучше посмотреть вживую.</h2>
-    <p>Мы показали всё, что помещается в кадр. Запах сена, треск дров и вечерние разговоры у костра в объектив не лезут — за ними придётся приехать.</p>
-    <div class="split__actions gallery-page__actions">
-      <button type="button" class="btn btn--primary" data-booking-open data-entry-point="7" data-entry-page="gallery">Свободные даты</button>
-      {% if houses_index %}<a class="btn btn--outline" href="{% pageurl houses_index %}">Посмотреть домики</a>{% endif %}
-      {% if telegram_url %}<a class="btn btn--outline" href="{% marketing_url telegram_url 'gallery_page' %}" rel="noopener" target="_blank">Больше фото в Telegram</a>{% endif %}
-    </div>
-  </div>
-</section>
-
-<dialog class="lightbox" data-lightbox aria-label="Просмотр фото">
-  <button type="button" class="lightbox__close" data-lightbox-close aria-label="Закрыть">×</button>
-  <button type="button" class="lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="Предыдущее фото"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="none" stroke-width="1"/><polyline class="lightbox__chevron" points="22.5,14 16.5,20 22.5,26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <img class="lightbox__image" data-lightbox-image alt="">
-  <button type="button" class="lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="Следующее фото"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="none" stroke-width="1"/><polyline class="lightbox__chevron" points="17.5,14 23.5,20 17.5,26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <p class="lightbox__caption"><span data-lightbox-caption></span> <span class="lightbox__counter" data-lightbox-counter></span> <a class="btn btn--primary lightbox__link" data-lightbox-link hidden></a></p>
-</dialog>
+{% include "core/includes/reference_lightbox.html" %}
 {% endblock %}

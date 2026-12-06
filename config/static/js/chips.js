@@ -47,7 +47,10 @@
     var shown = 0;
     Array.prototype.forEach.call(document.querySelectorAll('[data-chips-for~="' + name + '"] [data-tags]'), function (item) {
       var names = item.closest("[data-chips-for]").getAttribute("data-chips-for").split(/\s+/);
-      var match = names.every(function (key) {
+      var filtered = names.some(function (key) {
+        return state[key] && (state[key].chips.length || state[key].query);
+      });
+      var match = (!item.hasAttribute("data-filtered-only") || filtered) && names.every(function (key) {
         var filter = state[key];
         if (!filter) return true;
         var tags = item.getAttribute("data-tags-" + key);

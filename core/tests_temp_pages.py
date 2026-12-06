@@ -27,15 +27,19 @@ class TempPagesTests(TestCase):
             response = self.client.get(page.url)
             self.assertEqual(response.status_code, 200, slug)
             html = response.content.decode()
-            self.assertIn("dev-strip", html, slug)
-            self.assertIn("temp-pages.css", html, slug)
+            if slug in {"banya", "bolshaya-besedka"}:
+                self.assertIn("reference-pages.css", html, slug)
+                self.assertIn('data-gallery', html, slug)
+            else:
+                self.assertIn("dev-strip", html, slug)
+                self.assertIn("temp-pages.css", html, slug)
 
     def test_pet_and_service_specifics(self):
         snezhka = self.client.get(Page.objects.get(slug="snezhka").url).content.decode()
         self.assertIn("Погладить Снежку", snezhka)
         self.assertIn("Дымок", snezhka)  # «Ещё ищут дом»
         besedka = self.client.get(Page.objects.get(slug="bolshaya-besedka").url).content.decode()
-        self.assertIn('data-capacity="50"', besedka)
+        self.assertIn('data-capacity="100"', besedka)
         photo = self.client.get(Page.objects.get(slug="fotosessii").url).content.decode()
         self.assertIn('data-lat="54.736"', photo)
 

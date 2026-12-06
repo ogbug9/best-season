@@ -164,6 +164,8 @@ TEMPLATES = {PETS_INDEX: "core/temp/pets.html",
              **{slug: "core/temp/pet.html" for slug in PETS},
              **{slug: "core/temp/service.html" for slug in SERVICES}}
 
+TEMPLATES.update(dict.fromkeys(("banya", "bolshaya-besedka"), "core/temp/service_reference.html"))
+
 # Дерево для seed_pages: (родитель, слаг, заголовок, вступление).
 TREE = [
     ("o-nas", PETS_INDEX, "Наши пушистики", "Котики глэмпинга, которые ищут дом, и все, кого вы встретите на ферме."),

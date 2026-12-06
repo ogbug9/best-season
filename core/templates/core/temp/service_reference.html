@@ -1,0 +1,195 @@
+{% extends "core/reference_base.html" %}
+{% load static wagtailcore_tags media_tags reference_pages %}
+{% block body_class %}ref-page ref-page--photo ref-service ref-service--{{ page.slug }}{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/services.js' %}?v=20261206" defer></script>
+<script src="{% static 'js/temp-pages.js' %}?v=20261206" defer></script>
+{% endblock %}
+{% block content %}
+{% reference_service as design %}
+<section class="ref-cover{% if design.banya %} ref-cover--banya{% endif %}">
+  {% if design.banya %}
+  <img class="ref-cover__image" src="{% static 'img/reference-pages/banya-hero.webp' %}" alt="" width="1440" height="800" fetchpriority="high">
+  {% else %}
+  <img class="ref-cover__image" src="{% static 'img/reference-pages/gazebo-hero.webp' %}" alt="" width="1440" height="800" fetchpriority="high">
+  {% endif %}
+  <div class="ref-cover__body ref-width" style="--width: 1196px">
+    {% if design.banya %}
+    <h1>Русская баня<br> на дровах</h1>
+    <p>Топим заранее, к тому часу,<br class="ref-desktop-break"> который вы назовёте. Вам остаётся<br class="ref-desktop-break"> прийти и ничего больше не планировать.</p>
+    <ul class="ref-cover__facts ref-list">
+      {% if service.price %}<li>от <strong>{{ service.price_display }} ₽</strong> в час</li>{% endif %}
+      <li>вместимость до <strong>10</strong> человек</li>
+    </ul>
+    {% else %}
+    <h1>Беседка «Корабль»</h1>
+    <p>Хранитель воспоминаний о самых ярких<br class="ref-desktop-break"> мероприятиях и памятных событиях</p>
+    {% endif %}
+    <div class="ref-actions">
+      <button type="button" class="btn ref-button ref-button--white" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">{% if design.banya %}Выбрать время{% else %}Забронировать беседку{% endif %}</button>
+      {% if ask_url %}<a class="btn ref-button ref-button--white" href="{{ ask_url }}" rel="noopener" target="_blank">Спросить в Telegram</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% if not design.banya %}
+<dl class="ref-width ref-fact-row" style="--width: 1078px">
+  {% if service.price %}<div><dt>от {{ service.price_display }} ₽</dt><dd>{{ service.price_note|default:"*цена за час от 3-х часов" }}</dd></div>{% endif %}
+  <div><dt>до 100</dt><dd>гостей помещаются внутри</dd></div>
+  <div><dt>2</dt><dd>летних кухни</dd></div>
+  <div><dt>Печь</dt><dd>русская каменная печь</dd></div>
+  <div><dt>Круглый год</dt><dd>беседка доступна для аренды</dd></div>
+</dl>
+{% endif %}
+
+<section class="ref-width ref-service-photos{% if not design.banya %} ref-service-photos--gazebo{% endif %}" style="--width: 948px" aria-label="Фотографии">
+  <ul class="ref-list ref-service-photos__grid" data-gallery>
+    {% for image, title in design.photos %}
+    {% static 'img/reference-pages/'|add:image|add:'.webp' as photo_url %}
+    <li><a class="ref-photo-card" href="{{ photo_url }}" data-gallery-item data-full="{{ photo_url }}" data-caption="{{ title }}">
+      <img src="{{ photo_url }}" alt="" loading="lazy"><span>{{ title }}</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% include "core/includes/reference_lightbox.html" %}
+
+{% if design.banya %}
+<section class="ref-width ref-section ref-banya-includes" style="--width: 944px">
+  <img src="{% static 'img/reference-pages/banya-tea.webp' %}" width="240" height="222" alt="" loading="lazy">
+  <div>
+    <h2 class="ref-olive">Что входит</h2>
+    <p>Всё необходимое уже будет на месте<br class="ref-desktop-break"> — везти с собой ничего не нужно.</p>
+    <ul class="ref-list ref-banya-includes__list">{% for item in design.includes %}<li>{{ item }}</li>{% endfor %}</ul>
+  </div>
+</section>
+{% if service.is_hourly and service.price %}
+<section class="ref-width ref-section" style="--width: 718px">{% include "core/temp/reference_calculator.html" %}</section>
+{% endif %}
+
+<section class="ref-width ref-section" style="--width: 942px">
+  <h2 class="ref-center">Банный круг</h2>
+  <ol class="ref-list ref-rounds">
+    {% for number, title, caption in design.rounds %}
+    <li><strong class="ref-rounds__number" aria-hidden="true">{{ number }}</strong><b>{{ title }}</b><p>{{ caption }}</p></li>
+    {% endfor %}
+  </ol>
+  <p class="ref-center ref-rounds__note">Это лишь общий совет, а не правило. Слушайте себя.</p>
+</section>
+
+<section class="ref-width ref-section" style="--width: 948px">
+  <h2 class="ref-center ref-olive">Как это устроено</h2>
+  <ol class="ref-list ref-timeline">{% for title, caption in design.steps %}<li><h3>{{ title }}</h3><p>{{ caption }}</p></li>{% endfor %}</ol>
+</section>
+
+<section class="ref-width ref-section" style="--width: 948px">
+  <h2 class="ref-center">Баня по сезонам</h2>
+  <div class="ref-triptych ref-banya-seasons">
+    {% for image, title, caption in design.seasons %}
+    <article>
+      <div class="ref-photo-card"><img src="{% static 'img/reference-pages/'|add:image|add:'.webp' %}" alt="" width="300" height="300" loading="lazy"><h3>{{ title }}</h3></div>
+      <div class="ref-banya-seasons__description">
+        <p>{{ caption }}</p>
+        {% if forloop.last %}<small>ⓘ Зимой в бане перекрывается вода</small>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="ref-actions ref-actions--center"><button type="button" class="btn btn--primary ref-button" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button></div>
+</section>
+
+<section class="ref-section ref-width ref-pack ref-center" style="--width: 583px" data-pack="{{ page.slug }}">
+  <h2 class="ref-olive">Что взять с собой</h2>
+  <p>Составили список, что лучше не забыть<br class="ref-desktop-break"> взять с собой, чтобы вам было комфортно</p>
+  <ul class="ref-list ref-checklist">
+    {% for item in design.pack %}<li><label><input type="checkbox" value="{{ forloop.counter }}">{{ item }}</label></li>{% endfor %}
+  </ul>
+  <output data-pack-count>0 из {{ design.pack|length }}</output>
+</section>
+{% else %}
+<section class="ref-width ref-section ref-gazebo-includes" style="--width: 878px" aria-label="Условия аренды">
+  <div class="ref-gazebo-includes__list">
+    <h2 class="ref-olive">Что входит</h2>
+    <ul class="ref-list ref-checklist">
+      {% for item in design.includes %}<li><span aria-hidden="true">✓</span>{{ item }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% if service.is_hourly and service.price %}{% include "core/temp/reference_calculator.html" %}{% endif %}
+</section>
+
+<section class="ref-width ref-section ref-fit ref-center" style="--width: 570px" data-fit data-capacity="100" data-overnight="16">
+  <p class="ref-kicker">Проверка</p>
+  <h2>Поместитесь все?</h2>
+  <label for="fit-guests">Гостей: <output data-fit-value>20</output></label>
+  <input id="fit-guests" type="range" min="2" max="120" value="20" data-fit-range>
+  <div class="ref-fit__seats" data-fit-seats aria-hidden="true"></div>
+  <p data-fit-answer aria-live="polite"></p>
+</section>
+
+<section class="ref-width ref-section ref-oven" style="--width: 826px">
+  <img src="{% static 'img/reference-pages/gazebo-oven.webp' %}" width="320" height="340" alt="" loading="lazy">
+  <div>
+    <h2 class="ref-olive">Русская<br>каменная печь</h2>
+    <p>Это не декоративный очаг для фотографий. Настоящая каменная печь: топим дровами, согреваемся во время посиделок и зимой, и летом, а ещё в ней можно готовить.</p>
+    <p>Хлеб, плов, мясо, картошка в углях — любой приготовленный рецепт здесь получается в разы вкуснее.</p>
+    {% if ask_url %}<a class="btn btn--primary ref-button" href="{{ ask_url }}" rel="noopener" target="_blank">Спросить про печь</a>{% endif %}
+  </div>
+</section>
+
+<section class="ref-width ref-section ref-rain" style="--width: 940px">
+  <img src="{% static 'img/reference-pages/gazebo-rain.webp' %}" width="940" height="529" alt="" loading="lazy">
+  <div class="ref-rain__copy">
+    <h2>Дождь<br>ничего не меняет</h2>
+    <p>Беседка крытая и отапливается печью, поэтому планировать можно без оглядки на прогноз. В дождь здесь, честно говоря, даже атмосфернее: шум по крыше, огонь и никто никуда не торопится.</p>
+    <p>Зимой можем затопить заранее — скажите, к какому часу.</p>
+    <button type="button" class="btn ref-button ref-button--white" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button>
+  </div>
+</section>
+
+<section class="ref-width ref-section" style="--width: 1114px">
+  <h2 class="ref-center ref-olive">Для чего её берут</h2>
+  <div class="ref-occasions">
+    {% for image, title, caption in design.occasions %}
+    <article>
+      <img src="{% static 'img/reference-pages/'|add:image|add:'.webp' %}" width="499" height="200" alt="" loading="lazy">
+      <h3>{{ title }}</h3>
+      <p>{{ caption }}{% if forloop.first %}<br>Именинникам — <strong>скидка 15%</strong> на проживание.{% endif %}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="ref-actions ref-actions--center">
+    <a class="btn btn--primary ref-button" href="/vyezdy-kompaniy/">Выезды компаний</a>
+    <a class="btn btn--outline ref-button" href="/territoriya/meropriyatiya/">Мероприятия</a>
+  </div>
+</section>
+
+<aside class="ref-width ref-section ref-tip" style="--width: 649px">
+  <h2>Совет:</h2>
+  <p>Кейтеринг мы не организуем,<br class="ref-desktop-break"> но подскажем, где заказать в округе.<br class="ref-desktop-break"> Продукты с нашей фермы — молоко, яйца,<br class="ref-desktop-break"> сыр — можно заказать заранее.</p>
+  <div class="ref-actions ref-actions--center"><a class="btn btn--primary ref-button" href="/territoriya/#food-title">Где поесть рядом</a></div>
+</aside>
+{% endif %}
+
+{% if design.related %}
+<nav class="ref-width ref-section" style="--width: 948px" aria-labelledby="ref-other-title">
+  <h2 id="ref-other-title" class="ref-center">Ещё на территории</h2>
+  <ul class="ref-list ref-triptych">
+    {% for title, image, url in design.related %}
+    <li><a class="ref-photo-card" href="{{ url }}"><img src="{% static 'img/reference-pages/'|add:image|add:'.webp' %}" width="300" height="300" alt="" loading="lazy"><span>{{ title }}</span></a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+
+<section class="ref-width ref-section ref-service-faq" style="--width: 1000px">
+  <h2 class="ref-center">Ответы на вопросы</h2>
+  <div>
+    {% for question, answer in design.faq %}
+    <details name="service-faq"><summary>{{ question }}</summary><p>{{ answer }}</p></details>
+    {% endfor %}
+    {% for item in faq_items %}
+    <details name="service-faq"><summary>{{ item.question }}</summary><div>{{ item.answer|richtext }}</div></details>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/reference-pages.css' %}?v=20261206">{% endblock %}
+{% block site_footer %}{% include "includes/footer.html" with reference_footer=True %}{% endblock %}

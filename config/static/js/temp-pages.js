@@ -176,13 +176,20 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-pack]"), function (list) {
     var key = "bs-pack-" + list.getAttribute("data-pack");
     var saved = (store(key) || "").split(",");
-    Array.prototype.forEach.call(list.querySelectorAll("input"), function (input) {
+    var inputs = Array.from(list.querySelectorAll("input[type=checkbox]"));
+    var count = list.querySelector("[data-pack-count]");
+    function renderCount() {
+      if (count) count.textContent = inputs.filter(function (input) { return input.checked; }).length + " из " + inputs.length;
+    }
+    inputs.forEach(function (input) {
       input.checked = saved.indexOf(input.value) !== -1;
       input.addEventListener("change", function () {
-        var checked = Array.prototype.map.call(list.querySelectorAll("input:checked"), function (i) { return i.value; });
+        var checked = inputs.filter(function (item) { return item.checked; }).map(function (item) { return item.value; });
         store(key, checked.join(","));
+        renderCount();
       });
     });
+    renderCount();
   });
   // ================= Волна 2: игры (core/temp_more.py) =================
   function each(selector, fn) { Array.prototype.forEach.call(document.querySelectorAll(selector), fn); }

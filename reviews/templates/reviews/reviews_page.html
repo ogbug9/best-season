@@ -1,72 +1,113 @@
-{% extends "base.html" %}
-{% load static marketing_tags %}
-{% block body_class %}page-reviews{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/guest-pages.css' %}">{% endblock %}
+{% extends "core/reference_base.html" %}
+{% load static marketing_tags reference_pages %}
+{% block body_class %}page-reviews ref-page ref-page--contour ref-reviews{% endblock %}
+{% block extra_js %}<script src="{% static 'js/reference-reviews.js' %}?v=20261206" defer></script>{% endblock %}
 
 {% block content %}
-<section class="section page-head reviews-rating">
-  <div class="container container--narrow center">
-    <h1>Лучше всего о нас расскажете вы. <span>Ниже — то, что пишут наши гости.</span></h1>
-    {% if page.yandex_rating %}<p class="reviews-rating__value">{{ page.yandex_rating|floatformat:1 }}</p>
-    <p class="reviews-rating__count">оценка на Яндекс Картах</p>{% endif %}
-    <p>Мы понимаем, что доверять нужно, но проверить — всегда можно, для надёжности. Поэтому мы даём вам ссылки на площадки, где их больше всего. Проверьте сами — там видно даты и авторов.</p>
-    <div class="split__actions reviews__links">
-      {% if page.yandex_url %}<a class="btn btn--outline" href="{% marketing_url page.yandex_url 'reviews_page' %}" rel="noopener" target="_blank">Отзывы на Яндекс.Картах</a>{% endif %}
-      <a class="btn btn--outline" href="{{ page.sutochno_url|default:'https://sutochno.ru/front/searchapp/detail/1947357?utm_source=app&utm_campaign=ios&utm_medium=sharing' }}" rel="noopener" target="_blank">Отзывы на Суточно</a>
+<section class="ref-width ref-reviews__head" style="--width: 940px">
+  <p class="ref-kicker ref-kicker--line">Отзывы</p>
+  <h1 class="ref-olive">Лучше всего<br>о нас расскажете вы.</h1>
+  <p>Ниже — то, что пишут наши гости.</p>
+  <div class="ref-reviews__head-grid">
+    {% if page.yandex_rating %}
+    <div><p class="ref-reviews__rating">{{ page.yandex_rating|floatformat:"1u" }}</p><p>Оценка на Яндекс Картах</p></div>
+    {% endif %}
+    <div>
+      <p>Мы понимаем, что доверять нужно, но проверить — всегда можно, для надёжности. Поэтому мы даём вам ссылки на площадки, где отзывов больше всего. Проверьте сами — там видно даты и авторов.</p>
+      <div class="ref-actions">
+        {% if page.yandex_url %}<a class="btn btn--primary ref-button" href="{% marketing_url page.yandex_url 'reviews_page' %}" rel="noopener" target="_blank">Отзывы на Яндекс Картах</a>{% endif %}
+        <a class="btn btn--outline ref-button" href="{{ page.sutochno_url|default:'https://sutochno.ru/front/searchapp/detail/1947357?utm_source=app&utm_campaign=ios&utm_medium=sharing' }}" rel="noopener" target="_blank">Отзывы на Суточно</a>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section reviews-feed" aria-label="Отзывы гостей">
-  <div class="reviews-widget">
-    <iframe title="Отзывы о «Лучшем сезоне» на Яндекс Картах" src="https://yandex.ru/maps-reviews-widget/3306085141?comments" loading="lazy"></iframe>
-  </div>
-  <div class="container">
-    <h2 class="reviews-feed__heading center">Отзывы, опубликованные на сайте</h2>
-    <div class="chips reviews__chips" data-chips="topic" data-chips-multiple role="group" aria-label="Темы отзывов">
-      <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Всё</button>
+<section class="ref-width ref-reviews__feed" style="--width: 980px" aria-label="Отзывы гостей" data-review-feed{% if request.GET.topic or request.GET.house %} data-review-expanded{% endif %}>
+  {% reference_reviews as showcase %}
+  <ul class="ref-list ref-reviews__cards ref-reviews__showcase">
+    {% for review in showcase %}
+    <li>
+      <div class="ref-reviews__byline">
+        {% if review.stars %}<span class="ref-reviews__stars" aria-label="Оценка 5 из 5">★★★★★</span>
+        {% else %}<span class="ref-reviews__mark" aria-hidden="true">✓</span>{% endif %}
+        <span>{{ review.label }}</span>
+      </div>
+      <blockquote><p>{{ review.text|linebreaksbr }}</p></blockquote>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="ref-reviews__filters">
+    <div class="ref-gallery__chips" data-chips="topic" data-chips-multiple role="group" aria-label="Темы отзывов">
+      <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Все темы</button>
       {% for value, label in review_categories %}<button type="button" class="filter-chip" data-chip="{{ value }}" aria-pressed="false">{{ label }}</button>{% endfor %}
     </div>
-    <div class="chips reviews__chips" data-chips="house" role="group" aria-label="Отзывы о домике"{% if not request.GET.house %} hidden{% endif %}>
-      <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Все дома</button>
-      {% for house in review_houses %}<button type="button" class="filter-chip" data-chip="{{ house.slug }}">{{ house.title }}</button>{% endfor %}
-      {% comment %}Старые ссылки ?house=clean и другие тематические значения продолжают работать.{% endcomment %}
-      {% for theme in review_themes %}<button type="button" class="filter-chip" data-chip="{{ theme.key }}"{% if request.GET.house != theme.key %} hidden{% endif %}>{{ theme.label }}</button>{% endfor %}
+    {% if review_houses or review_themes %}
+    <div class="ref-gallery__chips" data-chips="house" role="group" aria-label="Отзывы о домике">
+      <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Все домики</button>
+      {% for house in review_houses %}<button type="button" class="filter-chip" data-chip="{{ house.slug }}" aria-pressed="false">{{ house.title }}</button>{% endfor %}
+      {% for theme in review_themes %}<button type="button" class="filter-chip" data-chip="{{ theme.key }}" aria-pressed="false"{% if request.GET.house != theme.key %} hidden{% endif %}>{{ theme.label }}</button>{% endfor %}
     </div>
-    <div class="guest-filter-status">
-      <p role="status"><span data-chips-count="reviews">{{ reviews_total }}</span> <span data-forms="отзыв|отзыва|отзывов">отзывов</span></p>
-      <button type="button" class="filter-chip" data-chips-reset="topic house">Показать все</button>
-    </div>
-    <p class="center" data-chips-empty="reviews"{% if reviews %} hidden{% endif %}>На это сочетание отзывов пока нет. Снимите один из фильтров или {% if page.yandex_url %}<a href="{% marketing_url page.yandex_url 'reviews_page' %}" rel="noopener" target="_blank">посмотрите все на Яндекс.Картах</a>{% else %}посмотрите все на Яндекс.Картах{% endif %}.</p>
-    <ul class="reviews" data-chips-for="topic house" data-chips-result="reviews">
-      {% for review in reviews %}
-        {% include "reviews/_review_card.html" with review_filter=True %}
-      {% endfor %}
-    </ul>
+    {% endif %}
+    <p class="visually-hidden" role="status"><span data-chips-count="reviews">{{ reviews_total }}</span> <span data-forms="отзыв|отзыва|отзывов">отзывов</span></p>
+  </div>
+  <p class="ref-center ref-reviews__empty" data-chips-empty="reviews"{% if reviews %} hidden{% endif %}>По этому сочетанию фильтров отзывов пока нет.</p>
+  <ul id="reference-reviews" class="ref-list ref-reviews__cards" data-chips-for="topic house" data-chips-result="reviews">
+    {% for review in reviews %}
+    <li data-tags="{% if review.house %}{{ review.house.slug }}{% endif %}{% for key in review.theme_keys %} {{ key }}{% endfor %}">
+      <div class="ref-reviews__byline">
+        {% if review.rating %}<span class="ref-reviews__stars" aria-label="Оценка {{ review.rating }} из 5">{% for star in "12345" %}{% if forloop.counter <= review.rating %}★{% endif %}{% endfor %}</span>
+        {% else %}<span class="ref-reviews__mark" aria-hidden="true">✓</span>{% endif %}
+        <span>{{ review.author_name }}{% if review.visit_date %} · {{ review.visit_date|date:"j E" }}{% endif %}{% if review.house %} · {{ review.house.title }}{% endif %}</span>
+      </div>
+      <blockquote>{{ review.text|linebreaks }}</blockquote>
+    </li>
+    {% endfor %}
+  </ul>
+  {% with widget_url=settings.core.SiteSettings.yandex_reviews_widget_url %}
+  {% if widget_url %}<iframe class="ref-reviews__widget" title="Отзывы о «Лучшем сезоне» на Яндекс Картах" src="{{ widget_url }}" loading="lazy"></iframe>{% endif %}
+  {% endwith %}
+  <div class="ref-actions ref-actions--center">
+    {% if reviews %}<button type="button" class="btn btn--primary ref-button" aria-expanded="{% if request.GET.topic or request.GET.house %}true{% else %}false{% endif %}" aria-controls="reference-reviews" data-review-expand>Читать все отзывы</button>{% endif %}
+    <a class="btn btn--outline ref-button" href="#review-write">Оставить свой отзыв</a>
   </div>
 </section>
 
-<section class="section reviews-write">
-  <div class="container container--narrow center">
-    <h2>Расскажите, как съездили</h2>
-    <p>Нам это правда важно: отзывы — почти единственный способ для новых гостей понять, стоит ли ехать. Если напишете развёрнуто, подарим скидку в 500 ₽ на следующую бронь.</p>
-    <div class="split__actions reviews__links">
-      {% comment %}Пока отдельная ссылка на форму Яндекса не подтверждена, используем существующую страницу отзывов организации.{% endcomment %}
-      {% if page.yandex_url %}<a class="btn btn--outline" href="{% marketing_url page.yandex_url 'reviews_page_add' %}" rel="noopener" target="_blank">Написать на Яндекс.Картах</a>{% endif %}
-      <a class="btn btn--outline" href="{{ page.two_gis_review_url|default:'https://2gis.ru/ru_tula_oblast_rwop/geo/70000001101888577/37.277633,54.726804' }}" rel="noopener" target="_blank">Написать нам в 2ГИС</a>
-      {% if review_telegram_url %}<a class="btn btn--outline" href="{% marketing_url review_telegram_url 'reviews_page_add' %}" rel="noopener" target="_blank">Написать нам в Telegram</a>{% endif %}
+<section class="ref-width ref-section ref-reviews__story" style="--width: 896px">
+  <h2 class="ref-olive ref-center">Истории гостей</h2>
+  <p class="ref-center">Если захочется рассказать подробнее, чем в двух словах,<br class="ref-desktop-break"> — напишите нам, мы бережно опубликуем.</p>
+  <article>
+    <img src="{% static 'img/reference-pages/reviews-story.webp' %}" width="320" height="464" alt="" loading="lazy">
+    <div>
+      <h3 class="ref-olive">Здесь находят друзей</h3>
+      <p>Однажды мы приехали в «Лучший Сезон» большой компанией друзей. Среди нас были и мы с женой — родители двух непоседливых детей. Нам так понравилось это место, что уже через пару месяцев мы вернулись сюда всей семьёй.</p>
+      <p>Во время прогулки вдоль Скнижки дети заметили в траве одинокое утиное яйцо. Видимо, брошенное. Забрать его домой было настоящим приключением: у нашего дяди оказался небольшой любительский инкубатор, и мы решили попробовать. Спустя некоторое время из яйца вылупился крошечный чёрный утёнок — и с этого момента в нашей семье стало на одного любимца больше.</p>
+      <p>Утёнок вырос, освоился дома и стал настоящим членом семьи. А мы с тех пор возвращаемся в «Лучший Сезон» снова и снова. Иногда самые удивительные истории начинаются с обычной прогулки.</p>
+      <div class="ref-actions">
+        <a class="btn btn--primary ref-button" href="/o-nas/dnevnik/">Читать другие истории</a>
+        <a class="btn btn--outline ref-button" href="#review-write">Оставить впечатления</a>
+      </div>
     </div>
+  </article>
+</section>
+
+<section class="ref-width ref-section ref-reviews__write" style="--width: 970px" id="review-write">
+  <div>
+    <h2>Расскажите,<br>как съездили</h2>
+    <p>Нам это правда важно: отзывы — почти единственный способ для новых гостей понять, стоит ли ехать. Если напишете развёрнуто, подарим скидку в <strong>500 ₽</strong> на следующую бронь.</p>
+  </div>
+  <div class="ref-actions">
+    {% if page.yandex_url %}<a class="btn btn--primary ref-button" href="{% marketing_url page.yandex_url 'reviews_page_add' %}" rel="noopener" target="_blank">Написать на Яндекс.Картах</a>{% endif %}
+    <a class="btn btn--outline ref-button" href="{{ page.two_gis_review_url|default:'https://2gis.ru/ru_tula_oblast_rwop/geo/70000001101888577/37.277633,54.726804' }}" rel="noopener" target="_blank">Написать нам в 2ГИС</a>
+    {% if review_telegram_url %}<a class="btn btn--outline ref-button" href="{% marketing_url review_telegram_url 'reviews_page_add' %}" rel="noopener" target="_blank">Написать нам в Telegram</a>{% endif %}
   </div>
 </section>
 
-<section class="section section--deep">
-  <div class="container container--narrow center">
-    <h2>Приезжайте за своими впечатлениями</h2>
-    <p>Если вы дочитали досюда, вы уже почти до нас добрались. Посмотрите свободные даты и приезжайте в гости.</p>
-    <div class="split__actions reviews__links">
-      <button type="button" class="btn btn--primary" data-booking-open data-entry-point="7" data-entry-page="reviews">Свободные даты</button>
-      {% if review_telegram_url %}<a class="btn btn--outline" href="{% marketing_url review_telegram_url 'reviews_page' %}" rel="noopener" target="_blank">Написать в Telegram</a>{% endif %}
-    </div>
+<section class="ref-width ref-section ref-center ref-final" style="--width: 740px">
+  <h2 class="ref-olive">Приезжайте<br>за своими впечатлениями</h2>
+  <p>Если вы дочитали досюда, вы уже почти до нас добрались.<br class="ref-desktop-break"> Посмотрите свободные даты и приезжайте в гости.</p>
+  <div class="ref-actions ref-actions--center">
+    <button type="button" class="btn btn--primary ref-button" data-booking-open data-entry-point="7" data-entry-page="reviews">Свободные даты</button>
+    {% if review_telegram_url %}<a class="btn btn--outline ref-button" href="{% marketing_url review_telegram_url 'reviews_page' %}" rel="noopener" target="_blank">Написать в Telegram</a>{% endif %}
   </div>
 </section>
 {% endblock %}

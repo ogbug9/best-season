@@ -69,7 +69,7 @@
         {% block content %}{% endblock %}
     </main>
 
-    {% include "includes/footer.html" %}
+    {% block site_footer %}{% include "includes/footer.html" %}{% endblock %}
     </div>
 
     {% comment %}
@@ -106,7 +106,7 @@
     <script src="{% static 'js/button-states.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/site.js' %}?v=20261123-gallery-scroll" defer></script>
     <script src="{% static 'js/reveal.js' %}?v=20261112-cards-faq-fixes" defer></script>
-    <script src="{% static 'js/chips.js' %}?v=20261123-review-topics" defer></script>
+    <script src="{% static 'js/chips.js' %}?v=20261206-gallery" defer></script>
     <script src="{% static 'js/copy.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/dop.js' %}?v=20261112-cards-faq-fixes" defer></script>
     {% comment %} Блок бронирования есть только на странице дома — на
