@@ -55,7 +55,7 @@ def main():
     remote = git("rev-parse", f"{REMOTE}/{BRANCH}")
     parents = [] if first else ["-p", remote]
     if not first:
-        if not git("log", "-1", "--format=%s", remote).startswith("snapshot "):
+        if not git("log", "-1", "--format=%s", remote).startswith(("snapshot ", "snapshot:")):
             sys.exit("В Amvera ещё полная история — первый раз запустите с --first.")
         if git("rev-parse", f"{remote}^{{tree}}") == tree:
             print("В Amvera уже этот код — выкладывать нечего.")
