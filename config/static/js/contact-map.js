@@ -34,10 +34,15 @@
     var key = container.dataset.apiKey;
     var target = container.querySelector(".contact-map__api");
     var fallback = container.querySelector(".contact-map__frame");
+    var phase = "загрузка API";
 
     loadApi(key)
-      .then(function () { return window.ymaps3.ready; })
       .then(function () {
+        phase = "готовность API";
+        return window.ymaps3.ready;
+      })
+      .then(function () {
+        phase = "создание карты";
         var api = window.ymaps3;
         var map = new api.YMap(target, {
           location: {center: [37.277633, 54.726804], zoom: 16.5},
@@ -59,7 +64,10 @@
         container.classList.add("contact-map--api-ready");
         if (fallback) fallback.hidden = true;
       })
-      .catch(function () {
+      .catch(function (error) {
+        if (window.console && window.console.error) {
+          window.console.error("Яндекс Карты: сбой на этапе «" + phase + "» (" + ((error && error.name) || "ошибка") + ")");
+        }
         container.classList.add("contact-map--api-error");
         if (fallback) fallback.hidden = false;
       });
