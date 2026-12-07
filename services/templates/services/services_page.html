@@ -12,7 +12,7 @@
 <section class="section page-head">
   <div class="container container--narrow">
     {% include "includes/in_progress_note.html" %}
-    <h1>Добавить к отдыху</h1>
+    <h1>{% cms_label "copy-services-page-74fc434918ee" %}</h1>
   </div>
 </section>
 {% page_extras "services" "top" %}
@@ -29,10 +29,10 @@
     <a class="group-offer" href="{% pageurl group_page %}" data-reveal>
       {% if group_image %}{% picture group_image preset="card" alt="" %}{% endif %}
       <span class="group-offer__body">
-        <span class="group-offer__label">Тариф «Только свои»</span>
-        <b class="group-offer__title">Весь глэмпинг — только для вашей компании</b>
-        <span class="group-offer__text">Все 4 домика, поляна с костром, беседка «Корабль» и баня. Фермерский завтрак на всю компанию — в подарок.</span>
-        <span class="btn btn--primary group-offer__button">Узнать про выезд</span>
+        <span class="group-offer__label">{% cms_label "copy-services-page-1078575662b6" %}</span>
+        <b class="group-offer__title">{% cms_label "copy-services-page-c9ee6c4dfed0" %}</b>
+        <span class="group-offer__text">{% cms_label "copy-services-page-c5a95f73ce8f" %}</span>
+        <span class="btn btn--primary group-offer__button">{% cms_label "copy-services-page-30ca87c8374c" %}</span>
       </span>
     </a>
   </div>
@@ -55,18 +55,20 @@
 {% if calc_houses %}
 <section class="section">
   <div class="container container--narrow">
-    <h2 class="center">Сколько стоят выходные целиком</h2>
-    <p class="center">Домик по ценам сайта на ваши даты плюс баня и беседка. Точную сумму подтвердит окно брони.</p>
-    <form class="weekend-calc" data-weekend-calc data-banya="{{ calc_banya.price|default:0|stringformat:'d' }}" data-besedka="{{ calc_besedka.price|default:0|stringformat:'d' }}">
+    <h2 class="center">{% cms_label "copy-services-page-aafab31f2a43" %}</h2>
+    <p class="center">{% cms_label "copy-services-page-c3db0f6f5bbf" %}</p>
+    <form class="weekend-calc" data-weekend-calc
+      data-banya="{{ calc_banya.price|default:0|stringformat:'d' }}" data-banya-short-rate="{{ calc_banya.short_booking_rate|default:0|stringformat:'d' }}"
+      data-besedka="{{ calc_besedka.price|default:0|stringformat:'d' }}" data-besedka-short-rate="{{ calc_besedka.short_booking_rate|default:0|stringformat:'d' }}">
       <label>Домик<select name="house">{% for house in calc_houses %}<option value="{{ house.slug }}">{{ house.title }} — от {{ house.price_display }} ₽</option>{% endfor %}</select></label>
       <label>Заезд<input type="date" name="date_from"></label>
       <label>Ночей<select name="nights"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>7</option></select></label>
       <label>Гостей<select name="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
       <label>Питомцы<select name="pets"><option value="0">нет</option><option value="1">1</option><option value="2">2</option></select></label>
-      {% if calc_banya.price %}<label>Баня, часов<input type="number" name="banya" min="0" max="12" value="0"></label>{% else %}<input type="hidden" name="banya" value="0">{% endif %}
-      {% if calc_besedka.price %}<label>Беседка, часов<input type="number" name="besedka" min="0" max="12" value="0"></label>{% else %}<input type="hidden" name="besedka" value="0">{% endif %}
+      {% if calc_banya.price %}<label>Баня, часов<select name="banya">{% for hour in calc_hour_options %}<option>{{ hour }}</option>{% endfor %}</select></label>{% else %}<input type="hidden" name="banya" value="0">{% endif %}
+      {% if calc_besedka.price %}<label>Беседка, часов<select name="besedka">{% for hour in calc_hour_options %}<option>{{ hour }}</option>{% endfor %}</select></label>{% else %}<input type="hidden" name="besedka" value="0">{% endif %}
       <output class="weekend-calc__out" data-weekend-out aria-live="polite">Выберите даты — посчитаем.</output>
-      <button type="button" class="btn btn--primary weekend-calc__book" data-booking-open data-entry-point="5" data-entry-page="services-calc">Забронировать эти даты</button>
+      <button type="button" class="btn btn--primary weekend-calc__book" data-booking-open data-entry-point="5" data-entry-page="services-calc">{% cms_label "copy-services-page-b6c31db06fae" %}</button>
     </form>
   </div>
 </section>
@@ -76,7 +78,7 @@
 <section class="section">
   <div class="container split gift">
     <div class="split__text" data-reveal>
-      <h2>Подарите выходные</h2>
+      <h2>{% cms_label "copy-services-page-aa5f74192db9" %}</h2>
       <div class="prose">{{ gift_answer|richtext }}</div>
     </div>
     <div class="split__text" data-reveal>
@@ -86,11 +88,6 @@
 </section>
 {% endif %}
 
-<section class="section section--deep">
-  <div class="container container--narrow center">
-    <p><button type="button" class="btn btn--primary" data-booking-open data-entry-point="5" data-entry-page="services">{% cms_text "booking_cta-5d9d7f118153" %}</button></p>
-  </div>
-</section>
 {% endblock %}
 
-{% block extra_js %}<script src="{% static 'js/services.js' %}?v=20261007-hours" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/services.js' %}?v=20261206-rates" defer></script>{% endblock %}

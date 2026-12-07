@@ -6,7 +6,10 @@ from django.utils.html import conditional_escape, format_html, format_html_join,
 from django.utils.safestring import mark_safe
 
 register = template.Library()
-DEFAULTS = json.loads((Path(__file__).resolve().parents[1] / 'data/interface_text.json').read_text(encoding='utf-8'))
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+DEFAULTS = {}
+for filename in ("interface_text.json", "form_copy.json", "public_copy.json"):
+    DEFAULTS.update(json.loads((DATA_DIR / filename).read_text(encoding="utf-8")))
 
 
 def texts(request):
@@ -49,6 +52,20 @@ def cms_text(context, key):
     # Escape plain text; line breaks are the only supported formatting.
     # Без request (страница 500) тексты берутся из базы или из значений по умолчанию.
     return mark_safe(str(conditional_escape(value(context.get('request'), key))).replace('\n', '<br>'))
+
+
+@register.simple_tag(takes_context=True)
+def cms_label(context, key):
+    """Render plain copy in the existing markup."""
+    return value(context.get("request"), key)
+
+
+@register.simple_tag(takes_context=True)
+def form_copy(context, placement, field, fallback=""):
+    request = context.get("request")
+    if placement:
+        return value(request, f"form-{placement}-{field}", fallback)
+    return fallback
 
 
 @register.simple_tag
@@ -99,7 +116,12 @@ def page_story(key):
     """Тексты-рассказы страниц без макетов (core/dop_stories.py)."""
     from core.dop_content import SRC
     from core.dop_stories import STORIES
+    from core.models import PageSupplement
+    from core.supplement_content import editorial_stories
 
+    record = PageSupplement.objects.filter(scope_key=key).first()
+    if record is not None:
+        return {"stories": editorial_stories(record)}
     stories = [{**story, 'link': SRC.get(story.get('source'))} for story in STORIES.get(key, [])]
     return {'stories': stories}
 
@@ -108,8 +130,14 @@ def page_story(key):
 def page_extras(key, slot='after'):
     """Дополнительные блоки страницы без макета (core/dop_extras.py)."""
     from core.dop_extras import blocks_for
+    from core.models import PageSupplement
+    from core.supplement_content import editorial_extras
 
     try:
+        record = PageSupplement.objects.filter(scope_key=key).first()
+        if record is not None:
+            stream = record.top_sections if slot == "top" else record.after_sections
+            return {"blocks": editorial_extras(stream), "key": key, "slot": slot}
         return {'blocks': blocks_for(key, slot), 'key': key, 'slot': slot}
     except DatabaseError:
         return {'blocks': [], 'key': key, 'slot': slot}

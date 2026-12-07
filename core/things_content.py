@@ -126,6 +126,12 @@ PACKING = [
     ("time", "Свободное место в расписании – самое важное. Чтобы можно было передумать и задержаться на подольше : )"),
 ]
 
+STAY_PHOTO_OVERRIDES = {
+    "events-1-20261112": "events-1",
+    "events-2-20261112": "events-2",
+    "events-4-20261112": "events-4",
+}
+
 STAY_LONGER = [
     {
         "code": "active", "title": "Активный отдых",
@@ -158,3 +164,86 @@ STAY_LONGER = [
         ],
     },
 ]
+
+
+def initial_editorial(houses, services):
+    return {
+        "hook_title": HOOK["title"], "hook_text": HOOK["text"], "hook_button": HOOK["button"],
+        "compare_title": COMPARE_TITLE, "compare": [{"city": city, "here": here} for city, here in COMPARE],
+        "tip_title": TIP["title"], "tip_text": TIP["text"],
+        "scenarios_title": SCENARIOS_TITLE,
+        "scenarios": [
+            {
+                **{key: scenario[key] for key in ("code", "label", "title", "lead", "note")},
+                "house_page": houses.get(scenario.get("house")),
+                "house_label": scenario.get("house_label", ""),
+                "steps": [
+                    {"time": time, "title": title, "text": text, "photo": photo,
+                     "service": services.get(service)}
+                    for time, title, text, photo, service in scenario["steps"]
+                ],
+            }
+            for scenario in SCENARIOS
+        ],
+        "ask_text": ASK_TEXT,
+        "rainy_title": RAINY_TITLE, "rainy_lead": RAINY_LEAD,
+        "rainy": [{"icon": icon, "title": title, "text": text} for icon, title, text in RAINY],
+        "packing_title": PACKING_TITLE,
+        "packing": [{"key": key, "text": text} for key, text in PACKING],
+        "dice": {
+            **{key: DICE[key] for key in ("title", "lead", "button", "again")},
+            "show": True,
+            "initial": dict(zip(("title", "text"), DICE["initial"])),
+            "options": [{"title": title, "text": text} for title, text in DICE["options"]],
+        },
+    }
+
+
+def initial_stay_and_faq(pages):
+    from core.dop_content import THINGS_FAQ
+
+    return {
+        "stay_title": "Если остаётесь подольше",
+        "stay_lead": ("Активности на территории, наши праздники и мастер-классы, места в округе.\n"
+                      " За два дня всё это не успеть — и это лучший довод остаться подольше."),
+        "stay": [
+            {
+                **{key: panel[key] for key in ("code", "title", "lead")},
+                "destination": pages.get("interesnoe-ryadom" if panel["code"] == "nearby" else "territoriya"),
+                "fragment": "" if panel["code"] == "nearby" else "activities-title",
+                "cards": [{
+                    "title": title, "text": text, "photo": photo,
+                    "map_url": (
+                        "https://yandex.ru/maps/?text=Теннисный%20корт%20Страхово%20Тульская%20область"
+                        if show_map else ""
+                    ),
+                } for title, text, photo, show_map in panel["cards"]],
+            }
+            for panel in STAY_LONGER
+        ],
+        "faq": [
+            {"key": row["pk"], "question": row["question"], "answer": row["answer"],
+             "telegram_phrase": "сообщить о своих планах заранее" if row["pk"] == "things-3" else ""}
+            for row in THINGS_FAQ
+        ],
+    }
+
+
+def initialize_things_content(page_model, base_page_model, house_model, service_model,
+                              revision_model, content_type_model, using):
+    from core.editorial_seed import initialize_page_stream
+
+    houses = dict(house_model.objects.using(using).filter(
+        slug__in=[scenario["house"] for scenario in SCENARIOS if scenario.get("house")],
+    ).values_list("slug", "pk"))
+    services = dict(service_model.objects.using(using).filter(
+        slug__in={step[-1] for scenario in SCENARIOS for step in scenario["steps"] if step[-1]},
+    ).values_list("slug", "pk"))
+    navigation = dict(base_page_model.objects.using(using).filter(
+        slug__in=("territoriya", "interesnoe-ryadom"),
+    ).values_list("slug", "pk"))
+    initialize_page_stream(
+        page_model.objects.using(using).filter(slug="chem-zanyatsya"),
+        "things_content", "things", {**initial_editorial(houses, services), **initial_stay_and_faq(navigation)},
+        revision_model, content_type_model,
+    )

@@ -242,7 +242,14 @@ def _choices(values):
     return [("", "Выберите")] + [(value, value) for value in values]
 
 
-class GroupForm(BaseRequestForm):
+class TopicChoiceForm(BaseRequestForm):
+    def __init__(self, *args, topic_choices=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if topic_choices is not None:
+            self.fields["topic"].choices = _choices(topic_choices)
+
+
+class GroupForm(TopicChoiceForm):
     """Весь глэмпинг для компании — «Выезды компаний». Повод — в теме заявки."""
 
     form_type = FormType.GROUP
@@ -269,7 +276,7 @@ class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
 
-class PartnerForm(BaseRequestForm):
+class PartnerForm(TopicChoiceForm):
     """Сотрудничество — «Партнёрам». Направление — в теме заявки."""
 
     form_type = FormType.PARTNER
@@ -315,9 +322,25 @@ class EventForm(BaseRequestForm):
 
     form_type = FormType.EVENT
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from core.models import Event
+
+        self.fields["event"].queryset = Event.upcoming(timezone.localdate())
+
+    def clean(self):
+        cleaned = super().clean()
+        event = cleaned.get("event")
+        if event:
+            cleaned["topic"] = f"{event.title}, {event.date:%d.%m.%Y}"
+        return cleaned
+
     class Meta(BaseRequestForm.Meta):
-        fields = ["name", "phone", "email", "guests", "topic", "message", "consent_given"]
-        widgets = {**BaseRequestForm.Meta.widgets, "guests": forms.NumberInput(attrs={"min": 1, "max": 20})}
+        fields = ["name", "phone", "email", "guests", "topic", "event", "message", "consent_given"]
+        widgets = {
+            **BaseRequestForm.Meta.widgets, "event": forms.HiddenInput(),
+            "guests": forms.NumberInput(attrs={"min": 1, "max": 20}),
+        }
         labels = {**BaseRequestForm.Meta.labels, "guests": "Сколько вас", "message": "Вопросы и пожелания"}
 
 

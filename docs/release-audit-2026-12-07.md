@@ -1,0 +1,245 @@
+# Сводный аудит непубликованных изменений — 07.12.2026
+
+## Состав
+
+В рабочем дереве проверены 212 изменений: 118 изменённых отслеживаемых файлов и 94 новых файла до создания этого отчёта. Полный список приведён ниже.
+
+- Разделы сайта: переносы на мобильных экранах, блоки главной и мероприятий, страницы «О нас», «Контакты», «Территория», дневник, услуги, акции, отзывы и формы.
+- Редакторская часть Wagtail: навигация, дополнительные страницы и услуги, карточки/FAQ/игры, тексты, согласия и связи редакторских материалов.
+- Данные и модели: 31 новая миграция — 24 в core (0049–0072) и семь в forms, home, houses, reviews и services. `core/0072_eventarchiveentry.py` добавлена после проверки расхождения моделей и миграций.
+- Статика: CSS/JS, SVG-фоны и новые WebP-изображения для страниц территории, домиков и путеводителя.
+- Документация: отчёты по пакетам правок и предрелизный аудит. Детали пользовательских пунктов сохранены в перечисленных отчётах и `HANDOFF.md`.
+
+## Карта
+
+Подготовлен общий блок на JavaScript API Яндекс Карт 3.0 для «Контактов» и «О нас»: загрузка при приближении к экрану, фирменная метка и цвета схемы. Ключ читается из `YANDEX_MAPS_API_KEY`; в исходники и отчёт он не записан. Без ключа остаётся прежний iframe. Карта не проверена визуально: предоставленный ключ в кабинете имеет статус «Не настроен», а локальный/production env не был задан. Для включения требуется активировать ограничение HTTP Referer для домена и указать ключ в окружении сайта.
+
+## Проверки
+
+- Django: 231/231 тестов успешно после исправления двух регрессий ссылок и уточнения ожидания для намеренно скрытой викторины площадки.
+- Миграции: `makemigrations --check --dry-run` — изменений не обнаружено после добавления 0072.
+- Статика: production `collectstatic --dry-run` — 875 файлов обработаны.
+- Синтаксис: 89 Python-файлов и 9 JavaScript-файлов прошли компиляцию/проверку Node; `git diff --check` прошёл.
+- Node: 57 прошло, 8 упало в тестах Kontur с ошибкой отсутствующих тестовых данных `bookingDateFrom`. Файлы `core/tests_kontur.cjs` и `config/static/js/kontur.js` в этом рабочем наборе не менялись; эти сбои нужно считать существующим ограничением набора, пока не исправлена фикстура.
+- Production `check --deploy` выдал два предупреждения для локального окружения без заданных `SECURE_HSTS_SECONDS` и сильного `SECRET_KEY`. Значения production-переменных Amvera этим запуском не проверены.
+- Отдельная браузерная визуальная проверка этих локальных правок не выполнялась.
+
+## Ограничения выкладки
+
+Предрелизный аудит `docs/audit-prerelease-2026-12-07.md` фиксирует NO-GO до подтверждения доменной схемы и согласования расхождений в юридическом согласии на обработку данных. До этих действий снимок в `amvera/master` не отправлять. В этом отчёте не меняются DNS, юридические тексты или настройки Amvera.
+
+## Полный инвентарь файлов
+
+- `config/settings/base.py`
+- `config/static/css/about.css`
+- `config/static/css/certificate-modal.css`
+- `config/static/css/contact-map.css`
+- `config/static/css/events.css`
+- `config/static/css/home-event.css`
+- `config/static/css/home-mobile.css`
+- `config/static/css/main.css`
+- `config/static/css/mobile-words.css`
+- `config/static/css/nearby-routes.css`
+- `config/static/css/reference-pages.css`
+- `config/static/css/section-backgrounds.css`
+- `config/static/css/temp-pages.css`
+- `config/static/css/territory.css`
+- `config/static/css/things.css`
+- `config/static/img/home-backgrounds/section-events-top.svg`
+- `config/static/img/home-backgrounds/section-territory-faq-tail.svg`
+- `config/static/img/home-backgrounds/section-territory-faq.svg`
+- `config/static/img/home-backgrounds/section-territory-food.svg`
+- `config/static/img/home-backgrounds/section-territory-top.svg`
+- `config/static/img/home-backgrounds/section-things-footer.svg`
+- `config/static/img/home-backgrounds/section-things-top.svg`
+- `config/static/img/house-clean-20261112/domik-1-ref-55.webp`
+- `config/static/img/house-clean-20261112/domik-1-ref-57.webp`
+- `config/static/img/house-clean-20261112/domik-1-ref-58.webp`
+- `config/static/img/house-clean-20261112/domik-1-ref-59.webp`
+- `config/static/img/house-clean-20261112/domik-2-ref-65.webp`
+- `config/static/img/house-clean-20261112/domik-3-ref-73.webp`
+- `config/static/img/house-clean-20261112/domik-4-ref-80.webp`
+- `config/static/img/house-clean-20261112/domik-4-ref-82.webp`
+- `config/static/img/nearby/guide-behovo.webp`
+- `config/static/img/nearby/guide-boat.webp`
+- `config/static/img/nearby/guide-cliff.webp`
+- `config/static/img/nearby/guide-spring.webp`
+- `config/static/img/nearby/guide-velegozh.webp`
+- `config/static/img/nearby/vibes-first-visit.webp`
+- `config/static/img/nearby/vibes-planner-cover.webp`
+- `config/static/img/nearby/vibes-return-visit.webp`
+- `config/static/img/nearby/vibes-with-kids.webp`
+- `config/static/img/territory/gallery-hero-evening.webp`
+- `config/static/js/about-quiz.js`
+- `config/static/js/contact-map.js`
+- `config/static/js/dop.js`
+- `config/static/js/home-event.js`
+- `config/static/js/mobile-words.js`
+- `config/static/js/nearby-planner.js`
+- `config/static/js/services.js`
+- `config/static/js/site.js`
+- `config/static/js/temp-pages.js`
+- `config/templates/404.html`
+- `config/templates/base.html`
+- `config/templates/includes/ask_chips.html`
+- `config/templates/includes/booking_modal.html`
+- `config/templates/includes/fact_cards.html`
+- `config/templates/includes/faq_items.html`
+- `config/templates/includes/faq_section.html`
+- `config/templates/includes/footer_columns.html`
+- `config/templates/includes/footer.html`
+- `config/templates/includes/guest_quote.html`
+- `config/templates/includes/header.html`
+- `config/templates/includes/page_extras.html`
+- `config/templates/includes/video_slot.html`
+- `config/temporary_photo.py`
+- `config/wsgi.py`
+- `core/about_quiz.py`
+- `core/content_blocks.py`
+- `core/context_processors.py`
+- `core/data/about_quiz.json`
+- `core/data/events_faq.json`
+- `core/data/form_copy.json`
+- `core/data/public_copy.json`
+- `core/detail_blocks.py`
+- `core/detail_content.py`
+- `core/dop_extras.py`
+- `core/dop_pages.py`
+- `core/dop_stories.py`
+- `core/editorial_forms.py`
+- `core/editorial_seed.py`
+- `core/events_blocks.py`
+- `core/events_content.py`
+- `core/footer_defaults.py`
+- `core/game_content.py`
+- `core/guest_blocks.py`
+- `core/guest_content.py`
+- `core/guide_blocks.py`
+- `core/guide_content.py`
+- `core/image_signals.py`
+- `core/management/commands/bootstrap_site_content.py`
+- `core/management/commands/initialize_site_content.py`
+- `core/management/commands/seed_content.py`
+- `core/management/commands/setup_roles.py`
+- `core/map_context.py`
+- `core/migrations/0049_yandex_reviews_widget.py`
+- `core/migrations/0050_footer_navigation.py`
+- `core/migrations/0051_header_menu_item.py`
+- `core/migrations/0052_form_copy.py`
+- `core/migrations/0053_territory_editorial.py`
+- `core/migrations/0054_gallery_editorial.py`
+- `core/migrations/0055_things_content.py`
+- `core/migrations/0056_about_quiz.py`
+- `core/migrations/0057_events_editorial.py`
+- `core/migrations/0058_public_copy.py`
+- `core/migrations/0059_contacts_editorial.py`
+- `core/migrations/0060_nearby_editorial.py`
+- `core/migrations/0061_detail_editorial.py`
+- `core/migrations/0062_guest_editorial.py`
+- `core/migrations/0063_page_games.py`
+- `core/migrations/0064_editorial_media.py`
+- `core/migrations/0065_page_supplements.py`
+- `core/migrations/0066_editorial_cards.py`
+- `core/migrations/0067_legal_document_links.py`
+- `core/migrations/0068_guide_sections.py`
+- `core/migrations/0069_about_card_links.py`
+- `core/migrations/0070_company_outing_story.py`
+- `core/migrations/0071_playground_season.py`
+- `core/migrations/0072_eventarchiveentry.py`
+- `core/models.py`
+- `core/nearby_blocks.py`
+- `core/nearby_content.py`
+- `core/play_blocks.py`
+- `core/snippet_views.py`
+- `core/supplement_blocks.py`
+- `core/supplement_content.py`
+- `core/temp_more.py`
+- `core/temp_pages.py`
+- `core/templates/core/_nearby_card.html`
+- `core/templates/core/about_page.html`
+- `core/templates/core/contacts_page.html`
+- `core/templates/core/content_page.html`
+- `core/templates/core/diary_entry_page.html`
+- `core/templates/core/diary_index_page.html`
+- `core/templates/core/directions_page.html`
+- `core/templates/core/dop/_things_extra.html`
+- `core/templates/core/dop/_things_stay.html`
+- `core/templates/core/dop/chem_zanyatsya.html`
+- `core/templates/core/dop/meropriyatiya.html`
+- `core/templates/core/dop/partneram.html`
+- `core/templates/core/dop/pravila.html`
+- `core/templates/core/dop/rassylka.html`
+- `core/templates/core/dop/vyezdy.html`
+- `core/templates/core/faq_page.html`
+- `core/templates/core/includes/contact_map.html`
+- `core/templates/core/includes/event_archive_panel.html`
+- `core/templates/core/includes/territory_map.html`
+- `core/templates/core/includes/upcoming_event.html`
+- `core/templates/core/nearby_page.html`
+- `core/templates/core/temp/_subscribe.html`
+- `core/templates/core/temp/more/_base.html`
+- `core/templates/core/temp/more/ferma.html`
+- `core/templates/core/temp/more/gift.html`
+- `core/templates/core/temp/more/koster.html`
+- `core/templates/core/temp/more/master_klassy.html`
+- `core/templates/core/temp/more/pet_friendly.html`
+- `core/templates/core/temp/more/ploshchadka.html`
+- `core/templates/core/temp/more/reka.html`
+- `core/templates/core/temp/more/sapy.html`
+- `core/templates/core/temp/more/sauna.html`
+- `core/templates/core/temp/more/sport.html`
+- `core/templates/core/temp/more/velosipedy.html`
+- `core/templates/core/temp/pet.html`
+- `core/templates/core/temp/pets.html`
+- `core/templates/core/temp/play/_block.html`
+- `core/templates/core/temp/reference_calculator.html`
+- `core/templates/core/temp/service_reference.html`
+- `core/templates/core/temp/service.html`
+- `core/templates/core/territory_page.html`
+- `core/templatetags/content_tags.py`
+- `core/territory_blocks.py`
+- `core/territory_cards.py`
+- `core/territory_content.py`
+- `core/tests_about_quiz.cjs`
+- `core/tests_booking.py`
+- `core/tests_temp_pages.py`
+- `core/things_blocks.py`
+- `core/things_content.py`
+- `docs/audit-prerelease-2026-12-07.md`
+- `docs/audit-site-amvera-2026-11-22.md`
+- `docs/pravka-strelok-galerei-sobytiy-2026-12-07.md`
+- `docs/pravki-01-28-2026-12-06.md`
+- `docs/pravki-30-47-2026-12-07.md`
+- `docs/pravki-menyu-karta-video-2026-12-07.md`
+- `docs/pravki-saita-2026-12-06.md`
+- `docs/release-audit-2026-12-07.md`
+- `forms/forms.py`
+- `forms/migrations/0007_submission_event.py`
+- `forms/models.py`
+- `forms/templates/forms/request_form.html`
+- `forms/tests.py`
+- `forms/views.py`
+- `forms/wagtail_hooks.py`
+- `HANDOFF.md`
+- `home/migrations/0009_editorial_cards.py`
+- `home/models.py`
+- `home/templates/home/home_page.html`
+- `home/templates/home/includes/event_banner.html`
+- `houses/migrations/0010_editorial_media.py`
+- `houses/models.py`
+- `promotions/models.py`
+- `promotions/templates/promotions/promotions_page.html`
+- `promotions/templatetags/promotion_tags.py`
+- `reviews/migrations/0007_review_themes.py`
+- `reviews/models.py`
+- `reviews/templates/reviews/_review_card.html`
+- `run.py`
+- `search/templates/search/search.html`
+- `services/detail_links.py`
+- `services/migrations/0012_service_detail_page.py`
+- `services/migrations/0013_gazebo_capacity.py`
+- `services/migrations/0014_small_gazebo_price.py`
+- `services/models.py`
+- `services/templates/services/_service_extra.html`
+- `services/templates/services/services_page.html`
+- `services/tests.py`

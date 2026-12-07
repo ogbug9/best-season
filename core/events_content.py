@@ -1,5 +1,10 @@
 """Тексты раздела «Как это бывает» и настройки баннера мероприятий."""
 
+import json
+from pathlib import Path
+
+from core.editorial_seed import initialize_page_stream
+
 EVENT_CATEGORIES = [
     ("new-year", "Новый год"),
     ("graduation", "Выпускные"),
@@ -57,6 +62,8 @@ def archive_panels(archive, *, include_all=False):
     for key, label in categories:
         title, paragraphs = ARCHIVE_COPY[key]
         album = albums.get(key)
+        if album is not None and not album.is_visible:
+            continue
         if album and album.description.strip():
             paragraphs = album.description.strip().splitlines()
 
@@ -82,11 +89,55 @@ def archive_panels(archive, *, include_all=False):
                     photos[index] = {"image": photo}
         panels.append({
             "key": key,
-            "label": label,
+            "label": (album.tab_label if album else "") or label,
             "title": (album.title if album else "") or title,
             "paragraphs": [paragraph for paragraph in paragraphs if paragraph.strip()],
             "photos": photos,
             "video_slot": f"events-{key}",
             "poster": "img/events/new-year-poster.webp" if key == "new-year" else "",
         })
+    default_order = {key: index for index, (key, _) in enumerate(categories)}
+    panels.sort(key=lambda panel: (
+        albums[panel["key"]].sort_order
+        if panel["key"] in albums and albums[panel["key"]].sort_order is not None
+        else default_order[panel["key"]]
+    ))
     return panels
+
+
+def initial_events_editorial():
+    from core import dop_content as defaults
+
+    return {
+        "calendar_title": "Календарь Сезона",
+        "calendar_lead": "Что происходит у нас и у наших соседей в каждом месяце.",
+        "calendar_note": ("Точные даты объявляем заранее — самая информация в нашем Telegram.\n"
+                          "Некоторые события плавающие — Масленица каждый год сдвигается."),
+        "calendar": [
+            {
+                "number": number, "title": title,
+                "highlights": list(defaults.SEASON_CALENDAR[number]) if number != 11 else [
+                    "День народного единства в начале месяца",
+                    "Самый спокойный месяц в году: лес, тишина и никого вокруг",
+                ],
+                "activities": [name for name, detail in defaults.ACTIVITY_DETAILS.items()
+                               if number in detail["months"]] if number != 11 else [
+                    "Ферма", "Баня", "Финская сауна", "Костровая зона", "Беседки",
+                    "Фотосессии", "Спортивные игры", "Детская площадка",
+                ],
+                "holiday": "День народного единства" if number == 11 else "",
+            }
+            for number, title in enumerate(defaults.MONTHS, 1)
+        ],
+        "archive_title": "Как это бывает",
+        "archive_lead": "Галерея прошедших событий. Собрали некоторые из моментов,\nкоторыми хочется поделиться.",
+        "faq_title": "Ответы на вопросы",
+        "faq": json.loads((Path(__file__).parent / "data" / "events_faq.json").read_text(encoding="utf-8")),
+    }
+
+
+def initialize_events_editorial(page_model, revision_model, content_type_model, using):
+    initialize_page_stream(
+        page_model.objects.using(using).filter(slug="meropriyatiya"),
+        "events_editorial", "events", initial_events_editorial(), revision_model, content_type_model,
+    )

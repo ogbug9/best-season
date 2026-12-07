@@ -126,7 +126,7 @@
   z-index: 1;
   width: 40px;
   height: 40px;
-  border: 0;
+  border: 1px solid #847f57;
   border-radius: 50%;
   background: #847f57;
   color: #fff;
@@ -136,15 +136,7 @@
   transform: translateY(-50%);
   cursor: pointer;
 }
-.events-gallery__arrow::before {
-  width: 9px;
-  height: 9px;
-  border-top: 1.5px solid currentColor;
-  border-right: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  content: "";
-}
-.events-gallery__arrow--prev::before { transform: rotate(-135deg); }
+.events-gallery__arrow svg { display: block; }
 .events-gallery__arrow:disabled { cursor: default; }
 .events-gallery__arrow--prev { left: -30px; }
 .events-gallery__arrow--next { right: -30px; }

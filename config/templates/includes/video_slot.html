@@ -6,7 +6,7 @@
   {% include "includes/video_slot.html" with slot="territory-walk" poster=image title="Утро на террасе" note="Снимаем этой осенью" %}
   Когда в «Видео на сайте» есть ролик для slot, вместо заглушки выводится он.
 {% endcomment %}
-{% video_clip slot as clip %}
+{% if not clip %}{% video_clip slot as clip %}{% endif %}
 {% if clip %}
 <figure class="video-slot video-slot--video{% if ratio == '4x5' %} video-slot--tall{% endif %}">
   {% if clip.poster %}{% image clip.poster fill-1280x720 format-webp as poster_image %}{% endif %}
@@ -29,13 +29,13 @@
     <span class="video-slot__play" aria-hidden="true"></span>
     <figcaption class="video-slot__caption">
       <b>Видео «{{ title }}» скоро появится</b>
-      <span>пока — кадр того же места</span>
+      <span>{% cms_label "copy-video-slot-b7f4a006e315" %}</span>
     </figcaption>
   {% else %}
     <figcaption class="video-slot__caption">
       <b>{{ title }}</b>
       {% if note %}<span>{{ note }}</span>{% endif %}
-      {% if s.telegram_url %}<a class="btn btn--outline" href="{% marketing_url s.telegram_url 'video_slot' %}" rel="noopener" target="_blank">Смотреть, как сейчас, в Telegram</a>{% endif %}
+      {% if s.telegram_url %}<a class="btn btn--outline" href="{% marketing_url s.telegram_url 'video_slot' %}" rel="noopener" target="_blank">{% cms_label "copy-video-slot-6ec67e79182b" %}</a>{% endif %}
     </figcaption>
   {% endif %}
 </figure>

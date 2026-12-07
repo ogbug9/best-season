@@ -4,15 +4,15 @@
     <h2>Сколько<br> часов<br> возьмёте?</h2>
     <p>Предварительный расчёт. Точную сумму подтвердим при брони.</p>
   </div>
-  {% if design.banya %}<p class="ref-calculator__note">ⓘ {{ service.price_note|default:"От 3 часов" }} — по {{ service.price_display }} ₽ в час</p>{% endif %}
+  {% if design.banya and service.short_booking_rate %}<p class="ref-calculator__note">ⓘ От 3 часов — по {{ service.price_display }} ₽ в час</p>{% endif %}
   <div class="ref-calculator__controls">
-    <div class="ref-hours" data-hours data-price="{{ service.price|stringformat:'d' }}"{% if design.banya %} data-hours-start="3"{% endif %}>
+    <div class="ref-hours" data-hours data-price="{{ service.price|stringformat:'d' }}"{% if service.short_booking_rate %} data-short-rate="{{ service.short_booking_rate|stringformat:'d' }}"{% endif %}{% if design.banya %} data-hours-start="3"{% endif %}>
       <div class="ref-hours__stepper">
         <button type="button" data-hours-step="-1" aria-label="Меньше часов">−</button>
         <output data-hours-value aria-live="polite">{% if design.banya %}3{% else %}1{% endif %} ч</output>
         <button type="button" data-hours-step="1" aria-label="Больше часов">+</button>
       </div>
-      <output data-hours-total aria-label="Предварительная сумма">{{ service.price_display }} ₽</output>
+      <output data-hours-total aria-label="Предварительная сумма">{% if design.banya %}{% widthratio service.price 1 3 as initial_total %}{{ initial_total }}{% else %}{{ service.short_booking_price_display }}{% endif %} ₽</output>
     </div>
     <button type="button" class="btn btn--primary ref-button" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">Забронировать время</button>
   </div>

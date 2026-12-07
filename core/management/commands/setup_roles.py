@@ -41,7 +41,11 @@ COLLECTION_PERMISSIONS = [
 # Справочники, которые редактор ведёт сам.
 SNIPPET_PERMISSIONS = [
     ('core', 'interfacetext', ['change', 'view']),
+    ("core", "headermenuitem", ["add", "change", "delete", "view"]),
+    ("core", "pagegame", ["change", "view"]),
+    ("core", "pagesupplement", ["change", "view"]),
     ("reviews", "review", ["add", "change", "delete", "view"]),
+    ("reviews", "reviewtheme", ["add", "change", "view"]),
     ("promotions", "promotion", ["add", "change", "delete", "view"]),
     ("services", "service", ["add", "change", "delete", "view"]),
     # Удобства — общий справочник для всех домов. Добавлять новые можно,
@@ -57,6 +61,7 @@ SNIPPET_PERMISSIONS = [
     ("core", "nearbyplace", ["add", "change", "delete", "view"]),
     ("core", "event", ["add", "change", "delete", "view"]),
     ("core", "eventarchive", ["add", "change", "delete", "view"]),
+    ("core", "eventarchiveentry", ["add", "change", "view"]),
     ("core", "videoclip", ["add", "change", "delete", "view"]),
     # Заявки: смотреть и менять статус. Удаление недоступно — заявка
     # с согласием на обработку ПД должна оставаться в системе (раздел 11 ТЗ).
@@ -65,7 +70,10 @@ SNIPPET_PERMISSIONS = [
 
 # Контакты и соцсети — отдельная прокси-настройка (п. 8.1 ТЗ); полные
 # «Настройки сайта» с hotelId и Метрикой остаются закрытыми (п. 3.4 ТЗ).
-SETTINGS_PERMISSIONS = [("core", "change_contactsettings")]
+SETTINGS_PERMISSIONS = [
+    ("core", "change_contactsettings"),
+    ("core", "change_footernavigation"),
+]
 
 # Явно НЕ выдаётся редактору (перечислено, чтобы при правках роли
 # случайно не добавили): настройки сайта, пользователи и группы,

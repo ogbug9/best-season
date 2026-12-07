@@ -5,15 +5,6 @@ from django import template
 
 register = template.Library()
 
-TITLES = {
-    'Тариф "День рождения"': 'Тариф\n”День рождения”',
-    'Тариф "Пятница со скидкой 50%"': 'Тариф ”Пятница\nсо скидкой 50%”',
-    'Тариф "С мая по сентябрь"': 'Тариф\n”С мая по сентябрь”',
-    'Тариф "Выгодная баня"': 'Тариф\n”Выгодная баня”',
-    'Тариф "Гостеприимство"': 'Тариф\n”Гостеприимство”',
-    'Тариф "Правильная удаленка"': 'Тариф\n”Правильная удаленка”',
-    'Тариф "С октября по апрель"': 'Тариф\n”С октября по апрель”',
-}
 DESCRIPTIONS = [
     'Дарим скидку в день рождения - 15%',
     'При бронировании 3-х дней:\nпятницы, субботы и воскресения,\nна пятницу действует скидка 50%',
@@ -23,11 +14,6 @@ DESCRIPTIONS = [
     '4 дня по цене 3 в будние дни',
     'От 3-х суток скидка 10%\nОт 5 суток - 20%\nОт 7 суток - 25%',
 ]
-
-
-@register.filter
-def promotion_title(value):
-    return _break_spaces(TITLES.get(value.replace('«', '"').replace('»', '"'), value))
 
 
 def _break_spaces(text):
@@ -52,8 +38,13 @@ DESCRIPTIONS_BY_KEY = {_key(text): text for text in DESCRIPTIONS}
 
 
 @register.filter
+def promotion_terms(value):
+    return re.sub(r'\bпо\s+тарифу\b', 'по цене', str(value), flags=re.IGNORECASE)
+
+
+@register.filter
 def promotion_description(value):
-    return _break_spaces(DESCRIPTIONS_BY_KEY.get(_key(value), value))
+    return _break_spaces(promotion_terms(DESCRIPTIONS_BY_KEY.get(_key(value), value)))
 
 
 @register.filter
@@ -63,4 +54,4 @@ def mobile_promotion_description(value):
         DESCRIPTIONS[1]: 'При бронировании 3-х дней: пятницы,\nсубботы и воскресения,\nна пятницу действует скидка 50%',
         DESCRIPTIONS[4]: 'При бронировании напрямую комплимент\nот хозяев: набор фермерских продуктов\nили дополнительный час в бане',
     }
-    return _break_spaces(mobile_lines.get(text, text))
+    return _break_spaces(promotion_terms(mobile_lines.get(text, text)))

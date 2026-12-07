@@ -24,11 +24,11 @@
 
 <section class="section">
   <div class="container">
-    <h2 class="section__title section__title--center">Как обычно едут</h2>
+    <h2 class="section__title section__title--center">{% cms_label "copy-velosipedy-879af881a819" %}</h2>
     <ol class="t-route">
       {% for title, text in p.route %}<li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>{{ title }}</b><span>{{ text }}</span></li>{% endfor %}
     </ol>
-    <p class="t-route__note">Точный маршрут подскажет администратор: дороги меняются вместе с сезоном.</p>
+    <p class="t-route__note">{% cms_label "copy-velosipedy-0843d6c0acdb" %}</p>
   </div>
 </section>
 
@@ -37,7 +37,7 @@
 <section class="section">
   <div class="container t-two">
     {% include "core/temp/more/_pack.html" with items=p.pack title="Что взять в седло" %}
-    <div data-reveal><h2>Вопросы</h2>{% include "core/temp/more/_faq.html" %}</div>
+    <div data-reveal><h2>{% cms_label "copy-velosipedy-c771aef0fbfc" %}</h2>{% include "core/temp/more/_faq.html" %}</div>
   </div>
 </section>
 
@@ -45,8 +45,8 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Покатаемся?</h2>
-    <p>Велосипед — по запросу. Скажите, сколько вас и есть ли дети.</p>
+    <h2>{% cms_label "copy-velosipedy-07df9b95181b" %}</h2>
+    <p>{% cms_label "copy-velosipedy-7185168cba82" %}</p>
     {% include "core/temp/more/_ask.html" with book=True ask_label="Спросить про велосипед" %}
   </div>
 </section>

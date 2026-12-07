@@ -25,14 +25,20 @@ class AboutCardBlock(AboutPhotoBlock):
 
 
 class AboutPetBlock(AboutPhotoBlock):
+    show = blocks.BooleanBlock(default=True, required=False, label="Показывать карточку")
+    profile_page = blocks.PageChooserBlock(required=False, label="Профиль питомца")
     name = blocks.CharBlock(label='Имя')
     copy = blocks.TextBlock(label='Подпись')
     details = blocks.TextBlock(label='Подробности')
 
 
 class AboutDiaryBlock(AboutPhotoBlock):
+    show = blocks.BooleanBlock(default=True, required=False, label="Показывать карточку")
     title = blocks.TextBlock(label='Заголовок')
     url = blocks.URLBlock(required=False, label='Ссылка на запись')
+    entry_page = blocks.PageChooserBlock(
+        page_type="core.DiaryEntryPage", required=False, label="Запись дневника на сайте",
+    )
 
 
 class AboutContentBlock(blocks.StructBlock):

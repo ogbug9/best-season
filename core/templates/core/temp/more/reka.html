@@ -12,7 +12,7 @@
 
 <section class="section">
   <div class="container">
-    <h2 class="section__title section__title--center">Год у реки</h2>
+    <h2 class="section__title section__title--center">{% cms_label "copy-reka-7e0e927d998f" %}</h2>
     <ol class="t-year" data-year>
       {% for month, name, text in year %}<li class="t-year__m" data-month="{{ month }}" data-reveal><b>{{ name }}</b><span>{{ text }}</span></li>{% endfor %}
     </ol>
@@ -31,8 +31,8 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Проснуться у реки</h2>
-    <p>Дом-лофт №3 — с камином и видом на реку.</p>
+    <h2>{% cms_label "copy-reka-4d1a2ceed429" %}</h2>
+    <p>{% cms_label "copy-reka-17ea249940fc" %}</p>
     {% include "core/temp/more/_ask.html" with book=True %}
   </div>
 </section>

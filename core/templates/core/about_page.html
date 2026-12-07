@@ -3,8 +3,8 @@
 {% load content_tags %}
 {% load static wagtailcore_tags layout_tags media_tags %}
 {% block body_class %}page-about{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/about.css' %}?v=20261123-map-olive">{% endblock %}
-{% block extra_js %}<script src="{% static 'js/vendor/swiper-12.0.3.min.js' %}" defer></script><script src="{% static 'js/about.js' %}?v=20261121-about" defer></script><script src="{% static 'js/about-quiz.js' %}?v=20261121-about" defer></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/contact-map.css' %}"><link rel="stylesheet" href="{% static 'css/about.css' %}?v=20261207-map">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/vendor/swiper-12.0.3.min.js' %}" defer></script><script src="{% static 'js/about.js' %}?v=20261121-about" defer></script><script src="{% static 'js/about-quiz.js' %}?v=20261123-editorial" defer></script>{% endblock %}
 {% block page_background %}
 <div class="about-background" aria-hidden="true" data-about-art="{% static 'img/about/about-art-desktop.svg' %}">
 {% include 'core/includes/about-art-mobile.svg' %}
@@ -12,8 +12,22 @@
 {% endblock %}
 {% block content %}
 <section class="about-hero">
-  {% comment %} 09.10: фон первого экрана — ролик команды (IMG_0641, сжат в H.264 без звука). {% endcomment %}
-  <div class="about-hero__media" aria-hidden="true"><video class="about-hero__video" autoplay muted loop playsinline preload="auto" poster="{% static 'video/about-hero-poster.webp' %}" data-about-video><source src="{% static 'video/about-hero-mobile.mp4' %}" type="video/mp4" media="(max-width: 899px)"><source src="{% static 'video/about-hero.mp4' %}" type="video/mp4"></video></div>
+  {% video_clip "about-hero" as hero_video %}
+  {% video_clip "about-hero-mobile" as hero_mobile_video %}
+  {% static 'video/about-hero-poster.webp' as default_poster %}
+  {% static 'video/about-hero.mp4' as default_video %}
+  {% static 'video/about-hero-mobile.mp4' as default_mobile_video %}
+  {% firstof hero_video.poster.file.url hero_mobile_video.poster.file.url default_poster as hero_poster %}
+  <div class="about-hero__media" aria-hidden="true">
+    {% if page.about_show_hero_video %}
+      <video class="about-hero__video" autoplay muted loop playsinline preload="auto" poster="{{ hero_poster }}" data-about-video>
+        <source src="{% firstof hero_mobile_video.file.url hero_video.file.url default_mobile_video %}" type="video/mp4" media="(max-width: 899px)">
+        <source src="{% firstof hero_video.file.url default_video %}" type="video/mp4">
+      </video>
+    {% else %}
+      <img class="about-hero__video" src="{{ hero_poster }}" alt="">
+    {% endif %}
+  </div>
   <div class="container"><h1>{{ about.hero_title|linebreaksbr }}</h1><p>{{ about.hero_text|about_hero_copy }}</p></div>
 </section>
 <section class="about-history container" aria-label="История Лучшего сезона">
@@ -61,7 +75,21 @@
   <div class="about-carousel" data-about-carousel><ol class="about-track" tabindex="0" aria-label="Дневник Сезона" data-about-track>{% for item in about_diary %}<li class="about-entry">{% if item.url %}<a href="{% marketing_url item.url 'about_diary' %}" target="_blank" rel="noopener">{% elif item.page_url %}<a href="{{ item.page_url }}">{% endif %}{% include 'core/includes/about_photo.html' with photo=item %}<h3>{{ item.title|linebreaksbr }}</h3>{% if item.url or item.page_url %}</a>{% endif %}</li>{% endfor %}</ol><div class="about-dots" data-about-dots hidden aria-label="Выбор записи дневника"></div></div>
   <p class="about-section__action">{% if about_diary_url %}<a class="btn btn--outline" href="{{ about_diary_url }}">{% cms_text "about_page-bd8ca31e7f18" %} <svg class="about-action-arrow" width="21" height="12" viewBox="0 0 21 12" fill="none" aria-hidden="true"><path d="M1 6h18m-5-5 5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% elif settings.core.SiteSettings.vk_url %}<a class="btn btn--outline" href="{% marketing_url settings.core.SiteSettings.vk_url 'about_page' %}" target="_blank" rel="noopener">{% cms_text "about_page-bd8ca31e7f18" %} <svg class="about-action-arrow" width="21" height="12" viewBox="0 0 21 12" fill="none" aria-hidden="true"><path d="M1 6h18m-5-5 5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% elif about_contacts %}<a class="btn btn--outline" href="{% pageurl about_contacts %}">{% cms_text "about_page-bd8ca31e7f18" %} <svg class="about-action-arrow" width="21" height="12" viewBox="0 0 21 12" fill="none" aria-hidden="true"><path d="M1 6h18m-5-5 5 5-5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}</p>
 </section>
-<section class="container about-section about-map" aria-labelledby="map-title"><h2 id="map-title" class="section__title">{{ about.map_title|linebreaksbr }}</h2><p class="about-section__lead">Здесь будет карта территории. Сейчас она в процессе отрисовки, так что пока можете поиграться с Яндекс Картами :)</p><div class="about-map__placeholder"><iframe class="about-map__frame" src="{{ about_map_embed_url }}" title="Лучший сезон на Яндекс.Картах" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>
-<section class="container about-section" aria-labelledby="about-quiz-title"><div class="about-quiz" data-about-quiz><p>ВИКТОРИНА</p><h2 id="about-quiz-title">Хорошо ли вы знаете «Лучший сезон»?</h2><div data-quiz-content aria-live="polite"></div><noscript>Для викторины включите JavaScript.</noscript></div></section>
+<section class="container about-section about-map" aria-labelledby="map-title">
+  <h2 id="map-title" class="section__title">{{ about.map_title|default:"Карта глэмпа"|linebreaksbr }}</h2>
+  <p class="about-section__lead">{% if about.map_text %}{{ about.map_text|linebreaksbr }}{% else %}Всё, что есть на территории.<br class="br-mob"> Посмотрите, как здесь всё устроено.{% endif %}</p>
+  {% include "core/includes/contact_map.html" with map_page=about_contacts only %}
+</section>
+{% if about_quiz.show and about_quiz_data.questions %}
+<section class="container about-section about-quiz-section" aria-labelledby="about-quiz-title">
+  <div class="about-quiz" data-about-quiz>
+    <p>{{ about_quiz.kicker }}</p>
+    <h2 id="about-quiz-title">{{ about_quiz.title }}</h2>
+    <div data-quiz-content aria-live="polite"></div>
+    <noscript>{% cms_label "copy-about-page-517435930ac5" %}</noscript>
+    {{ about_quiz_data|json_script:"about-quiz-data" }}
+  </div>
+</section>
+{% endif %}
 </div>
 {% endblock %}

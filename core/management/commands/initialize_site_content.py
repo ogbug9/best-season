@@ -12,6 +12,7 @@ from wagtail.images import get_image_model
 from core.models import ContentPage, InterfaceText
 from core.about_content import PILLARS, VALUES, PETS, DIARY
 from core.templatetags.legal_docs import LEGAL_PDFS
+from core.templatetags.content_tags import DEFAULTS
 from core.legal_domain import fill_legal_domain
 
 
@@ -32,13 +33,13 @@ class Command(BaseCommand):
             home.mobile_photos_initialized = True
             home.save(update_fields=fields)
             self.extend_revisions(home, fields)
-        for key, item in json.loads((folder / 'interface_text.json').read_text(encoding='utf-8')).items():
+        for key, item in DEFAULTS.items():
             InterfaceText.objects.get_or_create(key=key, defaults=item)
         for page in ContentPage.objects.select_for_update():
             fields = []
             if page.slug == 'o-nas' and not page.about_initialized:
                 if not page.about_content:
-                    data = json.loads((folder / 'about.json').read_text(encoding='utf-8'))
+                    data = json.loads((folder / 'about.json').read_text(encoding='utf-8-sig'))
                     data['history_photos'] = [self.photo(key, alt) for key, alt in (
                         ('aerial', 'Вид глэмпинга сверху'), ('story-moss', 'Рука на мягком лесном мху'),
                         ('story-terrace', 'Терраса домика и зелёная территория'), ('story-season', 'Прогулка на природе'))]

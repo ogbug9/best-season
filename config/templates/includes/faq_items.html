@@ -1,3 +1,4 @@
+{% load content_tags %}
 {% load wagtailcore_tags layout_tags %}
     <div class="{% if faq_answer_scope %}faq-page__items{% else %}faq{% endif %}">
       {% for item in faq %}
@@ -5,7 +6,7 @@
           <button type="button" class="faq__question" aria-expanded="{% if faq_open %}true{% else %}false{% endif %}" aria-controls="faq-answer-{% if faq_answer_scope %}{{ faq_answer_scope }}-{% endif %}{{ forloop.counter }}"><span class="home-desktop-copy">{% if faq_layout %}{{ item.question|layout_lines:faq_layout|linebreaksbr }}{% else %}{{ item.question }}{% endif %}</span><span class="home-mobile-copy">{% if faq_layout %}{{ item.question|faq_mobile_question:faq_layout|linebreaksbr }}{% else %}{{ item.question|faq_mobile_question|linebreaksbr }}{% endif %}</span></button>
           <div class="faq__answer" id="faq-answer-{% if faq_answer_scope %}{{ faq_answer_scope }}-{% endif %}{{ forloop.counter }}"{% if not faq_open %} hidden{% endif %}>{{ item.answer|richtext|faq_answer_layout:item.question }}
             {% if promotion_faq and item.question == 'Есть ли подарочные сертификаты?' %}
-              <a class="btn btn--outline promotions-faq__certificate" href="?promotion=podarochnyy-sertifikat#promotion-request" data-promotion-request-open data-form-type="certificate" data-topic="Подарочный сертификат">Заказать сертификат</a>
+              <a class="btn btn--outline promotions-faq__certificate" href="?promotion=podarochnyy-sertifikat#promotion-request" data-promotion-request-open data-form-type="certificate" data-topic="Подарочный сертификат">{% cms_label "copy-faq-items-04fa7323fcd4" %}</a>
             {% endif %}
           </div>
         </div>

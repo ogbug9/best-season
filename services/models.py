@@ -54,6 +54,11 @@ class Service(models.Model):
             return self.image
         from core.models import TerritoryItem
 
+        linked = TerritoryItem.objects.filter(
+            linked_service=self, is_published=True, image__isnull=False,
+        ).select_related("image").first()
+        if linked:
+            return linked.image
         name = " ".join(self.name.casefold().split())
         for item in TerritoryItem.objects.filter(is_published=True).exclude(image=None).select_related("image"):
             if " ".join(item.title.casefold().split()) == name:
@@ -63,6 +68,8 @@ class Service(models.Model):
     @cached_property
     def page_url(self):
         """Отдельная страница услуги (баня, беседка, фотосессии), если заведена."""
+        if self.detail_page_id:
+            return self.detail_page.url if self.detail_page.live else ""
         from core.temp_pages import service_page_url
 
         return service_page_url(self.slug)
@@ -73,6 +80,17 @@ class Service(models.Model):
         if self.price is None:
             return ""
         return f"{self.price:,}".replace(",", "\u00a0")
+
+    @property
+    def short_booking_rate(self):
+        return {"russkaya-banya": 2000, "bolshaya-besedka": 5000}.get(self.slug)
+
+    @property
+    def short_booking_price_display(self):
+        rate = self.short_booking_rate
+        if rate is None:
+            return self.price_display
+        return f"{rate:,}".replace(",", "\u00a0")
 
     @property
     def card_slides(self):
@@ -101,6 +119,10 @@ class Service(models.Model):
     )
     is_published = models.BooleanField("Показывать на сайте", default=True)
     sort_order = models.PositiveSmallIntegerField("Порядок", default=100)
+    detail_page = models.OneToOneField(
+        "core.ContentPage", verbose_name="Детальная страница услуги",
+        null=True, blank=True, on_delete=models.SET_NULL, related_name="catalog_service",
+    )
 
     panels = [
         MultiFieldPanel(
@@ -112,6 +134,7 @@ class Service(models.Model):
                 FieldPanel("short_description"),
                 FieldPanel("includes"),
                 FieldPanel("description"),
+                FieldPanel("detail_page"),
             ],
             heading="Описание",
         ),
@@ -177,5 +200,6 @@ class ServicesPage(InProgressMixin, Page):
         context["calc_houses"] = HousePage.objects.live().order_by("path")
         context["calc_banya"] = context["services"].filter(slug="russkaya-banya").first()
         context["calc_besedka"] = context["services"].filter(slug="bolshaya-besedka").first()
-        context["consent_page"] = _consent_page()
+        context["calc_hour_options"] = range(13)
+        context["consent_page"] = _consent_page(request)
         return context

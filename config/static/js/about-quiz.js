@@ -3,15 +3,12 @@
   var root = document.querySelector("[data-about-quiz]");
   if (!root) return;
   var content = root.querySelector("[data-quiz-content]");
-  var questions = [
-    ["Чем были наши домики раньше?", ["Коттеджами", "Морскими контейнерами", "Железнодорожными вагонами"], 1, "Это морские контейнеры. Мы утеплили их, вставили окна во всю стену и пристроили террасы — теперь изнутри ни за что не догадаться, с чего всё начиналось."],
-    ["Как называется речка на глэмпинге?", ["Ока", "Скнижка", "Нара"], 1, "Наша «Скнижка» — та самая река, что течёт мимо ваших террас. Первые упоминания о ней есть в книжках, которым уже 300+ лет."],
-    ["Усадьба какого известного художника находится ближе всего к глэмпингу?", ["Исаака Левитана", "Ивана Шишкина", "Василия Поленова"], 2, "В. Поленов посвятил почти половину своей жизни этому месту — живописному берегу Оки. А Шишкин и Левитан были частыми гостями и близкими друзьями художника."],
-    ["Кого из животных на нашей Ферме больше всего?", ["Овец", "Павлинов", "Коров"], 0, "Овец около сотни. Коровы, козы, гуси, утки и кролики тоже есть, но их намного меньше. Павлинов пока не заводили)"],
-    ["Когда в Поленово цветёт «тульская сакура»?", ["Апрель", "Май", "Июнь"], 1, "Декоративная сакура, которую Поленов сажал лично, цветёт в начале мая ~ 10 дней — и ради этого сюда приезжают отдельно."],
-    ["Что такое «Корабль» на глэмпинге?", ["Большая беседка", "Ресторан", "Магазин"], 0, "«Корабль» — так мы прозвали нашу любимую большую беседку. Стоит он прямо на берегу Скнижки и небольшой плотины, а сзади красуется настоящее водяное колесо, сделанное руками нашего дедушки."]
-  ];
-  var praise = ["Супер!", "Верно!", "Отлично!", "Всё так!", "Точно!", "В точку!", "Браво!", "Именно так!", "Молодцы!", "Попадание!"];
+  var data = root.querySelector("#about-quiz-data");
+  if (!content || !data) return;
+  var config = JSON.parse(data.textContent);
+  var questions = config.questions;
+  var praise = config.praise;
+  if (!questions.length) return;
   var index = 0, score = 0;
   function scoreText() {
     return score + "/" + questions.length;
@@ -26,15 +23,15 @@
     content.replaceChildren();
     if (index === questions.length) {
       content.appendChild(element("p", scoreText(), "about-quiz__score about-quiz__score--final"));
-      content.appendChild(element("h3", score === questions.length ? "Всё абсолютно точно!" : "Спасибо за игру!", "about-quiz__question"));
-      content.appendChild(element("p", "Кажется, вы у нас уже были)", "about-quiz__story"));
+      content.appendChild(element("h3", score === questions.length ? config.perfect : config.result_title, "about-quiz__question"));
+      content.appendChild(element("p", config.result_text, "about-quiz__story"));
       var actions = element("div", "", "about-quiz__actions");
-      var book = element("button", "Свободные даты", "btn btn--primary");
+      var book = element("button", config.book, "btn btn--primary");
       book.type = "button";
       book.setAttribute("data-booking-open", "");
       book.setAttribute("data-entry-point", "7");
       actions.appendChild(book);
-      var reset = element("button", "Начать заново", "btn btn--outline");
+      var reset = element("button", config.reset, "btn btn--outline");
       reset.type = "button";
       reset.addEventListener("click", function () { index = 0; score = 0; render(true); });
       actions.appendChild(reset);
@@ -63,7 +60,7 @@
         options.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         var feedback = correct ? praise[Math.floor(Math.random() * praise.length)] : question[3];
         content.appendChild(element("p", feedback, "about-quiz__story"));
-        var next = element("button", index === questions.length - 1 ? "Узнать результат" : "Следующий вопрос", "btn btn--primary");
+        var next = element("button", index === questions.length - 1 ? config.finish : config.next, "btn btn--primary");
         next.type = "button";
         next.addEventListener("click", function () { index++; render(true); });
         content.appendChild(next);

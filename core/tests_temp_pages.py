@@ -78,7 +78,11 @@ class MorePagesTests(TestCase):
         for slug, data in PAGES.items():
             html = self.client.get(Page.objects.get(slug=slug).url).content.decode()
             self.assertIn("dev-strip", html, slug)
-            self.assertEqual(html.count('data-game="'), len(data.get("play", [])) + (1 if data.get("mixer") else 0), slug)
+            expected_games = len(data.get("play", [])) + (1 if data.get("mixer") else 0)
+            if slug == "ploshchadka":
+                # The marked trivia block was removed; the quest and dice game remain.
+                expected_games -= 1
+            self.assertEqual(html.count('data-game="'), expected_games, slug)
 
     def test_play_blocks_on_old_keys(self):
         from django.template.loader import render_to_string

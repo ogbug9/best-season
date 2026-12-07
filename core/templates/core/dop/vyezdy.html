@@ -16,10 +16,10 @@
     <div class="group-offer group-offer--static" data-reveal>
       {% if group_image %}{% picture group_image preset="hero" alt="" %}{% endif %}
       <div class="group-offer__body">
-        <span class="group-offer__label">Тариф «Только свои»</span>
-        <b class="group-offer__title">Весь глэмпинг — только для вас</b>
-        <span class="group-offer__text">Лес с трёх сторон, речка, ферма и никого рядом. Только вы и те, с кем хотите разделить этот день.</span>
-        <a class="btn btn--primary group-offer__button" href="#group-form">Узнать свободные даты</a>
+        <span class="group-offer__label">{% cms_label "copy-vyezdy-af886037f6f7" %}</span>
+        <b class="group-offer__title">{% cms_label "copy-vyezdy-65c41a401da5" %}</b>
+        <span class="group-offer__text">{% cms_label "copy-vyezdy-b52008a31062" %}</span>
+        <a class="btn btn--primary group-offer__button" href="#group-form">{% cms_label "copy-vyezdy-c8c36c4c147f" %}</a>
       </div>
     </div>
   </div>
@@ -27,14 +27,8 @@
 
 <section class="section">
   <div class="container container--narrow">
-    {% include "includes/fact_cards.html" with facts=group_facts %}
-  </div>
-</section>
-
-<section class="section">
-  <div class="container container--narrow">
     <form class="group-calc" data-group-calc onsubmit="return false">
-      <label>Сколько вас будет?<input type="number" name="guests" min="1" max="60" value="10"></label>
+      <label>Сколько вас будет?<input type="number" name="guests" min="1" max="100" value="10"></label>
       <output data-group-out aria-live="polite"></output>
     </form>
   </div>
@@ -43,14 +37,14 @@
 <section class="section">
   <div class="container split group-plan">
     <div class="split__text" data-reveal>
-      <h2>Как проходят два дня</h2>
+      <h2>{% cms_label "copy-vyezdy-199c01a42917" %}</h2>
       <ol class="route-steps">
         {% for time, text in group_timeline %}<li class="route-steps__item{% if forloop.last %} route-steps__item--end{% endif %}"><b>{{ time }}</b><span>{{ text }}</span></li>{% endfor %}
       </ol>
     </div>
     <div class="split__text" data-reveal>
       <div class="checklist" data-checklist="group">
-        <div class="checklist__head"><h2>Организатору</h2><span class="checklist__count" data-checklist-count></span></div>
+        <div class="checklist__head"><h2>{% cms_label "copy-vyezdy-529ae5d59d14" %}</h2><span class="checklist__count" data-checklist-count></span></div>
         <ul>{% for item in group_checklist %}<li><label><input type="checkbox" value="g{{ forloop.counter }}"> {{ item }}</label></li>{% endfor %}</ul>
       </div>
     </div>
@@ -59,7 +53,7 @@
 
 <section class="section">
   <div class="container">
-    <h2 class="section__title section__title--center">Какой у вас повод?</h2>
+    <h2 class="section__title section__title--center">{% cms_label "copy-vyezdy-d0c282367f8a" %}</h2>
     <ul class="occasions">
       {% for occasion in occasions %}
         <li class="occasions__item" data-reveal>
@@ -78,15 +72,15 @@
 <section class="section">
   <div class="container container--narrow">
     {% include "includes/video_slot.html" with slot="group-evening" poster=group_image title="Вечер в полном составе" %}
-    <p class="group-rules">После 23:00 рядом с домиками — потише. Для больших и громких вечеров есть беседка «Корабль»: она стоит вдали от домиков.</p>
+    <p class="group-rules">{% cms_label "copy-vyezdy-281d22f3d4c8" %}</p>
   </div>
 </section>
 
 <section class="section" id="group-form">
   <div class="container container--narrow">
-    {% include "forms/request_form.html" with form=group_form form_type="group" title="Заявка на весь глэмпинг" lead="Расскажите о датах и компании — ответим со свободными датами и стоимостью." submit_label="Отправить заявку" %}
+    {% include "forms/request_form.html" with form=group_form form_type="group" request_copy="group" %}
     {% with s=settings.core.SiteSettings %}{% firstof s.telegram_chat_url s.telegram_url as telegram %}
-      {% if telegram %}<p class="center">или <a href="{% marketing_url telegram 'vyezdy' 'Здравствуйте! Хотим весь глэмпинг' %}" rel="noopener" target="_blank">напишите в Telegram</a></p>{% endif %}
+      {% if telegram %}<p class="center">или <a href="{% marketing_url telegram 'vyezdy' 'Здравствуйте! Хотим весь глэмпинг' %}" rel="noopener" target="_blank">{% cms_label "copy-vyezdy-1362941d968c" %}</a></p>{% endif %}
     {% endwith %}
   </div>
 </section>

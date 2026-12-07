@@ -1,9 +1,13 @@
 .site .promotion-request-modal--certificate {
-  width: 1100px;
-  height: auto;
+  position: fixed;
+  inset: 0;
+  width: min(1100px, calc(100% - 32px));
+  height: fit-content;
+  min-height: 0;
   max-height: calc(100dvh - 32px);
   margin: auto;
-  padding: 72px 32px 24px;
+  padding: 0;
+  overflow: hidden;
   border: 0;
   border-radius: 32px;
   background: #F7F0E6;
@@ -28,6 +32,28 @@
   color: #F7F0E6;
 }
 
+.site .promotion-request-modal--certificate[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.promotion-request-modal--certificate .booking-modal__close { z-index: 1; }
+.promotion-request-modal--certificate [data-promotion-request-panel] {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px clamp(16px, 3vw, 32px) 20px;
+}
+.promotion-request-modal--certificate [data-promotion-request-title] { margin-right: 56px; }
+.promotion-request-modal--certificate .form { padding: clamp(14px, 3dvh, 24px); }
+.promotion-request-modal--certificate .form__grid {
+  gap: 10px 12px;
+  margin-top: 0;
+}
+.promotion-request-modal--certificate .form textarea { min-height: 64px; height: clamp(64px, 13dvh, 96px); }
+.promotion-request-modal--certificate :is(.form__consent, .form__actions) { margin-top: 10px; }
+.promotion-request-modal--certificate .form__checkbox { font-size: 14px; line-height: 1.4; }
+.promotion-request-modal--certificate .form__checkbox input { margin: 3px 4px; }
+
 .promotion-request-modal--certificate .certificate-request:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -38,31 +64,32 @@
 .certificate-request__preview {
   display: grid;
   place-items: center;
-  min-height: 160px;
-  aspect-ratio: 4 / 3;
-  padding: 16px;
-  border-radius: 23px;
-  background: #D9D9D9;
-  color: #494949;
-  text-align: center;
+  align-self: stretch;
+  min-width: 0;
 }
 
 .certificate-request__preview img {
-  width: 100%;
-  height: auto;
-  max-height: min(480px, 50dvh);
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: min(380px, 52dvh);
+  margin-inline: auto;
+  border: 1px solid #C9C4BA;
+  border-radius: 16px;
   object-fit: contain;
 }
 
 @media (max-width: 760px) {
   .site .promotion-request-modal--certificate {
-    padding: 64px 16px 16px;
+    width: calc(100% - 24px);
+    max-width: none;
+    max-height: calc(100dvh - 24px);
     border-radius: 24px;
   }
 
   .promotion-request-modal .booking-modal__close { right: 16px; }
-  .promotion-request-modal--certificate .certificate-request:not([hidden]) { grid-template-columns: 1fr; }
-  .certificate-request__preview { aspect-ratio: 2 / 1; border-radius: 16px; }
+  .promotion-request-modal--certificate .certificate-request:not([hidden]) { grid-template-columns: 1fr; gap: 12px; }
+  .certificate-request__preview img { height: clamp(72px, 15dvh, 120px); border-radius: 12px; }
 }
 .page-promotions .promo-certificate-wide__photo {
   display: block;

@@ -122,8 +122,26 @@ class HomePage(Page):
         verbose_name="Страница «Как добраться»",
         null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
     )
+    show_about = models.BooleanField("О ферме", default=True)
+    show_quote = models.BooleanField("Цитата", default=True)
+    show_slogan = models.BooleanField("Слоган", default=True)
+    show_event = models.BooleanField("Баннер ближайшего события", default=True)
+    show_houses = models.BooleanField("Домики", default=True)
+    show_territory = models.BooleanField("Территория", default=True)
+    show_nearby = models.BooleanField("Интересное рядом", default=True)
+    show_gallery = models.BooleanField("Галерея", default=True)
+    show_directions = models.BooleanField("Как добраться", default=True)
+    show_faq = models.BooleanField("Частые вопросы", default=True)
+    show_reviews_widget = models.BooleanField("Виджет отзывов", default=True)
 
     content_panels = Page.content_panels + [
+        MultiFieldPanel([
+            FieldPanel(field) for field in (
+                "show_about", "show_quote", "show_slogan", "show_event", "show_houses",
+                "show_territory", "show_nearby", "show_gallery", "show_directions",
+                "show_faq", "show_reviews_widget",
+            )
+        ], heading="Показывать на главной"),
         MultiFieldPanel(
             [
                 FieldPanel("hero_title"),
@@ -141,8 +159,8 @@ class HomePage(Page):
         ),
         InlinePanel(
             "slides",
-            label="Фото для слайд-шоу",
-            help_text="От 3 до 5 фото. Первое — самое важное, оно грузится сразу.",
+            label="Фоновое фото первого экрана",
+            help_text="На сайте показывается только первое фото в списке.",
             max_num=5,
         ),
         MultiFieldPanel(
@@ -216,11 +234,12 @@ class HomePage(Page):
         from services.models import Service
 
         context = super().get_context(request)
+        context["hero_slide"] = self.slides.select_related("image").first()
         context["houses"] = (
             # Порядок — как в дереве страниц админки: редактор перетаскивает
             # дома мышью и ожидает увидеть тот же порядок на главной.
             # Сортировка по названию давала «Второй, Первый, Третий».
-            HousePage.objects.live().select_related("hero_image").order_by("path")[:4]
+            HousePage.objects.live().select_related("hero_image").order_by("path")[:4] if self.show_houses else []
         )
         context["houses_index"] = HouseIndexPage.objects.live().first()
         context["services"] = Service.objects.filter(is_published=True)[:6]
@@ -230,7 +249,7 @@ class HomePage(Page):
         from core.models import ContentPage, Event, FaqItem, NearbyPlace, TerritoryItem, TerritoryPage
 
         site = Site.find_for_request(request)
-        if site:
+        if site and self.show_event:
             events_page = ContentPage.objects.live().public().descendant_of(site.root_page).filter(
                 slug="meropriyatiya",
             ).first()
@@ -240,11 +259,9 @@ class HomePage(Page):
                     show_on_home=True,
                 ).order_by("date", "pk").first()
 
-        from core import territory_content as territory_content
-        extra_activity_titles = list(territory_content.EXTRA_ACTIVITIES)
         context["territory"] = list(
-            TerritoryItem.objects.filter(is_published=True).exclude(title__in=extra_activity_titles)
-        )
+            TerritoryItem.objects.filter(is_published=True, show_on_home=True).select_related("detail_page")
+        ) if self.show_territory else []
         from core.temp_pages import tile_page_url
         from wagtail.models import Page
 
@@ -252,22 +269,17 @@ class HomePage(Page):
         territory_url = territory_page.get_url(request) if territory_page else ""
         house_one = Page.objects.live().filter(slug="domik-1").first()
         for item in context["territory"]:
-            target = tile_page_url(item.title) if not item.link_url else ""
-            if not target and not item.link_url and "сауна" in item.title.lower() and house_one:
+            target = tile_page_url(item.design_name) if not item.link_url and not item.detail_page_id else ""
+            if not target and not item.link_url and "сауна" in item.design_name.lower() and house_one:
                 target = house_one.get_url(request)
-            item.details_url = item.link_url or target or territory_url
-        context["nearby"] = NearbyPlace.objects.filter(is_published=True)[:3]
-        context["faq"] = FaqItem.objects.filter(is_published=True, show_on_home=True)
+            item.details_url = item.details_link(request, target or territory_url)
+        context["nearby"] = NearbyPlace.objects.filter(is_published=True, show_on_home=True)[:3] if self.show_nearby else []
+        context["faq"] = FaqItem.objects.filter(is_published=True, show_on_home=True) if self.show_faq else []
         return context
 
 
 class HomeSlide(Orderable):
-    """Кадр фонового слайд-шоу первого экрана.
-
-    Перелистывание сделано на CSS без JavaScript: слайд-шоу на скриптах
-    утяжелило бы первый экран, а скорость на мобильных — предмет приёмки
-    по п. 1.2 ТЗ.
-    """
+    """Фотография первого экрана, выбранная в редакторе главной страницы."""
 
     page = ParentalKey(HomePage, on_delete=models.CASCADE, related_name="slides")
     image = models.ForeignKey(

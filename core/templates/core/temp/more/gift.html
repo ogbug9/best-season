@@ -19,18 +19,18 @@
       <label class="t-gift__input">Кому <input type="text" name="to" maxlength="40" placeholder="Маше"></label>
       <label class="t-gift__input">От кого <input type="text" name="from" maxlength="40" placeholder="от Саши"></label>
       <label class="t-gift__input">Пожелание <textarea name="wish" rows="3" maxlength="160" placeholder="Пусть это будут самые медленные выходные года"></textarea></label>
-      <p class="t-gift__hint">Это черновик открытки: мы оформим сертификат в электронном или бумажном виде. На сайте ничего не оплачивается.</p>
-      {% if gift_base %}<a class="btn btn--primary" href="{{ gift_base }}" data-gift-send rel="noopener" target="_blank">Заказать в Telegram</a>{% endif %}
+      <p class="t-gift__hint">{% cms_label "copy-gift-8bf71daef965" %}</p>
+      {% if gift_base %}<a class="btn btn--primary" href="{{ gift_base }}" data-gift-send rel="noopener" target="_blank">{% cms_label "copy-gift-68389021cdf5" %}</a>{% endif %}
     </form>
     <div class="t-gift__preview" aria-live="polite">
       <div class="t-card t-card--forest" data-gift-card>
-        <p class="t-card__brand">Лучший сезон</p>
-        <p class="t-card__occasion" data-gift-out="occasion">День рождения</p>
-        <p class="t-card__to" data-gift-out="to">Для вас</p>
-        <p class="t-card__gift"><b data-gift-out="gift">Ночь в домике</b> <span data-gift-out="note">от 6 000 ₽</span></p>
-        <p class="t-card__wish" data-gift-out="wish">Время — самый ценный подарок.</p>
+        <p class="t-card__brand">{% cms_label "copy-gift-346808edea8d" %}</p>
+        <p class="t-card__occasion" data-gift-out="occasion">{% cms_label "copy-gift-e4112f698c8c" %}</p>
+        <p class="t-card__to" data-gift-out="to">{% cms_label "copy-gift-fe42d6a27e48" %}</p>
+        <p class="t-card__gift"><b data-gift-out="gift">{% cms_label "copy-gift-120a232501a1" %}</b> <span data-gift-out="note">{% cms_label "copy-gift-c2a6ff12f1fc" %}</span></p>
+        <p class="t-card__wish" data-gift-out="wish">{% cms_label "copy-gift-5723714c564d" %}</p>
         <p class="t-card__from" data-gift-out="from"></p>
-        <span class="t-card__stamp" aria-hidden="true">сертификат</span>
+        <span class="t-card__stamp" aria-hidden="true">{% cms_label "copy-gift-5de4b9a5bd2d" %}</span>
       </div>
     </div>
   </div>
@@ -39,10 +39,10 @@
 <section class="section">
   <div class="container">
     <ol class="t-route">
-      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>Соберите открытку</b><span>повод, подарок и пожелание</span></li>
-      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>Напишите нам</b><span>кнопка отправит черновик в Telegram</span></li>
-      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>Получите сертификат</b><span>электронный или бумажный</span></li>
-      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>Подарите время</b><span>сертификатом можно оплатить проживание</span></li>
+      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>{% cms_label "copy-gift-09c50c7b09b2" %}</b><span>{% cms_label "copy-gift-021c5483bdce" %}</span></li>
+      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>{% cms_label "copy-gift-f3c923a48741" %}</b><span>{% cms_label "copy-gift-76b6c719c479" %}</span></li>
+      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>{% cms_label "copy-gift-16ed6b0513da" %}</b><span>{% cms_label "copy-gift-d427a0367973" %}</span></li>
+      <li class="t-route__stop" data-reveal><span class="t-route__dot" aria-hidden="true"></span><b>{% cms_label "copy-gift-bab5c081bb23" %}</b><span>{% cms_label "copy-gift-72c2c76cde93" %}</span></li>
     </ol>
   </div>
 </section>

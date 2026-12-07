@@ -1,6 +1,11 @@
 {% load content_tags %}
 {% load wagtailcore_tags %}
 {% with s=settings.core.SiteSettings %}
+{% form_copy request_copy "title" title as title %}
+{% form_copy request_copy "title-prefix" title_prefix as title_prefix %}
+{% form_copy request_copy "lead" lead as lead %}
+{% form_copy "shared" "submit" as shared_submit %}
+{% form_copy request_copy "submit" submit_label|default:shared_submit as submit_label %}
 
 {% comment %}
   Форма заявки. Подключается так:
@@ -26,11 +31,7 @@
   <input type="hidden" name="utm_content" value="{{ request.bs_utm.utm_content|default:'' }}">
   <input type="hidden" name="utm_term" value="{{ request.bs_utm.utm_term|default:'' }}">
 
-  {% if form_success_type == form_type %}
-    <p class="form__note form__note--ok" role="status">
-      {% cms_text "request_form-0cd618b74e9c" %} {% if s.form_reply_time %}{% cms_text "request_form-b3462448b4a0" %} {{ s.form_reply_time }}.{% else %}{% cms_text "request_form-0e5ac608bbfd" %}{% endif %}
-    </p>
-  {% elif request.GET.form == "error" %}
+  {% if request.GET.form == "error" %}
     <p class="form__note form__note--error" role="alert">
       {% cms_text "request_form-def50857df02" %}
     </p>
@@ -86,7 +87,7 @@
   </div>
 
   <p class="form__actions">
-    <button type="submit" class="btn btn--primary">{{ submit_label|default:"Отправить заявку" }}</button>
+    <button type="submit" class="btn btn--primary">{{ submit_label }}</button>
   </p>
 
   {% if s.consent_text %}

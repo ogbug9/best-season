@@ -380,10 +380,6 @@ a.ref-photo-card:is(:hover, :focus-visible) { color: #fff; text-decoration: unde
 .ref-contacts__direction-grid a { text-decoration: underline; color: var(--c-terra); }
 .ref-page #main .ref-contacts__map .ref-actions { margin: 32px 0 16px; }
 .ref-page #main .ref-contacts__map .ref-button { min-height: 36px; padding-inline: 18px; font-size: 14px; color: var(--c-terra); }
-.ref-map { overflow: clip; background: var(--c-sand); border-radius: 20px; box-shadow: 0 4px 10px rgb(58 60 21 / 10%); }
-.ref-map__activate { display: block; width: 100%; aspect-ratio: 931 / 315; border: 0; padding: 0; background: transparent; cursor: pointer; }
-.ref-map__activate :is(picture, img) { width: 100%; height: 100%; object-fit: cover; }
-.ref-map__activate:focus-visible { outline-offset: -4px; }
 .ref-contacts__related .ref-photo-card { place-items: center; }
 .ref-contacts__related .ref-photo-card::after { background: rgb(0 0 0 / 55%); }
 .ref-contacts__related .ref-photo-card > div { padding: 20px; }
@@ -496,7 +492,6 @@ a.ref-photo-card:is(:hover, :focus-visible) { color: #fff; text-decoration: unde
   .ref-page #main .ref-contacts__questions .ask-chips__list { grid-template-columns: minmax(0, 1fr); }
   .ref-contacts__questions .ask-chips__list li:nth-child(2) { grid-area: auto; }
   .ref-contacts__direction-grid article { padding: 22px 18px; }
-  .ref-map__activate { aspect-ratio: 16 / 9; }
 }
 @media (max-width: 440px) {
   .ref-banya-includes { grid-template-columns: minmax(0, 1fr); }

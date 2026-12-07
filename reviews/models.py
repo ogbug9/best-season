@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.fields import RichTextField
@@ -13,6 +14,46 @@ class ReviewSource(models.TextChoices):
     AVITO = "avito", "Авито"
     VK = "vk", "ВКонтакте"
     OTHER = "other", "Другое"
+
+
+PRIMARY_THEMES = (
+    ("nature", "Атмосфера", ("атмосфер",)),
+    ("clean", "Чистота", ()),
+    ("location", "Расположение", ("располож", "добрат", "местополож", "дорог")),
+    ("cozy", "Уют", ()),
+    ("hosts", "Отношение", ("отношени", "отзывчив", "забот", "гостеприим")),
+    ("photo", "Соответствие фото", ("на фото", "фотограф", "на снимк", "соответств")),
+)
+
+
+@register_snippet
+class ReviewTheme(models.Model):
+    key = models.SlugField("Постоянный ключ", max_length=32, unique=True)
+    label = models.CharField("Подпись темы", max_length=120)
+    primary_label = models.CharField("Подпись основной кнопки фильтра", max_length=120, blank=True)
+    is_visible = models.BooleanField("Показывать", default=True)
+    show_in_highlights = models.BooleanField("Показывать среди упоминаемых тем", default=True)
+    sort_order = models.PositiveSmallIntegerField("Порядок", default=100)
+    primary_order = models.PositiveSmallIntegerField("Порядок основной кнопки", default=100)
+
+    panels = [
+        FieldPanel("key"), FieldPanel("label"), FieldPanel("primary_label"),
+        FieldPanel("is_visible"), FieldPanel("show_in_highlights"),
+        FieldPanel("sort_order"), FieldPanel("primary_order"),
+    ]
+
+    class Meta:
+        verbose_name = "Тема отзыва"
+        verbose_name_plural = "Темы отзывов"
+        ordering = ["sort_order", "pk"]
+
+    def __str__(self):
+        return self.label
+
+    def clean(self):
+        super().clean()
+        if self.pk and type(self).objects.filter(pk=self.pk).exclude(key=self.key).exists():
+            raise ValidationError({"key": "Ключ существующей темы используется в ссылках фильтра."})
 
 
 @register_snippet
@@ -62,6 +103,11 @@ class Review(models.Model):
         default=False,
         help_text="Отзывы публикуются только вручную после проверки.",
     )
+    use_manual_themes = models.BooleanField(
+        "Задать темы вручную", default=False,
+        help_text="Если выключено, темы подбираются по словам в отзыве.",
+    )
+    themes = models.ManyToManyField(ReviewTheme, verbose_name="Темы", blank=True)
     sort_order = models.PositiveSmallIntegerField("Порядок", default=100)
     created_at = models.DateTimeField("Добавлен", auto_now_add=True)
 
@@ -81,6 +127,8 @@ class Review(models.Model):
                 FieldPanel("house"),
                 FieldPanel("source"),
                 FieldPanel("is_published"),
+                FieldPanel("use_manual_themes"),
+                FieldPanel("themes"),
                 FieldPanel("sort_order"),
             ],
             heading="Привязка и публикация",
@@ -137,7 +185,7 @@ class ReviewsPage(InProgressMixin, Page):
 
     def get_context(self, request):
         context = super().get_context(request)
-        reviews = list(Review.objects.filter(is_published=True).select_related("house", "image"))
+        reviews = list(Review.objects.filter(is_published=True).select_related("house", "image").prefetch_related("themes"))
         context["reviews"] = reviews
         # Чипы — только для домиков, о которых есть отзывы, по порядку каталога.
         houses = {review.house.pk: review.house for review in reviews if review.house}
@@ -149,31 +197,31 @@ class ReviewsPage(InProgressMixin, Page):
 
         # Карточки фильтруются по локальным опубликованным отзывам. Виджет
         # Яндекс.Карт не передаёт содержимое iframe фильтру сайта.
-        categories = (
-            ("nature", "Атмосфера", ("атмосфер",)),
-            ("clean", "Чистота", ()),
-            ("location", "Расположение", ("располож", "добрат", "местополож", "дорог")),
-            ("cozy", "Уют", ()),
-            ("hosts", "Отношение", ("отношени", "отзывчив", "забот", "гостеприим")),
-            ("photo", "Соответствие фото", ("на фото", "фотограф", "на снимк", "соответств")),
-        )
         stems_by_key = {key: stems for key, _, stems in REVIEW_THEMES}
-        for key, _, stems in categories:
+        for key, _, stems in PRIMARY_THEMES:
             stems_by_key[key] = stems_by_key.get(key, ()) + stems
-        themes = []
-        labels = {key: label for key, label, _ in REVIEW_THEMES}
-        for key, stems in stems_by_key.items():
-            count = 0
-            for review in reviews:
+        definitions = list(ReviewTheme.objects.filter(is_visible=True))
+        keys = {theme.key for theme in definitions}
+        counts = {key: 0 for key in keys}
+        for review in reviews:
+            if review.use_manual_themes:
+                review.theme_keys = [theme.key for theme in review.themes.all() if theme.key in keys]
+            else:
                 text = review.text.lower()
-                if any(stem in text for stem in stems):
-                    review.theme_keys = getattr(review, "theme_keys", []) + [key]
-                    count += 1
-            if count and key in labels:
-                themes.append({"key": key, "label": labels[key], "count": count})
+                review.theme_keys = [key for key, stems in stems_by_key.items()
+                                     if key in keys and any(stem in text for stem in stems)]
+            for key in review.theme_keys:
+                counts[key] += 1
+        themes = [
+            {"key": theme.key, "label": theme.label, "count": counts[theme.key]}
+            for theme in definitions if theme.show_in_highlights and counts[theme.key]
+        ]
         context["review_themes"] = sorted(themes, key=lambda item: -item["count"])
         context["reviews_total"] = len(reviews)
-        context["review_categories"] = [(key, label) for key, label, _ in categories]
+        context["review_categories"] = [
+            (theme.key, theme.primary_label)
+            for theme in sorted(definitions, key=lambda item: item.primary_order) if theme.primary_label
+        ]
         settings = SiteSettings.for_request(request)
         context["review_telegram_url"] = settings.telegram_chat_url or settings.telegram_url
         return context

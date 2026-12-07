@@ -1,13 +1,14 @@
+{% load content_tags %}
 {% load static media_tags %}
 <section class="section things-extra" aria-labelledby="things-extra-title">
   <div class="container">
-    <h2 class="things-title" id="things-extra-title">Чем заняться</h2>
+    <h2 class="things-title" id="things-extra-title">{% cms_label "copy--things-extra-bd47a00c9bc4" %}</h2>
     <div class="chips" data-chips="extra" role="group" aria-label="Дополнительные занятия">
-      <button type="button" class="filter-chip" data-chip="">Всё</button>
-      <button type="button" class="filter-chip" data-chip="active">Активный отдых</button>
-      <button type="button" class="filter-chip" data-chip="kids">С детьми</button>
-      <button type="button" class="filter-chip" data-chip="warm">Тепло и пар</button>
-      <button type="button" class="filter-chip" data-chip="events">События</button>
+      <button type="button" class="filter-chip" data-chip="">{% cms_label "copy--things-extra-402d2d520bc1" %}</button>
+      <button type="button" class="filter-chip" data-chip="active">{% cms_label "copy--things-extra-10e9b495dca7" %}</button>
+      <button type="button" class="filter-chip" data-chip="kids">{% cms_label "copy--things-extra-49b3bd39dbf9" %}</button>
+      <button type="button" class="filter-chip" data-chip="warm">{% cms_label "copy--things-extra-a5ab9c412df8" %}</button>
+      <button type="button" class="filter-chip" data-chip="events">{% cms_label "copy--things-extra-51681d62ad48" %}</button>
     </div>
     <ul class="mosaic" data-chips-for="extra">
       {% for activity in extra_activities %}
@@ -18,7 +19,7 @@
           {% if activity.item.description or activity.item.details_url or activity.item.service %}
           <div class="territory-card__details">
             {% if activity.item.description %}<p>{{ activity.item.description }}</p>{% endif %}
-            {% if activity.item.service %}<button type="button" class="btn btn--primary territory-card__link" data-booking-open data-entry-point="7" data-entry-page="territory">Забронировать</button>
+            {% if activity.item.service %}<button type="button" class="btn btn--primary territory-card__link" data-booking-open data-entry-point="7" data-entry-page="territory">{% cms_label "copy--things-extra-82cd9bb6cc4f" %}</button>
             {% elif activity.item.details_url %}<a class="btn btn--primary territory-card__link" href="{{ activity.item.details_url }}">{% firstof activity.item.details_label "Подробнее" %}</a>{% endif %}
           </div>{% endif %}
         </div>

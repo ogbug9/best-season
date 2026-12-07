@@ -9,7 +9,7 @@
     {% if block.text or block.guide_cta or block.cta %}
     <div class="x-hook__side">
       {% if block.text %}<p class="x-hook__text">{{ block.text }}</p>{% endif %}
-      {% if block.guide_cta %}<p class="nearby-hook__actions"><a class="btn btn--primary" href="#guide">Собрать свой день</a><button type="button" class="btn btn--outline" data-booking-open data-entry-point="7" data-entry-page="nearby">Свободные даты</button></p>{% endif %}
+      {% if block.guide_cta %}<p class="nearby-hook__actions"><a class="btn btn--primary" href="#guide">{% cms_label "copy-page-extras-f63d7b5407bf" %}</a><button type="button" class="btn btn--outline" data-booking-open data-entry-point="7" data-entry-page="nearby">{% cms_label "copy-page-extras-fdcb87119798" %}</button></p>{% endif %}
       {% if block.cta %}<button type="button" class="btn btn--primary" data-booking-open data-entry-point="7" data-entry-page="{{ key }}">{% cms_text "booking_cta-5d9d7f118153" %}</button>{% endif %}
     </div>
     {% endif %}
@@ -88,7 +88,7 @@
       </div>
       <ul class="x-now__events">{% for item in block.events %}<li>{{ item }}</li>{% endfor %}</ul>
       {% if block.in_season %}
-        <div class="x-now__season"><p>В сезоне:</p><ul class="x-now__tags">{% for title in block.in_season %}<li>{{ title }}</li>{% endfor %}</ul></div>
+        <div class="x-now__season"><p>{% cms_label "copy-page-extras-2d9b6592fcbd" %}</p><ul class="x-now__tags">{% for title in block.in_season %}<li>{{ title }}</li>{% endfor %}</ul></div>
       {% endif %}
     </div>
   </div>
@@ -97,8 +97,8 @@
 {% elif block.type == "radius" and block.places %}
 <section class="section x-radius-section">
   <div class="container">
-    <h2 class="x-radius__title">Сколько ехать от домика</h2>
-    <p class="x-radius__lead">Минуты на машине — по открытым источникам</p>
+    <h2 class="x-radius__title">{% cms_label "copy-page-extras-6dd8fd1c378e" %}</h2>
+    <p class="x-radius__lead">{% cms_label "copy-page-extras-1132241e5bab" %}</p>
     <ol class="x-radius">
       {% for place in block.places %}
         <li class="x-radius__place" style="--x: {{ place.left }}%" data-reveal>

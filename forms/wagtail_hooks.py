@@ -71,6 +71,7 @@ class FormSubmissionViewSet(SnippetViewSet):
         MultiFieldPanel(
             [
                 FieldPanel("house", read_only=True),
+                FieldPanel("event", read_only=True),
                 FieldPanel("date_from", read_only=True),
                 FieldPanel("date_to", read_only=True),
                 FieldPanel("guests", read_only=True),

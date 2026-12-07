@@ -1,0 +1,18 @@
+{% load static media_tags %}
+<div class="contact-map"{% if yandex_maps_api_key %} data-yandex-map data-api-key="{{ yandex_maps_api_key }}"{% endif %}>
+  <div class="contact-map__preview" aria-hidden="true">
+    {% if map_page.map_image %}
+      {% picture map_page.map_image preset="gallery" alt="" %}
+    {% else %}
+      <img src="{% static 'img/reference-pages/contacts-map.webp' %}" width="931" height="315" alt="" loading="lazy" decoding="async">
+    {% endif %}
+  </div>
+  <div class="contact-map__api" aria-label="Интерактивная карта проезда"></div>
+  <iframe class="contact-map__frame"{% if yandex_maps_api_key %} hidden{% endif %}
+          src="{% if map_page.map_embed_url %}{{ map_page.map_embed_url }}{% else %}https://yandex.ru/map-widget/v1/?ol=biz&amp;oid=3306085141&amp;z=18{% endif %}"
+          title="Лучший сезон на Яндекс Картах"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen></iframe>
+</div>
+{% if yandex_maps_api_key %}<script src="{% static 'js/contact-map.js' %}" defer></script>{% endif %}

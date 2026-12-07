@@ -23,15 +23,14 @@
 </section>
 
 <section class="section">
-  <div class="container t-two">
-    {% include "core/temp/play/_block.html" with b=play.1 bare=True %}
-    {% include "core/temp/play/_block.html" with b=play.2 bare=True %}
+  <div class="container container--narrow">
+    {% for game in play %}{% if game.type == "dice" %}{% include "core/temp/play/_block.html" with b=game bare=True %}{% endif %}{% endfor %}
   </div>
 </section>
 
 <section class="section">
   <div class="container container--narrow">
-    <aside class="x-note" data-reveal><p class="x-note__title">Для родителей</p><p class="x-note__text">Батут работает с мая по сентябрь. Ферма — круглый год, а животных кормим только вместе с хозяевами: при заселении расскажем, чем их угостить.</p></aside>
+    <aside class="x-note" data-reveal><p class="x-note__title">{% cms_label "copy-ploshchadka-20e039bc689f" %}</p><p class="x-note__text">{% cms_label "copy-ploshchadka-63989116ac6e" %}</p></aside>
   </div>
 </section>
 
@@ -39,7 +38,7 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Выходные, после которых дети засыпают сами</h2>
+    <h2>{% cms_label "copy-ploshchadka-c730df89e254" %}</h2>
     {% include "core/temp/more/_ask.html" with book=True %}
   </div>
 </section>

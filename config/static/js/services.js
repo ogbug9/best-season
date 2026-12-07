@@ -10,6 +10,7 @@
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-hours]"), function (box) {
     var price = parseInt(box.getAttribute("data-price"), 10) || 0;
+    var shortRate = parseInt(box.dataset.shortRate, 10) || price;
     var hours = Math.min(MAX, Math.max(MIN, Number(box.dataset.hoursStart) || MIN));
     var value = box.querySelector("[data-hours-value]");
     var total = box.querySelector("[data-hours-total]");
@@ -18,7 +19,7 @@
 
     function render() {
       value.textContent = hours + " ч";
-      total.textContent = money(price * hours);
+      total.textContent = money((hours < 3 ? shortRate : price) * hours);
       minus.disabled = hours <= MIN;
       plus.disabled = hours >= MAX;
     }

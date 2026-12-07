@@ -1,27 +1,27 @@
 {% extends "base.html" %}
 {% load content_tags marketing_tags %}
-{% load static wagtailcore_tags media_tags layout_tags l10n %}
+{% load static wagtailcore_tags wagtailimages_tags media_tags layout_tags l10n %}
 
 {% block title %}Интересное рядом — Лучший сезон{% endblock %}
 {% block body_class %}page-nearby page-with-section-backgrounds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/nearby-routes.css' %}?v=20261121-guide-type"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-header">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/nearby-routes.css' %}?v=20261207-vibes-crops"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-header">{% endblock %}
 
 {% block content %}
 <section class="pn-hero">
   <div class="container">
-    <h1>Интересное рядом</h1>
-    <p>Куда съездить и что посмотреть в округе.</p>
+    <h1>{% cms_label "copy-nearby-page-296eb14c2ba9" %}</h1>
+    <p>{% cms_label "copy-nearby-page-71490ba41a98" %}</p>
   </div>
 </section>
 
 <section class="pn-weekend" aria-label="Выходные рядом с Поленово">
   <div class="container pn-weekend__grid">
-    <h2>Поленов прожил здесь 37 лет. Вам хватит выходных?</h2>
+    <h2>{% cms_label "copy-nearby-page-9eb9f9a992d2" %}</h2>
     <div>
       <p>Усадьба В. Поленова — в трёх <br> километрах, д. Бёхово из списка <br> лучших в мире — в 15 минутах. <br> Утро в музее, на живописном берегу <br> Оки, вечер дома у костра.</p>
       <div class="pn-actions">
-        <a class="btn btn--primary" href="#guide">Собрать свой день</a>
-        <button class="btn btn--outline" type="button" data-booking-open data-entry-point="7" data-entry-page="nearby">Свободные даты</button>
+        {% if guide %}<a class="btn btn--primary" href="#guide">{% cms_label "copy-nearby-page-989d09411f64" %}</a>{% endif %}
+        <button class="btn btn--outline" type="button" data-booking-open data-entry-point="7" data-entry-page="nearby">{% cms_label "copy-nearby-page-abad7ad688c8" %}</button>
       </div>
     </div>
   </div>
@@ -32,8 +32,8 @@
 
 <section class="section pn-travel" aria-labelledby="pn-travel-title">
   <div class="container">
-    <h2 class="section__title section__title--center" id="pn-travel-title">Сколько ехать от глэмпинга</h2>
-    <p class="pn-section-lead">время поездки на машине по живописным местам</p>
+    <h2 class="section__title section__title--center" id="pn-travel-title">{% cms_label "copy-nearby-page-47dc33bc6e28" %}</h2>
+    <p class="pn-section-lead">{% cms_label "copy-nearby-page-398dcc10dfbd" %}</p>
     <ul class="pn-travel__list">
       {% for row in travel_rows %}<li><b>{{ row.title }}</b><span class="pn-travel__track"><i style="width: {{ row.width|unlocalize }}%"></i></span><span>{{ row.time }}</span></li>{% endfor %}
     </ul>
@@ -41,94 +41,109 @@
 </section>
 
 <aside class="pn-note pn-note--day container" aria-label="Совет">
-  <h2>Совет</h2>
-  <h3>Одно место в день - и время без суеты</h3>
+  <h2>{% cms_label "copy-nearby-page-6cdbfc2fb3c4" %}</h2>
+  <h3>{% cms_label "copy-nearby-page-e8b32f34d97a" %}</h3>
   <p>Не спешите посетить всё за один день.<br class="pn-reference-break"> Прогулка по Усадьбе и закат в Бёхово запомнятся лучше,<br class="pn-reference-break"> чем пять галочек на карте и усталость к вечеру.</p>
 </aside>
 
 <section class="section nearby-routes" aria-labelledby="nearby-routes-title">
   <div class="container">
-    <h2 class="section__title section__title--center" id="nearby-routes-title">Три готовых маршрута</h2>
+    <h2 class="section__title section__title--center" id="nearby-routes-title">{% cms_label "copy-nearby-page-7c686d647fa7" %}</h2>
     <p class="nearby-routes__intro">Три дня, которые у наших гостей складываются чаще всего.<br>Время примерное — у каждого свой темп.</p>
     <div class="nearby-routes__grid">
-      <article class="nearby-routes__item">
-        <div class="nearby-routes__photo"><img src="{% static 'img/nearby/polenovo.webp' %}" alt="Усадьба Поленово" loading="lazy" width="682" height="280"></div><h3>Если вы здесь впервые</h3>
-        <ol><li><b>11:00 · Усадьба Поленово</b><span>дом художника и парк над Окой</span></li><li><b>14:00 · Обед в Поленово</b><span>или дома на террасе</span></li><li><b>18:00 · Бёхово</b><span>церковь Троицы и закат над Окой</span></li><li><b>21:00 · Баня и костёр</b><span>в «Лучшем сезоне»</span></li></ol>
-      </article>
-      <article class="nearby-routes__item">
-        <div class="nearby-routes__photo"><img src="{% static 'img/nearby/dvoryaninovo.webp' %}" alt="Усадьба Дворяниново" loading="lazy" width="864" height="280"></div><h3>Для тех, кто был</h3>
-        <ol><li><b>11:00 · Усадьба А. Болотова «Дворяниново»</b><span>дворянское гнездо известного русского<br class="pn-reference-break"> агронома-учёного</span></li><li><b>14:00 · Обед в ресторане «Брунколь»</b><span>или дома на террасе</span></li><li><b>18:00 · Велегож</b><span>тропы вдоль Оки и пещеры, которые<br class="pn-reference-break"> местные связывают с разбойником Улаем.</span></li><li><b>21:00 · Баня и ужин</b><span>на мангале в «Лучшем сезоне»</span></li></ol>
-      </article>
-      <article class="nearby-routes__item">
-        <div class="nearby-routes__photo"><img src="{% static 'img/nearby/route-with-kids.webp' %}" alt="Лошади на пастбище" loading="lazy" width="712" height="280"></div><h3>С детьми</h3>
+      <article class="nearby-routes__item" data-route-slideshow>
+        <div class="nearby-routes__photo"><img src="{% static 'img/nearby/vibes-first-visit.webp' %}" alt="Усадьба Поленово" loading="lazy" width="682" height="280"></div><h3>{% cms_label "copy-nearby-page-485181615998" %}</h3>
         <ol>
-          {% for stop in children_route %}
-          <li><b>{{ stop.time }} · {{ stop.title }}</b><span>{{ stop.card_description|default:stop.description|linebreaksbr }}</span></li>
-          {% endfor %}
+          <li><b>{% cms_label "copy-nearby-page-b47832e519f7" %}</b><span>{% cms_label "copy-nearby-page-4ccade6d8ae3" %}</span></li>
+          <li data-photo="{% static 'img/about/story-terrace.webp' %}"><b>{% cms_label "copy-nearby-page-0be6035b4e15" %}</b><span>{% cms_label "copy-nearby-page-90a4b6a89050" %}</span></li>
+          <li data-photo="{% static 'img/nearby/guide-behovo.webp' %}" data-place="behovo"><b>{% cms_label "copy-nearby-page-f3d7da19d447" %}</b><span>{% cms_label "copy-nearby-page-c1c1ebffe891" %}</span></li>
+          <li data-photo="{% static 'img/reference-pages/gallery-fire.webp' %}"><b>{% cms_label "copy-nearby-page-e2a171278eb1" %}</b><span>{% cms_label "copy-nearby-page-f1f50eb33a4d" %}</span></li>
         </ol>
       </article>
+      <article class="nearby-routes__item" data-route-slideshow>
+        <div class="nearby-routes__photo"><img src="{% static 'img/nearby/vibes-return-visit.webp' %}" alt="Усадьба Дворяниново" loading="lazy" width="864" height="280"></div><h3>{% cms_label "copy-nearby-page-9dfa904c9bda" %}</h3>
+        <ol>
+          <li><b>{% cms_label "copy-nearby-page-f10f34007413" %}</b><span>дворянское гнездо известного русского<br class="pn-reference-break"> агронома-учёного</span></li>
+          <li data-photo="{% static 'img/about/story-terrace.webp' %}"><b>{% cms_label "copy-nearby-page-daa27814385f" %}</b><span>{% cms_label "copy-nearby-page-90a4b6a89050" %}</span></li>
+          <li data-photo="{% static 'img/nearby/guide-velegozh.webp' %}"><b>{% cms_label "copy-nearby-page-56be4aac77ba" %}</b><span>тропы вдоль Оки и пещеры, которые<br class="pn-reference-break"> местные связывают с разбойником Улаем.</span></li>
+          <li data-photo="{% static 'img/reference-pages/gazebo-dinner.webp' %}"><b>{% cms_label "copy-nearby-page-e596bec9b2df" %}</b><span>{% cms_label "copy-nearby-page-de726547913a" %}</span></li>
+        </ol>
+      </article>
+      {% if children_route %}<article class="nearby-routes__item" data-route-slideshow>
+        {% if nearby_editorial.children_image %}{% image nearby_editorial.children_image width-864 as children_cover %}{% endif %}
+        {% static 'img/nearby/vibes-with-kids.webp' as default_children_cover %}
+        {% firstof children_cover.url default_children_cover as children_photo %}
+        <div class="nearby-routes__photo"><img src="{{ children_photo }}" alt="" loading="lazy" width="712" height="280"></div><h3>{% cms_label "copy-nearby-page-fbac7b46507e" %}</h3>
+        <ol>
+          {% for stop in children_route %}
+          <li{% if stop.photo and not forloop.first %} data-photo="{% static stop.photo %}"{% endif %}><b>{{ stop.time }} · {{ stop.title }}</b><span>{{ stop.card_description|default:stop.description|linebreaksbr }}</span></li>
+          {% endfor %}
+        </ol>
+      </article>{% endif %}
     </div>
   </div>
 </section>
 
 <aside class="pn-note pn-note--bee container" aria-label="Совет">
-  <h2>Совет:</h2>
+  <h2>{% cms_label "copy-nearby-page-2000021f5ef7" %}</h2>
   <p>Если окажетесь в Велегоже, загляните к Виктору.<br class="pn-reference-break">
     У него небольшая пасека и удивительно богатый огород.<br class="pn-reference-break">
     В сезон можно приобрести корзинку овощей, а осенью<br class="pn-reference-break">
     домашний мёд. Договоритесь о визите заранее<br class="pn-reference-break">
     — возможно, это знакомство станет одним из самых<br class="pn-reference-break">
     приятных открытий поездки.</p>
-  <a class="btn btn--primary" href="tel:{{ settings.core.SiteSettings.phone|default:'+79912550837' }}" aria-label="Позвонить администратору глэмпинга">Телефон</a>
+  <a class="btn btn--primary" href="tel:{{ settings.core.SiteSettings.phone|default:'+79912550837' }}" aria-label="Позвонить администратору глэмпинга">{% cms_label "copy-nearby-page-ae01a179bbe2" %}</a>
 </aside>
 
-<section class="section pn-guide" id="guide" data-nearby-planner aria-labelledby="pn-guide-title">
+{% if guide %}<section class="section pn-guide" id="guide" data-nearby-planner aria-labelledby="pn-guide-title">
   <div class="container pn-guide__layout">
     <aside class="pn-guide__filters">
       <h2 id="pn-guide-title">Путеводитель<br>по округе</h2>
       <p class="pn-guide__intro">Отметьте, что хочется посмотреть,<br class="pn-reference-break"> и выберите день приезда.<br class="pn-reference-break"> Наш планировщик подскажет<br class="pn-reference-break"> актуальную последовательность,<br class="pn-reference-break"> что в этот день открыто и сколько<br class="pn-reference-break"> времени уйдёт на дорогу.</p>
       <label class="guide__day">Когда едете?<select data-dayplan-day><option value="today">Сегодня</option>{% for name in weekdays %}<option value="{{ forloop.counter0 }}">{{ name }}</option>{% endfor %}</select></label>
-      <p class="guide__plan">Дни работы — по открытым источникам. Перед выездом сверьтесь с сайтом места: расписания меняются, а мы не хотим, чтобы вы приехали к закрытым дверям.</p>
+      <p class="guide__plan">{% cms_label "copy-nearby-page-e72ba8a13f29" %}</p>
       <div class="chips guide__chips" data-chips="kind" role="group" aria-label="Что показать">
-        <button type="button" class="filter-chip" data-chip="" aria-pressed="true">Все</button>{% for value, label in guide_kinds %}<button type="button" class="filter-chip" data-chip="{{ value }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+        <button type="button" class="filter-chip" data-chip="" aria-pressed="true">{% cms_label "copy-nearby-page-795d15e50dce" %}</button>{% for value, label in guide_kinds %}<button type="button" class="filter-chip" data-chip="{{ value }}" aria-pressed="false">{{ label }}</button>{% endfor %}
       </div>
       <div class="chips guide__chips pn-distance" role="group" aria-label="Время в дороге">
-        <button type="button" class="filter-chip" data-distance="near" aria-pressed="true">До 15 минут</button>
-        <button type="button" class="filter-chip" data-distance="mid" aria-pressed="false">До 30 минут</button>
-        <button type="button" class="filter-chip" data-distance="outer far" aria-pressed="false">От 30 минут</button>
+        <button type="button" class="filter-chip" data-distance="near" aria-pressed="true">{% cms_label "copy-nearby-page-c31ecb0b3727" %}</button>
+        <button type="button" class="filter-chip" data-distance="mid" aria-pressed="false">{% cms_label "copy-nearby-page-2e9d482d71ef" %}</button>
+        <button type="button" class="filter-chip" data-distance="outer far" aria-pressed="false">{% cms_label "copy-nearby-page-d35c4ba795f9" %}</button>
       </div>
-      <button type="button" class="pn-reset" data-nearby-reset>Сбросить результат</button>
+      <button type="button" class="pn-reset" data-nearby-reset>{% cms_label "copy-nearby-page-dc078ebbb4e9" %}</button>
       <div class="pn-ready-route">
-        <h3>Ваш готовый маршрут</h3>
-        <div class="nearby-routes__photo"><img data-ready-route-photo data-placeholder="{% static 'img/nearby/route-cover.webp' %}" src="{% static 'img/nearby/route-cover.webp' %}" alt="" width="420" height="140" loading="lazy"></div>
+        <h3>{% cms_label "copy-nearby-page-b46cd0e77712" %}</h3>
+        {% static 'img/nearby/vibes-planner-cover.webp' as default_route_cover %}
+        {% firstof nearby_editorial.route_cover.file.url default_route_cover as route_cover %}
+        <div class="nearby-routes__photo"><img data-ready-route-photo src="{{ route_cover }}" alt="" width="420" height="140" loading="lazy"></div>
         <ol data-ready-route-example aria-label="Пример маршрута с детьми">
-          {% for stop in children_route %}<li><b>{{ forloop.counter }} · {{ stop.title }}</b><span>{{ stop.description|linebreaksbr }}</span></li>{% endfor %}
+          {% for stop in children_route %}<li{% if stop.photo and not forloop.first %} data-photo="{% static stop.photo %}"{% endif %}><b>{{ forloop.counter }} · {{ stop.title }}</b><span>{{ stop.description|linebreaksbr }}</span></li>{% endfor %}
         </ol>
         <ol data-ready-route-list hidden></ol>
-        <p data-ready-route-summary aria-live="polite" hidden>Пока пусто. Отметьте места — соберём день.</p>
-        <p class="pn-ready-route__warning" data-ready-route-warning hidden>Для одного дня многовато. Может, что-то оставим на следующий раз?</p>
+        <p data-ready-route-summary aria-live="polite" hidden>{% cms_label "copy-nearby-page-2576c30ac4cb" %}</p>
+        <p class="pn-ready-route__warning" data-ready-route-warning hidden>{% cms_label "copy-nearby-page-05de4339d4bd" %}</p>
       </div>
     </aside>
     <div>
-      <p data-nearby-empty role="status" hidden>По выбранным фильтрам ничего не найдено.</p>
+      <p data-nearby-empty role="status" hidden>{% cms_label "copy-nearby-page-a210e2f0fdb8" %}</p>
       {% regroup guide by far as guide_groups %}
       {% for group in guide_groups %}
       <div class="pn-guide__group" data-guide-group{% if group.grouper %} hidden{% endif %}>
         {% if group.grouper %}
-          <h3>Дальний круг — от часа</h3>
-          <p>На эти места нужен отдельный день. Если приехали на две ночи — самое то.</p>
+          <h3>{% cms_label "copy-nearby-page-580e16a4a58e" %}</h3>
+          <p>{% cms_label "copy-nearby-page-86f3a43d4f5c" %}</p>
         {% endif %}
         <ul class="guide__list">
         {% for place in group.list %}
         <li class="guide-card" data-tags="{{ place.kind }}" data-guide-card data-minutes="{{ place.minutes }}" data-band="{{ place.band }}"{% if place.band != "near" %} hidden{% endif %}>
           <div class="guide-card__head">
             <h3>{{ place.display_title|linebreaksbr }}</h3>
-            <label class="guide-card__add"><input type="checkbox" data-plan-item data-key="{{ place.key }}" data-title="{{ place.title }}" data-days="{{ place.days|join:',' }}" data-months="{{ place.months|join:',' }}" data-minutes="{{ place.minutes }}" {% if place.photo %}data-photo="{% static place.photo %}"{% endif %} aria-label="в план дня: {{ place.title }}"> <span>в план дня</span></label>
+            <label class="guide-card__add"><input type="checkbox" data-plan-item data-key="{{ place.key }}" data-title="{{ place.title }}" data-days="{{ place.days|join:',' }}" data-months="{{ place.months|join:',' }}" data-minutes="{{ place.minutes }}" {% if place.media_url %}data-photo="{{ place.media_url }}"{% elif place.photo %}data-photo="{% static place.photo %}"{% endif %} aria-label="в план дня: {{ place.title }}"> <span>{% cms_label "copy-nearby-page-19b3c0a7b810" %}</span></label>
           </div>
-          <dl class="guide-card__facts"><div><dt>Ехать:</dt><dd>{{ place.drive|linebreaksbr }}{% if place.distance and place.distance != place.drive %} · {{ place.distance }}{% endif %}</dd></div><div><dt>Когда:</dt><dd>{{ place.hours|linebreaksbr }}{% if place.season %} · {{ place.season }}{% endif %}</dd></div><div><dt>Билет:</dt><dd>{{ place.price|linebreaksbr }}</dd></div></dl>
-          <p>{{ place.text|linebreaksbr }}</p>{% if place.tip %}<p class="guide-card__tip"><b>Совет:</b> {{ place.tip|linebreaksbr }}</p>{% endif %}
-          <p class="guide-card__closed">В этот день закрыто</p>
-          {% if place.route %}<a class="guide-card__route" href="{% marketing_url place.route 'nearby_route' %}" rel="noopener" target="_blank">Маршрут от глэмпинга</a>{% endif %}
+          <dl class="guide-card__facts"><div><dt>{% cms_label "copy-nearby-page-d1911a7c5003" %}</dt><dd>{{ place.drive|linebreaksbr }}{% if place.distance and place.distance != place.drive %} · {{ place.distance }}{% endif %}</dd></div><div><dt>{% cms_label "copy-nearby-page-e829faf1e2aa" %}</dt><dd>{{ place.hours|linebreaksbr }}{% if place.season %} · {{ place.season }}{% endif %}</dd></div><div><dt>{% cms_label "copy-nearby-page-d9042e4b81d5" %}</dt><dd>{{ place.price|linebreaksbr }}</dd></div></dl>
+          <p>{{ place.text|linebreaksbr }}</p>{% if place.tip %}<p class="guide-card__tip"><b>{% cms_label "copy-nearby-page-2000021f5ef7" %}</b> {{ place.tip|linebreaksbr }}</p>{% endif %}
+          <p class="guide-card__closed">{% cms_label "copy-nearby-page-bde1c0561199" %}</p>
+          {% if place.route %}<a class="guide-card__route" href="{% marketing_url place.route 'nearby_route' %}" rel="noopener" target="_blank">{% cms_label "copy-nearby-page-a47ccb55239f" %}</a>{% endif %}
           {% if place.links %}<p class="guide-card__sources">Источник: {% for label, url in place.links %}<a href="{{ url }}" rel="noopener" target="_blank">{{ label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
         </li>
         {% endfor %}
@@ -137,17 +152,17 @@
       {% endfor %}
     </div>
   </div>
-</section>
+</section>{% endif %}
 
 <aside class="pn-note pn-note--telegram container">
-  <h2>Больше интересных мест:</h2>
-  <p>В нашем Телеграм-канале можно найти<br class="pn-reference-break"> целую рубрику <b>#ИнтересноеРядом</b>, где мы<br class="pn-reference-break"> собираем и рассказываем не о том, что стоит<br class="pn-reference-break"> посетить, но и почему.</p>
-  <a class="btn btn--primary" href="https://t.me/best_season_bs" target="_blank" rel="noopener">Перейти в Telegram</a>
+  <h2>{% cms_label "copy-nearby-page-187a78c966c6" %}</h2>
+  <p>В нашем Телеграм-канале можно найти<br class="pn-reference-break"> целую рубрику <b>{% cms_label "copy-nearby-page-7872d0daa4d5" %}</b>, где мы<br class="pn-reference-break"> собираем и рассказываем не о том, что стоит<br class="pn-reference-break"> посетить, но и почему.</p>
+  <a class="btn btn--primary" href="{{ settings.core.SiteSettings.telegram_url|default:'https://t.me/best_season_bs' }}" target="_blank" rel="noopener">{% cms_label "copy-nearby-page-a754627c739b" %}</a>
 </aside>
 
 <section class="section faq-section section-faq-art" aria-labelledby="nearby-faq-title">
-  <div class="container container--narrow"><h2 class="section__title section__title--center" id="nearby-faq-title">Ответы на вопросы</h2>{% include "includes/faq_items.html" with faq=nearby_faq faq_open=False %}</div>
+  <div class="container container--narrow"><h2 class="section__title section__title--center" id="nearby-faq-title">{% cms_label "copy-nearby-page-e36682912c62" %}</h2>{% include "includes/faq_items.html" with faq=nearby_faq faq_open=False %}</div>
 </section>
 {% endblock %}
 
-{% block extra_js %}<script defer src="{% static 'js/nearby-planner.js' %}?v=20261121-guide"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/nearby-planner.js' %}?v=20261207-vibes-crops"></script>{% endblock %}

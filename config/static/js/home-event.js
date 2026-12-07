@@ -1,7 +1,6 @@
 (() => {
   const banner = document.querySelector('[data-home-event]');
-  const hero = document.querySelector('.page-home .hero');
-  if (!banner || !hero) return;
+  if (!banner) return;
 
   const storageKey = `home-event-dismissed:${banner.dataset.homeEvent}`;
   try {
@@ -13,16 +12,21 @@
     // Закрытие работает и при недоступном хранилище.
   }
 
-  const observer = new IntersectionObserver(([entry]) => {
-    banner.classList.toggle('is-visible', !entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
-  });
-  observer.observe(hero);
+  banner.classList.add('is-visible');
+  const cookie = document.querySelector('[data-cookie-banner]');
+  const cookieObserver = cookie && window.ResizeObserver
+    ? new ResizeObserver(() => {
+        const clearance = cookie.hidden ? 0 : window.innerHeight - cookie.getBoundingClientRect().top + 12;
+        banner.style.setProperty('--home-event-cookie-clearance', clearance + 'px');
+      })
+    : null;
+  cookieObserver?.observe(cookie);
 
   const close = banner.querySelector('.home-event__close');
   close.hidden = false;
   close.addEventListener('click', () => {
     banner.hidden = true;
-    observer.disconnect();
+    cookieObserver?.disconnect();
     try {
       sessionStorage.setItem(storageKey, '1');
     } catch {

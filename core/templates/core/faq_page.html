@@ -22,8 +22,8 @@
       {% endif %}
     </p>
     <div class="faq-page__actions faq-page__actions--center">
-      {% if faq %}<a class="btn btn--primary btn--pill" href="#faq-questions">К вопросам</a>{% endif %}
-      <a class="btn btn--outline btn--pill" href="#faq-contacts">Контакты</a>
+      {% if faq %}<a class="btn btn--primary btn--pill" href="#faq-questions">{% cms_label "copy-faq-page-6e8813d10512" %}</a>{% endif %}
+      <a class="btn btn--outline btn--pill" href="#faq-contacts">{% cms_label "copy-faq-page-314e7718eb43" %}</a>
     </div>
   </div>
 </section>
@@ -34,10 +34,10 @@
   <div class="container faq-page__layout">
     <div class="faq-page__tools">
       <label class="faq-page__search">
-        <span class="visually-hidden">Найти ответ</span>
+        <span class="visually-hidden">{% cms_label "copy-faq-page-6c4fa1605378" %}</span>
         <input type="search" placeholder="Найти ответ: собака, баня, отмена…" data-chips-search="topic" autocomplete="off">
       </label>
-      <a class="btn btn--outline btn--pill" href="tel:{{ phone }}">Позвонить</a>
+      <a class="btn btn--outline btn--pill" href="tel:{{ phone }}">{% cms_label "copy-faq-page-3cca80d892f5" %}</a>
     </div>
     <nav class="faq-page__nav" aria-label="Темы вопросов">
       <ul>
@@ -54,7 +54,7 @@
         </section>
       {% endfor %}
     </div>
-    <p class="faq-page__empty" data-chips-empty="topic" hidden>Такого ответа пока нет. <button type="button" class="filter-chip" data-chips-reset="topic">Показать все вопросы</button> <a href="#faq-contacts">Спросить нас</a></p>
+    <p class="faq-page__empty" data-chips-empty="topic" hidden>Такого ответа пока нет. <button type="button" class="filter-chip" data-chips-reset="topic">{% cms_label "copy-faq-page-3c23400bdfa9" %}</button> <a href="#faq-contacts">{% cms_label "copy-faq-page-54c3cb1f7584" %}</a></p>
   </div>
 </section>
 {% endif %}
@@ -63,13 +63,13 @@
   <div class="container">
     <div class="faq-page__contact-card">
       <div class="faq-page__contact-copy">
-        <h2>Остались вопросы?</h2>
-        <p>Спросите нас, если сомневаетесь, какой домик выбрать, или хотите уточнить что-то перед поездкой.</p>
+        <h2>{% cms_label "copy-faq-page-21698a9e448d" %}</h2>
+        <p>{% cms_label "copy-faq-page-8b5de46e9cdb" %}</p>
         <div class="faq-page__actions">
-          <a class="btn btn--primary btn--pill" href="tel:{{ phone }}">Позвонить</a>
+          <a class="btn btn--primary btn--pill" href="tel:{{ phone }}">{% cms_label "copy-faq-page-3cca80d892f5" %}</a>
           {% if telegram %}<a class="btn btn--outline btn--pill" href="{% marketing_url telegram 'faq_page' 'Здравствуйте! У меня вопрос' %}" rel="noopener" target="_blank">{% cms_text "channel-telegram" %}</a>{% endif %}
           {% if s.whatsapp_url %}<a class="btn btn--outline btn--pill" href="{% marketing_url s.whatsapp_url 'faq_page' 'Здравствуйте! У меня вопрос' %}" rel="noopener" target="_blank">{% cms_text "channel-whatsapp" %}</a>{% endif %}
-          {% if road_url %}<a class="btn btn--outline btn--pill" href="{{ road_url }}">Как добраться</a>{% endif %}
+          {% if road_url %}<a class="btn btn--outline btn--pill" href="{{ road_url }}">{% cms_label "copy-faq-page-11c405546c54" %}</a>{% endif %}
         </div>
       </div>
       <img class="faq-page__contact-photo" src="{% static 'img/territory/hero-field-600.webp' %}" width="600" height="400" alt="" loading="lazy">
@@ -80,11 +80,11 @@
 {% if houses_url or territory_url or things_url %}
 <section class="section faq-page__related">
   <div class="container">
-    <h2>Что ещё посмотреть перед поездкой</h2>
+    <h2>{% cms_label "copy-faq-page-fcb57c928faf" %}</h2>
     <ul class="faq-page__links">
-      {% if houses_url %}<li><a href="{{ houses_url }}"><strong>Размещение</strong><span>Сравните домики и выберите свой.</span></a></li>{% endif %}
-      {% if territory_url %}<li><a href="{{ territory_url }}"><strong>Территория</strong><span>Посмотрите, как устроен глэмпинг.</span></a></li>{% endif %}
-      {% if things_url %}<li><a href="{{ things_url }}"><strong>Чем заняться</strong><span>Найдите занятие по настроению.</span></a></li>{% endif %}
+      {% if houses_url %}<li><a href="{{ houses_url }}"><strong>{% cms_label "copy-faq-page-9e69958dfd00" %}</strong><span>{% cms_label "copy-faq-page-ec4ab42dad53" %}</span></a></li>{% endif %}
+      {% if territory_url %}<li><a href="{{ territory_url }}"><strong>{% cms_label "copy-faq-page-2e060fe5025d" %}</strong><span>{% cms_label "copy-faq-page-ab032f81fef3" %}</span></a></li>{% endif %}
+      {% if things_url %}<li><a href="{{ things_url }}"><strong>{% cms_label "copy-faq-page-bd2d863dc5fb" %}</strong><span>{% cms_label "copy-faq-page-9b6a7b792f81" %}</span></a></li>{% endif %}
     </ul>
   </div>
 </section>
@@ -92,9 +92,9 @@
 
 <section class="section faq-page__booking">
   <div class="container container--narrow center">
-    <h2>Приезжайте в гости</h2>
-    <p>Посмотрите, какие домики свободны в удобные вам даты.</p>
-    <button type="button" class="btn btn--primary btn--pill" data-booking-open data-entry-point="7" data-entry-page="faq">Выбрать даты</button>
+    <h2>{% cms_label "copy-faq-page-ccd4de7ca4bc" %}</h2>
+    <p>{% cms_label "copy-faq-page-1848a80720c9" %}</p>
+    <button type="button" class="btn btn--primary btn--pill" data-booking-open data-entry-point="7" data-entry-page="faq">{% cms_label "copy-faq-page-243984ff4622" %}</button>
   </div>
 </section>
 {% endwith %}

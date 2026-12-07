@@ -151,38 +151,56 @@ def context_for(page, request):
     slug = page.slug
     services = {service.slug: service for service in Service.objects.filter(is_published=True)}
     if slug == "chem-zanyatsya":
-        from django.utils.html import format_html
+        from django.utils.html import escape, format_html
 
         from core import things_content as things
         from core.models import SiteSettings
         from core.templatetags.marketing_tags import marketing_url
 
+        if page.things_content:
+            copy = page.things_content[0].value
+        else:
+            house_slugs = {scenario["house"] for scenario in things.SCENARIOS if scenario.get("house")}
+            houses = {house.slug: house for house in Page.objects.live().filter(slug__in=house_slugs)}
+            destinations = {target.slug: target for target in Page.objects.live().filter(
+                slug__in=("territoriya", "interesnoe-ryadom"),
+            )}
+            copy = {**things.initial_editorial(houses, services), **things.initial_stay_and_faq(destinations)}
         scenarios = []
-        for scenario in things.SCENARIOS:
-            steps = [{"time": time, "title": title, "text": text, "photo": photo,
-                      "service": services.get(service_slug) if service_slug else None}
-                     for time, title, text, photo, service_slug in scenario["steps"]]
-            house = Page.objects.live().filter(slug=scenario["house"]).first() if scenario.get("house") else None
-            scenarios.append({**scenario, "steps": steps, "house_page": house})
-        from core import dop_content as dc
-
+        for scenario in copy["scenarios"]:
+            house = scenario.get("house_page")
+            steps = [
+                {**step, "service": step["service"] if step.get("service") and step["service"].is_published else None}
+                for step in scenario["steps"]
+            ]
+            scenarios.append({**scenario, "steps": steps, "house_page": house if house and house.live else None})
         stay_panels = [
-            {**panel, "cards": [
-                {"title": title, "text": text, "photo": photo, "map": show_map}
-                for title, text, photo, show_map in panel["cards"]
-            ]}
-            for panel in things.STAY_LONGER
+            {
+                **panel,
+                "cards": [
+                    {**card, "photo": things.STAY_PHOTO_OVERRIDES.get(card["photo"], card["photo"])}
+                    for card in panel["cards"]
+                ],
+            }
+            for panel in copy["stay"]
         ]
-        faq = [item.copy() for item in dc.THINGS_FAQ]
         chat_url = SiteSettings.for_request(request).telegram_chat_url
-        if chat_url:
-            phrase = "сообщить о своих планах заранее"
-            link = format_html('<a href="{}">{}</a>', marketing_url(chat_url, 'chem_zanyatsya'), phrase)
-            faq[2]["answer"] = faq[2]["answer"].replace(phrase, link)
-        return {"things": things, "scenarios": scenarios, "stay_panels": stay_panels,
+        faq = []
+        for item in copy["faq"]:
+            answer = getattr(item["answer"], "source", item["answer"])
+            phrase = item["telegram_phrase"]
+            if chat_url and phrase:
+                link = format_html('<a href="{}">{}</a>', marketing_url(chat_url, "chem_zanyatsya"), phrase)
+                answer = answer.replace(str(escape(phrase)), link, 1)
+            faq.append({"pk": item["key"], "question": item["question"], "answer": answer})
+        dice = copy["dice"]
+        dice_game = {
+            **dice, "type": "dice", "key": "weekend", "initial_face": things.DICE["initial_face"],
+            "initial": (dice["initial"]["title"], dice["initial"]["text"]),
+            "options": [(idea["title"], idea["text"]) for idea in dice["options"]],
+        }
+        return {"things_copy": copy, "things_dice": dice_game, "scenarios": scenarios, "stay_panels": stay_panels,
                 "things_faq": faq,
-                "nearby_page": Page.objects.live().filter(slug="interesnoe-ryadom").first(),
-                "activities_page": Page.objects.live().filter(slug="territoriya").first(),
                 "houses_page": Page.objects.live().filter(slug="razmeshchenie").first()}
     if slug == "razvlecheniya":
         tiles = []
@@ -212,7 +230,7 @@ def context_for(page, request):
         from datetime import date
 
         from forms.forms import EventForm
-        from core.events_content import archive_panels
+        from core.events_content import archive_panels, initial_events_editorial
         from core.models import Event, _consent_page
 
         from django.utils import timezone
@@ -227,93 +245,133 @@ def context_for(page, request):
                     for category, title, text, photo in EVENT_ARCHIVE]
         chosen = next((event for event in upcoming if request and str(event.pk) == request.GET.get("event")), None)
         topic = f"{chosen.title}, {chosen.date:%d.%m.%Y}" if chosen else "Ближайшие события"
-        from core import dop_content as dc
-
+        copy = page.events_editorial[0].value if page.events_editorial else initial_events_editorial()
+        months = {month["number"]: month for month in copy["calendar"]}
         november_year = today.year + (11 < today.month)
-        november_holiday = date(november_year, 11, 4).weekday() < 5
+        november_holiday = bool(months.get(11) and months[11]["holiday"] and date(november_year, 11, 4).weekday() < 5)
         calendar = [
             {
-                "num": n, "key": f"m{n}", "name": dc.MONTHS[n - 1], "items": dc.SEASON_CALENDAR[n] if n != 11 else (
-                    "День народного единства в начале месяца",
-                    "Самый спокойный месяц в году: лес, тишина и никого вокруг",
-                ),
+                "num": n, "key": f"m{n}", "name": months[n]["title"],
+                "items": months[n]["highlights"], "holiday": months[n]["holiday"],
                 "days_off": sum(bool(day) for week in Calendar().monthdayscalendar(today.year + (n < today.month), n)
                                 for day in week[5:]) + (n == 11 and november_holiday),
-                "activities": (
-                    ["Ферма", "Баня", "Финская сауна", "Костровая зона", "Беседки", "Фотосессии", "Спортивные игры", "Детская площадка"]
-                    if n == 11 else [name for name, details in dc.ACTIVITY_DETAILS.items() if n in details["months"]]
-                ),
+                "activities": months[n]["activities"],
             }
             for n in (*range(today.month, 13), *range(1, today.month))
+            if n in months
         ]
         active_archive = request.GET.get("archive", "new-year") if request else "new-year"
         panels = archive_panels(archive, include_all=bool(past) or active_archive in ("", "all"))
         if active_archive == "":
             active_archive = "all"
-        if active_archive not in {panel["key"] for panel in panels}:
-            active_archive = "new-year"
+        visible_archive = [panel["key"] for panel in panels]
+        if active_archive not in visible_archive:
+            active_archive = "new-year" if "new-year" in visible_archive else next(iter(visible_archive), "")
         active_month = request.GET.get("month") if request else None
         if active_month not in {f"m{month['num']}" for month in calendar}:
-            active_month = f"m{today.month}"
+            active_month = calendar[0]["key"] if calendar else ""
         return {"calendar": calendar, "current_month": today.month,
                 "active_month": active_month, "upcoming": upcoming, "event_today": today,
+                "events_copy": copy, "events_faq": copy["faq"],
                 "archive": archive, "archive_panels": panels, "active_archive": active_archive,
-                "event_form": EventForm(auto_id="event_%s", initial={"topic": topic}),
-                "chosen_event": chosen, "consent_page": _consent_page()}
+                "event_form": EventForm(auto_id="event_%s", initial={"topic": topic, "event": chosen}),
+                "chosen_event": chosen, "consent_page": _consent_page(request)}
     if slug == "vyezdy-kompaniy":
         from forms.forms import GroupForm
         from core.models import _consent_page
+        from core.guest_content import topic_choices, unpack_pairs
 
         occasion = request.GET.get("occasion", "") if request else ""
-        occasions = [{"title": title, "text": text, "image": _image(photo)} for title, text, photo in GROUP_OCCASIONS]
         bonfire = TerritoryItem.objects.filter(title="Костровая зона").select_related("image").first()
         from core import dop_content as dc
 
-        return {"group_timeline": dc.GROUP_TIMELINE, "group_checklist": dc.GROUP_CHECKLIST,
-                "group_facts": GROUP_FACTS, "occasions": occasions, "group_faq": _faq(GROUP_FAQ),
-                "group_image": bonfire.image if bonfire else None,
-                "group_form": GroupForm(auto_id="group_%s", initial={"topic": occasion}),
-                "consent_page": _consent_page()}
+        copy = _guest_copy(page, "group")
+        if copy:
+            occasions = [
+                {**item, "image": item["image"] or getattr(item["territory"], "image", None)}
+                for item in copy["occasions"]
+            ]
+        else:
+            occasions = [{"title": title, "text": text, "image": _image(photo)} for title, text, photo in GROUP_OCCASIONS]
+        return {"group_timeline": unpack_pairs(copy["timeline"]) if copy else dc.GROUP_TIMELINE,
+                "group_checklist": copy["checklist"] if copy else dc.GROUP_CHECKLIST,
+                "group_facts": unpack_pairs(copy["facts"]) if copy else GROUP_FACTS, "occasions": occasions,
+                "group_faq": _published_faq(copy["faq"]) if copy else _faq(GROUP_FAQ),
+                "group_image": (copy["video_poster"] if copy else None) or (bonfire.image if bonfire else None),
+                "group_form": GroupForm(
+                    auto_id="group_%s", initial={"topic": occasion},
+                    topic_choices=topic_choices("group", getattr(page, "guest_editorial", None)),
+                ),
+                "consent_page": _consent_page(request)}
     if slug == "partneram":
         from forms.forms import PartnerForm
+        from core.guest_content import partner_defaults, topic_choices
         from core.models import _consent_page
 
         direction = request.GET.get("direction", "") if request else ""
+        copy = _guest_copy(page, "partner") or partner_defaults(
+            Page.objects.live().filter(slug="chem-zanyatsya").first(),
+        )
         directions = [
-            {
-                "title": title, "paragraphs": [part.split("|") for part in text.split("\n\n")],
-                "offer": offer, "expect_lines": expect.split("|"), "cta": cta,
-                "image": PARTNER_IMAGES[title][0], "image_alt": PARTNER_IMAGES[title][1],
-            }
-            for title, text, offer, expect, cta in PARTNER_DIRECTIONS
+            {**item, "paragraphs": [part.splitlines() for part in item["paragraphs"]],
+             "expect_lines": item["expect"].splitlines()}
+            for item in copy["directions"]
         ]
         initial = {"topic": direction}
         if request and request.GET.get("request") == "media-kit":
-            initial["message"] = "Здравствуйте! Пришлите, пожалуйста, медиакит."
+            initial["message"] = copy["media_kit_message"]
         from core import dop_content as dc
 
         audience = [(value, label, dc.SRC.get(src)) for value, label, src in dc.AUDIENCE]
-        return {"audience": audience, "direction_columns": (directions[::2], directions[1::2]), "partner_faq": PARTNER_FAQ,
-                "partner_form": PartnerForm(auto_id="partner_%s", initial=initial),
-                "partner_activities_page": Page.objects.live().filter(slug="chem-zanyatsya").first(),
-                "consent_page": _consent_page()}
+        activities = copy["activities_page"]
+        return {"audience": audience, "direction_columns": (directions[::2], directions[1::2]),
+                "partner_faq": [{**item, "pk": item["key"]} for item in copy["faq"]],
+                "partner_form": PartnerForm(
+                    auto_id="partner_%s", initial=initial,
+                    topic_choices=topic_choices("partner", getattr(page, "guest_editorial", None)),
+                ),
+                "partner_activities_page": activities if activities and activities.live else None,
+                "consent_page": _consent_page(request)}
     if slug == "pravila-bronirovaniya":
-        legal = Page.objects.live().filter(Q(slug="oferta") | Q(slug="politika-konfidencialnosti"))
+        from core.guest_content import unpack_pairs
         from houses.booking import rates
 
         fees = rates()
-        return {"booking_steps": BOOKING_STEPS, "cancel_scale": CANCEL_SCALE, "rules_faq": _faq(RULES_FAQ),
+        copy = _guest_copy(page, "rules")
+        legal = (
+            [entry for entry in copy["documents"] if entry and entry.live]
+            if copy else Page.objects.live().filter(slug__in=("oferta", "politika-konfidencialnosti"))
+        )
+        return {"booking_steps": unpack_pairs(copy["steps"]) if copy else BOOKING_STEPS,
+                "cancel_scale": CANCEL_SCALE, "rules_faq": _published_faq(copy["faq"]) if copy else _faq(RULES_FAQ),
                 "legal_pages": legal, "pet_small_fee": fees.pet_small_fee, "pet_large_fee": fees.pet_large_fee}
     if slug == "rassylka":
         from core.models import ChannelPost
 
         import datetime
 
-        from core import dop_content as dc
+        from core.guest_content import newsletter_defaults, unpack_pairs
 
-        highlights = [{"date": datetime.date.fromisoformat(d), "title": t, "text": x, "url": u}
-                      for d, t, x, u in dc.CHANNEL_HIGHLIGHTS]
-        return {"channel_posts": ChannelPost.objects.all()[:3], "highlights": highlights,
-                "rubrics": dc.CHANNEL_RUBRICS,
-                "diary_page": Page.objects.live().filter(slug="dnevnik").first()}
+        copy = _guest_copy(page, "newsletter") or newsletter_defaults(
+            Page.objects.live().filter(slug="dnevnik").first(),
+        )
+        highlights = [
+            {**item, "date": datetime.date.fromisoformat(item["date"]) if isinstance(item["date"], str) else item["date"]}
+            for item in copy["highlights"]
+        ]
+        diary = copy["diary"]
+        return {"channel_posts": ChannelPost.objects.all()[:copy["posts_limit"]], "highlights": highlights,
+                "rubrics": unpack_pairs(copy["rubrics"]),
+                "diary_page": diary if diary and diary.live else None}
     return {}
+
+
+def _guest_copy(page, kind):
+    fields = getattr(page, "guest_editorial", None)
+    if fields and fields[0].block_type == kind:
+        return fields[0].value
+    return None
+
+
+def _published_faq(items):
+    return [item for item in items if item and item.is_published]

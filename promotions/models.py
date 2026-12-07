@@ -111,6 +111,10 @@ class Promotion(models.Model):
         return self.title
 
     @property
+    def public_title(self):
+        return re.sub(r"^\s*тариф\s+", "", self.title, flags=re.IGNORECASE).strip('«»"“”')
+
+    @property
     def duration_discounts(self):
         """Шкала берётся только из текста активного сезонного тарифа в CMS."""
         if self.slug not in {'may-sentyabr', 'oktyabr-aprel'}:
@@ -176,7 +180,7 @@ class PromotionsPage(Page):
                                               if p.duration_discounts), [])
         from forms.forms import FeedbackForm, CertificateForm
         selected = next((p for p in context['promotions'] if p.slug == request.GET.get('promotion')), None)
-        topic = f'Акция: {selected.title}' if selected else ''
+        topic = f'Акция: {selected.public_title}' if selected else ''
         context['promotion_request_topic'] = topic
         context['promotion_feedback_form'] = FeedbackForm(auto_id='promo_feedback_%s', initial={'topic': topic})
         context['promotion_certificate_form'] = CertificateForm(auto_id='promo_certificate_%s', initial={'topic': topic})

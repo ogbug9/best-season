@@ -51,22 +51,7 @@ def ensure_superuser():
 run("manage.py", "migrate", "--noinput")
 ensure_superuser()
 run("manage.py", "setup_roles")
-# Досоздаёт недостающие страницы по карте сайта. Идемпотентно: то, что уже
-# есть, не трогается — ни текст, ни порядок, ни настройки. Консоли у Amvera
-# нет, поэтому разовые команды вызываются отсюда.
-run("manage.py", "seed_pages", "--create-only")
-# Наполняет справочники текстами из макета. Тоже идемпотентно: то, что
-# уже заведено, не трогается.
-run("manage.py", "seed_content", "--initial-only")
-# Фото, галереи, три кадра первого экрана и отзывы из Desktop.svg. Команда
-# применяет набор один раз; дальнейшие редакторские правки не перезаписывает.
-run("manage.py", "apply_desktop_reference", "--if-not-applied")
-run("manage.py", "import_archive_photos", "--if-not-applied")
-run("manage.py", "initialize_site_content")
-run("manage.py", "apply_house_mosaic_20261102", "--apply")
-run("manage.py", "apply_clean_house_photos")
-run("manage.py", "apply_about_photos_20261103", "--apply")
-run("manage.py", "apply_diary_covers")
+run("manage.py", "bootstrap_site_content")
 # Превью постов канала для «Рассылки». Без сети команда ничего не трогает.
 run("manage.py", "fetch_telegram_preview", required=False)
 # Исходники архива используются командой импорта, но не отдаются как static.

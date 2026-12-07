@@ -35,6 +35,19 @@
   background-image: url("../img/home-backgrounds/section-shared-top.webp");
 }
 
+.page-territory.page-with-section-backgrounds #main::before {
+  background-image: url("../img/home-backgrounds/section-territory-top.svg");
+}
+
+.page-scenarios.page-with-section-backgrounds #main::before {
+  left: 50%;
+  top: 0;
+  width: min(100%, 1440px);
+  aspect-ratio: 1440 / 885;
+  transform: translateX(-50%);
+  background-image: url("../img/home-backgrounds/section-things-top.svg");
+}
+
 .page-with-section-backgrounds .t-food {
   position: relative;
 }
@@ -44,7 +57,7 @@
   top: 0;
   width: min(calc(1040 * var(--art-unit)), calc(50% - 342 * var(--art-unit) - 12px));
   aspect-ratio: 1040 / 1036;
-  background-image: url("../img/home-backgrounds/section-territory-food.webp");
+  background-image: url("../img/home-backgrounds/section-territory-food.svg");
 }
 
 .section-faq-art {
@@ -184,18 +197,11 @@
   --faq-footer-gap: 137.4px;
 }
 
-:is(.things-faq, .events-faq, .partner-faq) {
+:is(.events-faq, .partner-faq) {
   --faq-source-x: -1150;
   --faq-source-y: -868;
   --faq-source-width: 2698;
 }
-.things-faq {
-  --faq-source-height: 1330;
-  --faq-side-art: url("../img/home-backgrounds/section-things-faq.svg");
-  --faq-tail-art: url("../img/home-backgrounds/section-things-faq-tail.svg");
-  --faq-footer-gap: 0px;
-}
-@media (min-width: 900px) { .things-faq { --faq-footer-gap: 100px; } }
 
 .events-faq {
   --faq-source-height: 1330;

@@ -1,3 +1,4 @@
+{% load content_tags %}
 {% load static i18n media_tags layout_tags %}
 <article class="events-card">
   <div class="events-card__body">
@@ -10,7 +11,7 @@
           data-booking-date-from="{% if event.date >= event_today %}{{ event.date|date:'Y-m-d' }}{% else %}{{ event_today|date:'Y-m-d' }}{% endif %}"
           {% if event.end_date > event_today and event.end_date > event.date %}data-booking-date-to="{{ event.end_date|date:'Y-m-d' }}"{% endif %}>Забронировать на эти даты</button>
       {% endif %}
-      <a class="btn btn--outline" href="{{ events_url }}?event={{ event.pk }}#event-form">Уточнить детали</a>
+      <a class="btn btn--outline" href="{{ events_url }}?event={{ event.pk }}#event-form">{% cms_label "copy-upcoming-event-d56dff832e82" %}</a>
     </div>
   </div>
   <div class="events-card__media">

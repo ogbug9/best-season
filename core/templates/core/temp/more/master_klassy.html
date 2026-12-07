@@ -1,6 +1,6 @@
 {% extends "core/temp/more/_base.html" %}
 {% load media_tags content_tags %}
-{% comment %} Мастер-классы: три ремесла как «мольберты», кубик вдохновения, календарь сезона, приглашение мастерам. {% endcomment %}
+{% comment %} Мастер-классы: три ремесла как «мольберты», кубик вдохновения, приглашение мастерам. {% endcomment %}
 {% block content %}
 {% include "core/temp/_head.html" with kicker=p.tagline back_url=parent_url back_label="Доп услуги" %}
 
@@ -26,14 +26,6 @@
 {% for b in play %}{% include "core/temp/play/_block.html" with b=b %}{% endfor %}
 
 <section class="section">
-  <div class="container container--narrow">
-    <h2 class="center">Когда бывают</h2>
-    {% include "core/temp/more/_months.html" with label="Месяцы мастер-классов" %}
-    <p class="t-route__note">Летний сезон и праздники. Даты — в нашем Telegram-канале.</p>
-  </div>
-</section>
-
-<section class="section">
   <div class="container container--narrow">{% include "core/temp/more/_faq.html" %}</div>
 </section>
 
@@ -41,7 +33,7 @@
   <div class="container container--narrow">
     <div class="t-paw-card" data-reveal>
       <span class="t-paw-card__icon" aria-hidden="true">🤝</span>
-      <div><h2>Вы мастер?</h2><p>Мы ищем тех, кто делится, а не продаёт: художников, флористов, преподавателей йоги, соседей с ремеслом.</p>{% if partners_url %}<a class="t-link" href="{{ partners_url }}">Страница «Партнёрам» →</a>{% endif %}</div>
+      <div><h2>{% cms_label "copy-master-klassy-339cd21c4275" %}</h2><p>{% cms_label "copy-master-klassy-6a0071d2a05d" %}</p>{% if partners_url %}<a class="t-link" href="{{ partners_url }}">{% cms_label "copy-master-klassy-88f55ec5099e" %}</a>{% endif %}</div>
     </div>
   </div>
 </section>
@@ -50,7 +42,7 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Узнать о ближайшем мастер-классе</h2>
+    <h2>{% cms_label "copy-master-klassy-40ede3d90e5f" %}</h2>
     {% include "core/temp/more/_ask.html" with book=False ask_label="Написать в Telegram" %}
   </div>
 </section>

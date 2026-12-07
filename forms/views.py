@@ -19,6 +19,7 @@ from wagtail.models import Site
 from .forms import FORM_CLASSES
 from .models import FormType
 from .notifications import notify
+from core.guest_content import published_topic_choices
 
 logger = logging.getLogger(__name__)
 
@@ -110,7 +111,10 @@ def submit(request, form_type):
         return redirect(outcome_url("rate"))
 
     form_class = FORM_CLASSES[form_type]
-    form = form_class(request.POST, request.FILES)
+    choices = {}
+    if form_type in (FormType.GROUP, FormType.PARTNER):
+        choices["topic_choices"] = published_topic_choices(form_type, request)
+    form = form_class(request.POST, request.FILES, **choices)
 
     if not form.is_valid():
         if wants_json:

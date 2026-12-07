@@ -16,13 +16,13 @@
 
 {% block extra_css %}
   {% comment %}
-    Предзагрузка первого кадра героя. Это элемент LCP, а он предмет
+    Предзагрузка фото первого экрана. Это элемент LCP, а он предмет
     приёмки (п. 1.2 ТЗ, ≤2,5 с). Без preload браузер находит картинку
     только после разбора CSS, и замер уходит к границе нормы.
     Мобильный вариант готовится до запуска сервера; на десктопе
     сохраняется предзагрузка исходного фото.
   {% endcomment %}
-  {% with first=page.slides.first %}
+  {% with first=hero_slide %}
     {% if first %}
       <link rel="preload" as="image" href="{{ first.image.file.url }}" media="(min-width: 700px)" fetchpriority="high">
       {% mobile_srcset first.image as mobile_first_srcset %}
@@ -34,28 +34,28 @@
     {% endif %}
   {% endwith %}
   <link rel="stylesheet" href="{% static 'css/nearby-dialog.css' %}?v=20261102">
-  {% if home_event %}<link rel="stylesheet" href="{% static 'css/home-event.css' %}">{% endif %}
+  {% if home_event %}<link rel="stylesheet" href="{% static 'css/home-event.css' %}?v=20261207-popup-compact">{% endif %}
 {% endblock %}
 
 {% block extra_js %}
   <script src="{% static 'js/nearby-dialog.js' %}?v=20261102" defer></script>
-  {% if home_event %}<script src="{% static 'js/home-event.js' %}" defer></script>{% endif %}
+  {% if home_event %}<script src="{% static 'js/home-event.js' %}?v=20261207-popup" defer></script>{% endif %}
+{% endblock %}
+
+{% block page_overlays %}
+  {% if home_event %}
+    {% include "home/includes/event_banner.html" with event=home_event events_page=events_page only %}
+  {% endif %}
 {% endblock %}
 
 {% block content %}
 
 {% comment %} 1. Первый экран {% endcomment %}
 <section class="hero">
-  <div class="hero__media" aria-hidden="true" data-count="{{ page.slides.count }}">
-    {% for slide in page.slides.all %}
-      <div class="hero__slide" style="--i: {{ forloop.counter0 }}">
-        {% if forloop.first %}
-          {% picture slide.image preset="hero" alt=slide.alt loading="eager" mobile_preset="hero_mobile" %}
-        {% else %}
-          {% picture slide.image preset="hero" alt=slide.alt mobile_preset="hero_mobile" %}
-        {% endif %}
-      </div>
-    {% endfor %}
+  <div class="hero__media" aria-hidden="true">
+    {% if hero_slide %}
+      {% picture hero_slide.image preset="hero" alt=hero_slide.alt loading="eager" mobile_preset="hero_mobile" %}
+    {% endif %}
   </div>
 
   <div class="container hero__inner">
@@ -110,12 +110,8 @@
 {# Фон главной: слои из Desktop Main.svg, каждый привязан к своей секции — см. main.css «Фон главной». #}
 <div class="home-bg" aria-hidden="true"><picture class="desktop-background"><source media="(min-width: 900px)" srcset="{% static 'img/home-backgrounds/fon-about.svg' %}"><img class="home-bg__layer home-bg__layer--about" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" width="2124" height="1827" alt="" loading="lazy" decoding="async"></picture></div>
 
-{% if home_event %}
-  {% include "home/includes/event_banner.html" with event=home_event events_page=events_page only %}
-{% endif %}
-
 {% comment %} 2. О ферме — фото слева, текст справа {% endcomment %}
-{% if page.about_text or page.about_title %}
+{% if page.show_about and page.about_text or page.show_about and page.about_title %}
 {% comment %}
   По макету фото уходит в левый край экрана, а текст лежит на кремовой
   панели со скруглённым верхним левым углом. Поэтому здесь не контейнер,
@@ -149,7 +145,7 @@
 {% endif %}
 
 {% comment %} 3. Блок-цитата {% endcomment %}
-{% if page.quote_text %}
+{% if page.show_quote and page.quote_text %}
 {% comment %}
   Цитата: в макете абзацы идут лесенкой с нарастающим отступом, кавычки
   стоят до первого и после последнего, фото уходит в правый край экрана.
@@ -179,7 +175,7 @@
 {% endif %}
 
 {% comment %} 4. Слоган {% endcomment %}
-{% if page.slogan %}
+{% if page.show_slogan and page.slogan %}
 <section class="slogan">
   <div class="home-bg" aria-hidden="true"><picture class="desktop-background"><source media="(min-width: 900px)" srcset="{% static 'img/home-backgrounds/fon-slogan.svg' %}"><img class="home-bg__layer home-bg__layer--slogan" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" width="1186" height="1332" alt="" loading="lazy" decoding="async"></picture></div>
   <div class="container">
@@ -206,8 +202,9 @@
         {% include "houses/_house_card.html" with house=house entry="3" %}
       {% endfor %}
     </ul>
-    {% comment %} Кнопки «Все домики» в макете нет: под карточками сразу {% endcomment %}
-    {% comment %} следующая секция. Проверено по выгрузке Desktop Main. {% endcomment %}
+    {% if houses_index %}
+      <p class="home-houses-link center"><a class="btn btn--outline" href="{% pageurl houses_index %}">Смотреть дома</a></p>
+    {% endif %}
   </div>
 </section>
 {% endif %}
@@ -239,7 +236,7 @@
           {% endcomment %}
           <li class="mosaic__item mosaic__item--empty"></li>
         {% endif %}
-        <li class="mosaic__item territory-card{% if item.title == 'Большая беседка' %} territory-card--pavilion{% elif item.title == 'Спортивные игры' %} territory-card--sports{% elif item.title == 'Финская сауна' %} territory-card--sauna{% elif item.title == 'Река "Скнижка"' %} territory-card--river{% elif item.title == 'Мастер-классы' %} territory-card--workshops{% endif %}" tabindex="0">
+        <li class="mosaic__item territory-card{% if item.design_name == 'Большая беседка' %} territory-card--pavilion{% elif item.design_name == 'Спортивные игры' %} territory-card--sports{% elif item.design_name == 'Финская сауна' %} territory-card--sauna{% elif item.design_name == 'Река "Скнижка"' %} territory-card--river{% elif item.design_name == 'Мастер-классы' %} territory-card--workshops{% endif %}" tabindex="0">
           {% if item.image %}
             {% picture item.image preset="mosaic" alt=item.title %}
           {% else %}
@@ -296,7 +293,7 @@
   стоят заглушки. Иначе секция из макета просто исчезала бы со страницы,
   пока заказчик не пришлёт оригиналы (п. 9.1 ТЗ).
 {% endcomment %}
-{% if page.gallery_title %}
+{% if page.show_gallery and page.gallery_title %}
 {# Единственная секция главной во всю ширину фрейма — так в макете. #}
 {# Поэтому .container здесь намеренно нет, текст стоит внутри мозаики. #}
 <section class="section section--gallery">
@@ -327,7 +324,7 @@
 {% endif %}
 
 {% comment %} 11. Как добраться — короткий блок {% endcomment %}
-{% if page.directions_teaser %}
+{% if page.show_directions and page.directions_teaser %}
 <section class="section section--deep">
   <div class="container container--narrow center">
     <h2>{{ page.directions_title }}</h2>
@@ -351,28 +348,32 @@
 {% include "includes/faq_section.html" %}
 {% endif %}
 
+{% with widget_url=settings.core.SiteSettings.yandex_reviews_widget_url %}
+{% if page.show_reviews_widget and widget_url %}
 <section class="section yandex-reviews" id="yandex-reviews" aria-labelledby="yandex-reviews-title">
   <div class="container yandex-reviews__layout">
     <div class="yandex-reviews__intro">
       <h2 class="section__title yandex-reviews__title" id="yandex-reviews-title">{% cms_text "home_page-349a3904b3e5" %}</h2>
       <p class="yandex-reviews__text">{% cms_text "home_page-315c321e11cf" %}</p>
       <a class="btn btn--outline yandex-reviews__link"
-         href="{% marketing_url 'https://yandex.ru/maps/org/luchshiy_sezon/3306085141/reviews/' 'home_page' %}"
+         href="{% marketing_url settings.core.SiteSettings.yandex_reviews_public_url 'home_page' %}"
          target="_blank" rel="noopener noreferrer">{% cms_text "home_page-59bc888ec6a6" %}</a>
     </div>
     <div class="yandex-reviews__shell">
       <div class="yandex-reviews__widget">
       <iframe class="yandex-reviews__frame"
-              src="https://yandex.ru/maps-reviews-widget/3306085141?comments"
+              src="{{ widget_url }}"
               title="Отзывы о «Лучшем сезоне» на Яндекс Картах"
               width="560" height="640" loading="lazy"></iframe>
       <a class="yandex-reviews__attribution"
-         href="{% marketing_url 'https://yandex.ru/maps/org/luchshiy_sezon/3306085141/' 'home_page' %}"
+         href="{% marketing_url settings.core.SiteSettings.yandex_reviews_organization_url 'home_page' %}"
          target="_blank" rel="noopener noreferrer">{% cms_text "home_page-1cd77dd774fe" %}</a>
       </div>
     </div>
   </div>
 </section>
+{% endif %}
+{% endwith %}
 
 {% if faq %}
 </div>

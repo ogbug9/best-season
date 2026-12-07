@@ -47,13 +47,6 @@ PET_STEPS = [
     ("Забрать домой", "И присылать нам фото — мы правда будем ждать."),
 ]
 
-# Мини-тест «Кто вы из пушистиков?»: вопрос и два ответа (Снежка, Дымок).
-PET_QUIZ = [
-    ("Идеальное утро —", "проснуться к обеду", "пробежка до завтрака"),
-    ("В компании вы —", "слушаете и наблюдаете", "душа вечеринки"),
-    ("Главное в поездке —", "уютный плед", "вкусная еда"),
-]
-
 # Дневник: слаг → запись. Подробности историй — в канале, здесь короткий пересказ.
 DIARY = [
     {
@@ -163,7 +156,6 @@ DIARY_SLUGS = {DIARY_INDEX, *(entry["slug"] for entry in DIARY)}
 TEMPLATES = {PETS_INDEX: "core/temp/pets.html",
              **{slug: "core/temp/pet.html" for slug in PETS},
              **{slug: "core/temp/service.html" for slug in SERVICES}}
-
 TEMPLATES.update(dict.fromkeys(("banya", "bolshaya-besedka"), "core/temp/service_reference.html"))
 
 # Дерево для seed_pages: (родитель, слаг, заголовок, вступление).
@@ -196,11 +188,22 @@ def _telegram(request, placement, text):
     return marketing_url(telegram, placement, text) if telegram else ""
 
 
-def _pet(slug):
-    from core.models import image_titled
+def _pet(slug, page=None):
+    from core.models import ContentPage, image_titled
 
-    pet = PETS[slug]
-    return {**pet, "slug": slug, "url": _url(slug), "photo": image_titled(pet["image"])}
+    page = page or ContentPage.objects.live().filter(slug=slug).first()
+    pet = {**PETS[slug], "slug": slug, "url": page.url if page else ""}
+    pet["photo"] = image_titled(pet["image"])
+    profile = page.pet_profile[0].value if page and page.pet_profile else None
+    if profile:
+        pet.update(
+            name=page.title, acc=profile["accusative"], ins=profile["instrumental"],
+            photo=profile["image"] or pet["photo"], traits=profile["traits"],
+            motto=profile["motto"], likes=profile["likes"], story=profile["story"],
+            meters=[(meter["label"], meter["level"]) for meter in profile["meters"]],
+        )
+    pet["show_in_list"] = bool(page and (profile is None or profile["show_in_list"]))
+    return pet
 
 
 def _entry(entry):
@@ -211,17 +214,45 @@ def _entry(entry):
             "minutes": max(1, round(words / 180))}
 
 
-def _service_card(slug):
+def _service_card(slug, page=None, copy=None):
     from core.dop_pages import _image
     from core.models import image_titled
     from services.models import Service
 
     data = SERVICES[slug]
-    service = Service.objects.filter(slug=data["service"], is_published=True).first() if data["service"] else None
+    service = _detail_service(data, page, copy)
     photo = (service.display_image if service else None) or (_image(("territory", data["tile"])) if data["tile"] else None)
     if photo is None and data.get("photo"):
         photo = image_titled(data["photo"][0])
     return {"slug": slug, "title": SERVICE_TITLES[slug], "url": _url(slug), "photo": photo, "service": service}
+
+
+def _detail_service(data, page, copy):
+    from services.models import Service
+
+    if page and page.pk:
+        service = Service.objects.filter(detail_page_id=page.pk, is_published=True).first()
+        if service or copy:
+            return service
+    if data.get("service"):
+        return Service.objects.filter(slug=data["service"], is_published=True).first()
+    return None
+
+
+def _detail_related(copy):
+    items = []
+    for entry in copy["related"]:
+        linked = entry["page"]
+        if not linked or not linked.live:
+            continue
+        original = _related([linked.slug])
+        photo = entry["image"] or (original[0]["photo"] if original else None)
+        items.append({
+            "title": entry["label"] or linked.title,
+            "url": linked.url,
+            "photo": photo or getattr(linked.specific, "hero_image", None),
+        })
+    return items
 
 
 def context(page, request):
@@ -229,35 +260,44 @@ def context(page, request):
     from core.dop_pages import _image, _faq
 
     slug = page.slug
+    copy = page.detail_editorial[0].value if page.detail_editorial else None
+    from core.detail_content import detail_sections
+
     if slug == PETS_INDEX:
         from core import dop_content as dc
         from houses.booking import rates
 
         fees = rates()
-        return {"pets": [_pet(s) for s in PETS], "neighbours": dc.NEIGHBOURS, "quiz": PET_QUIZ,
+        pets = [_pet(slug) for slug in PETS]
+        return {"pets": [pet for pet in pets if pet["show_in_list"]], "neighbours": dc.NEIGHBOURS,
                 "feeding_faq": _faq(["Можно ли кормить"]), "pet_small_fee": fees.pet_small_fee,
                 "pet_large_fee": fees.pet_large_fee, "rules_url": _url("pravila-bronirovaniya"),
                 "farm_photo": _image(("territory", "Контактная ферма")),
                 "ask_url": _telegram(request, "pushistiki", "Здравствуйте! Хочу узнать про котиков, которые ищут дом")}
     if slug in PETS:
-        pet = _pet(slug)
+        pet = _pet(slug, page)
         others = [_pet(s) for s in PETS if s != slug]
-        return {"pet": pet, "others": others, "pet_steps": PET_STEPS, "pets_url": _url(PETS_INDEX),
+        return {"pet": pet, "others": [entry for entry in others if entry["show_in_list"]],
+                "pet_steps": PET_STEPS, "pets_url": _url(PETS_INDEX),
                 "ask_url": _telegram(request, f"pet_{slug}", f"Здравствуйте! Хочу познакомиться: {pet['name']}")}
     if slug in SERVICES:
-        data = SERVICES[slug]
-        card = _service_card(slug)
+        data = detail_sections(SERVICES[slug], copy)
+        card = _service_card(slug, page, copy)
         service = card["service"]
         photos = list(service.card_slides) if service else []
         if not photos and card["photo"]:
             photos = [card["photo"]]
+        if copy and copy["use_custom_photos"]:
+            photos = [image for image in copy["photos"] if image]
         locations = [{"title": t, "text": x, "photo": _image(("territory", tile))} for t, x, tile in data.get("locations", [])]
         return {"svc": data, "service": service, "photos": photos[:5], "locations": locations,
-                "others": [_service_card(s) for s in SERVICES if s != slug], "coords": COORDS,
+                "faq_items": [item for item in copy["linked_faq"] if item and item.is_published] if copy else [],
+                "others": _detail_related(copy) if copy else [_service_card(s) for s in SERVICES if s != slug],
+                "coords": COORDS,
                 "services_url": _url("uslugi"),
                 "ask_url": _telegram(request, f"service_{slug}", f"Здравствуйте! Хочу узнать про «{SERVICE_TITLES[slug]}»")}
     if slug in MORE:
-        return _more_context(slug, request)
+        return _more_context(slug, request, page=page, copy=copy)
     return {}
 
 
@@ -290,15 +330,24 @@ def _related(slugs):
     return cards
 
 
-def _more_context(slug, request):
+def _more_context(slug, request, *, page=None, copy=None):
     from core.dop_pages import _faq
-    from services.models import Service
+    from core.detail_content import detail_sections
+    from core.game_content import render_games
 
-    data = MORE[slug]
-    service = Service.objects.filter(slug=data["service"], is_published=True).first() if data.get("service") else None
-    context = {"p": data, "service": service, "photos": _photos(data["photos"])[:5], "coords": COORDS,
-               "others": _related(data.get("related", [])), "parent_url": _url(data["parent"]),
-               "faq_items": _faq(data["faq_starts"]) if data.get("faq_starts") else [],
+    data = detail_sections(MORE[slug], copy)
+    if data.get("mixer"):
+        data = {**data, "mixer": render_games(slug, [data["mixer"]])[0]}
+    service = _detail_service(data, page, copy)
+    photos = [image for image in copy["photos"] if image] if copy and copy["use_custom_photos"] else _photos(data["photos"])
+    questions = (
+        [item for item in copy["linked_faq"] if item and item.is_published]
+        if copy else _faq(data.get("faq_starts", []))
+    )
+    context = {"p": data, "service": service, "photos": photos[:5], "coords": COORDS,
+               "others": _detail_related(copy) if copy else _related(data.get("related", [])),
+               "parent_url": _url(data["parent"]),
+               "faq_items": questions,
                "ask_url": _telegram(request, f"page_{slug}", f"Здравствуйте! Вопрос про «{data['title']}»"),
                "months": [(n, name[:3], n in data.get("months", [])) for n, name in enumerate(
                    ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь",
@@ -318,7 +367,7 @@ def _more_context(slug, request):
         context["gift_base"] = _telegram(request, "gift", "")
     if slug == "master-klassy":
         context["partners_url"] = _url("partneram")
-    context["play"] = [_play_block(block) for block in data.get("play", [])]
+    context["play"] = render_games(slug, data.get("play", []))
     return context
 
 
@@ -333,7 +382,9 @@ def _play_block(block):
 
 
 def play_for(key):
-    return [_play_block(block) for block in PLAY_OLD.get(key, [])]
+    from core.game_content import render_games
+
+    return render_games(key, PLAY_OLD.get(key, []))
 
 
 # Общие блоки (core/dop_extras.py) и рассказы (core/dop_stories.py) новых страниц.
@@ -387,7 +438,7 @@ EXTRAS = {
     "malaya-besedka": [
         {"slot": "top", "type": "hook", "kicker": "Малая беседка",
          "title": "Ужин на воздухе — без большой компании",
-         "text": "Страница дополняется: скоро здесь появятся фото, цена и вместимость. А пока — спросите нас, ответим быстро."},
+         "text": "Свободное время и вместимость уточняйте в Telegram."},
         {"type": "note", "title": "Пока страница растёт",
          "text": "Напишите в Telegram, на сколько человек и когда хотите посидеть, — подскажем свободное время."},
     ],
@@ -459,10 +510,20 @@ def link_about(context):
     urls = {page.slug: page.url for page in Page.objects.live().filter(slug__in=SLUGS | DIARY_SLUGS)}
     by_name = {pet["name"]: slug for slug, pet in PETS.items()}
     for pet in context.get("about_pets") or []:
-        slug = by_name.get(pet.get("name")) or (pet.get("crop") or "").removeprefix("pet-")
-        pet["page_url"] = urls.get(slug, "")
+        profile = pet.get("profile_page")
+        if profile:
+            pet["page_url"] = profile.url if profile.live else ""
+        else:
+            slug = by_name.get(pet.get("name")) or (pet.get("crop") or "").removeprefix("pet-")
+            pet["page_url"] = urls.get(slug, "")
     for item in context.get("about_diary") or []:
-        item["page_url"] = "" if item.get("url") else urls.get(DIARY_CROPS.get(item.get("crop"), ""), "")
+        entry = item.get("entry_page")
+        if item.get("url"):
+            item["page_url"] = ""
+        elif entry:
+            item["page_url"] = entry.url if entry.live else ""
+        else:
+            item["page_url"] = urls.get(DIARY_CROPS.get(item.get("crop"), ""), "")
     context["about_pets_url"] = urls.get(PETS_INDEX, "")
     context["about_diary_url"] = urls.get(DIARY_INDEX, "")
 

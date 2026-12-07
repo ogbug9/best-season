@@ -2,7 +2,7 @@
 {% load content_tags %}
 {% load static wagtailcore_tags promotion_tags media_tags %}
 {% block body_class %}page-promotions{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/certificate-modal.css' %}?v=20261120-certificate-photo"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-promotions-faq-rings">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/certificate-modal.css' %}?v=20261207-dialog-size"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-promotions-faq-rings">{% endblock %}
 {% block content %}
 <section class="section offers-section">
   <div class="home-bg" aria-hidden="true">
@@ -25,31 +25,30 @@
     <section class="promo-certificate-wide" aria-labelledby="promo-certificate-title">
       <img class="promo-certificate-wide__photo" src="{% static 'img/gift-certificate.jpg' %}" width="768" height="1364" alt="Подарочный сертификат «Лучший сезон»">
       <div class="promo-certificate-wide__copy">
-        <h2 id="promo-certificate-title">Подарочный сертификат</h2>
-        <p>Самый лучший подарок для близкого человека - это время, которое он может провести с любимыми или наедине с собой.</p>
+        <h2 id="promo-certificate-title">{% cms_label "copy-promotions-page-86aa9b5b501d" %}</h2>
+        <p>{% cms_label "copy-promotions-page-298982265908" %}</p>
         <ul class="promo-certificate-wide__details">
-          <li>Номинал уточняйте при заказе</li>
-          <li>Электронный и бумажный</li>
+          <li>{% cms_label "copy-promotions-page-4e4024368549" %}</li>
+          <li>{% cms_label "copy-promotions-page-001b872685ed" %}</li>
         </ul>
-        <a class="btn promo-certificate-wide__cta" href="?promotion=podarochnyy-sertifikat#promotion-request" data-promotion-request-open data-form-type="certificate" data-topic="Подарочный сертификат">Заказать сертификат</a>
+        <a class="btn promo-certificate-wide__cta" href="?promotion=podarochnyy-sertifikat#promotion-request" data-promotion-request-open data-form-type="certificate" data-topic="Подарочный сертификат">{% cms_label "copy-promotions-page-d65ff82e194c" %}</a>
       </div>
     </section>
     {% endif %}
     {% if promotions %}
-    <!-- Сетка обычных тарифов (сертификат исключён в отдельный блок) -->
     <ul class="promos">
       {% for promo in promotions %}
       {% if promo.slug != 'podarochnyy-sertifikat' and 'сертификат' not in promo.title|lower %}
       <li class="promo promo--{{ promo.slug }}{% if forloop.counter0|divisibleby:2 %} promo--olive{% else %} promo--dark{% endif %}">
         <div class="promo__media">
           {% if promo.image %}
-            {% picture promo.image preset="promo" mobile_preset="promo_mobile" mobile_image=promo.mobile_image alt=promo.title %}
+            {% picture promo.image preset="promo" mobile_preset="promo_mobile" mobile_image=promo.mobile_image alt=promo.public_title %}
           {% else %}
             <span class="ph" aria-hidden="true"></span>
           {% endif %}
         </div>
         <div class="promo__copy">
-          <h2 class="promo__title">{{ promo.title|promotion_title|linebreaksbr }}</h2>
+          <h2 class="promo__title">{{ promo.public_title|linebreaksbr }}</h2>
           {% if promo.short_description %}
             <p class="promo__text">
               <span class="home-desktop-copy">{{ promo.short_description|promotion_description|linebreaksbr }}</span>
@@ -57,14 +56,14 @@
             </p>
           {% endif %}
           {% if promo.description %}
-            <div class="promo__text prose">{{ promo.description|richtext }}</div>
+            <div class="promo__text prose">{{ promo.description|promotion_terms|richtext }}</div>
           {% endif %}
           {% if promo.date_to %}
             <p class="promo__text">{% cms_text "promotions_page-97b8783453d5" %} {{ promo.date_to|date:"d.m.Y" }}</p>
           {% endif %}
         </div>
         {% if promo.cta_type == 'request' %}
-          <a class="btn btn--primary promo__book" href="?promotion={{ promo.slug }}#promotion-request" data-promotion-request-open data-form-type="{{ promo.request_form_type }}" data-topic="Акция: {{ promo.title }}">{{ promo.button_label }}</a>
+          <a class="btn btn--primary promo__book" href="?promotion={{ promo.slug }}#promotion-request" data-promotion-request-open data-form-type="{{ promo.request_form_type }}" data-topic="Акция: {{ promo.public_title }}">{{ promo.button_label }}</a>
         {% else %}
           <button type="button" class="btn btn--primary promo__book" data-booking-open data-entry-point="7">{{ promo.button_label }}</button>
         {% endif %}
@@ -80,10 +79,10 @@
 
     {% if duration_discounts %}
     <section class="duration-discounts" aria-labelledby="duration-discounts-title">
-      <h2 id="duration-discounts-title">Шкала скидки за длительность</h2>
-      <p>Чем больше ночей, тем ниже цена каждой из них.</p>
+      <h2 id="duration-discounts-title">{% cms_label "copy-promotions-page-0f8c3fc9b741" %}</h2>
+      <p>{% cms_label "copy-promotions-page-03ece5925301" %}</p>
       <ul>
-        <li><span>1–2 суток</span><span class="duration-discounts__bar" aria-hidden="true"><i></i></span><strong>Без скидки</strong></li>
+        <li><span>{% cms_label "copy-promotions-page-528e3ef890e0" %}</span><span class="duration-discounts__bar" aria-hidden="true"><i></i></span><strong>{% cms_label "copy-promotions-page-027cb7f75b53" %}</strong></li>
         {% for nights, discount in duration_discounts %}
         <li><span>От {{ nights }} суток</span><span class="duration-discounts__bar duration-discounts__bar--{% cycle 'three' 'five' 'seven' %}" aria-hidden="true"><i></i></span><strong>−{{ discount }}%</strong></li>
         {% endfor %}
@@ -96,14 +95,14 @@
 <section class="section" id="promotion-request" data-promotion-request-panel>
   <div class="container">
     <h2 id="promotion-request-title" data-promotion-request-title>{{ promotion_request_topic|default:'Оставить заявку' }}</h2>
-    <div data-promotion-form="feedback">{% include "forms/request_form.html" with form=promotion_feedback_form form_type="feedback" submit_label="Отправить заявку" %}</div>
+    <div data-promotion-form="feedback">{% include "forms/request_form.html" with form=promotion_feedback_form form_type="feedback" %}</div>
     <div class="certificate-request" data-promotion-form="certificate">
       {% if certificate %}
         <div class="certificate-request__preview">
           <img src="{% static 'img/gift-certificate.jpg' %}" width="768" height="1364" alt="Подарочный сертификат «Лучший сезон»" loading="lazy">
         </div>
       {% endif %}
-      {% include "forms/request_form.html" with form=promotion_certificate_form form_type="certificate" submit_label="Заказать сертификат" %}
+      {% include "forms/request_form.html" with form=promotion_certificate_form form_type="certificate" request_copy="certificate" %}
     </div>
   </div>
 </section>

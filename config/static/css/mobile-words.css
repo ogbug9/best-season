@@ -1,0 +1,55 @@
+.site:not(:is(.page-home, .page-houses, .page-promotions, .page-house, .page-about)):not(:has(.legal-document))
+  :where(h1, h2, h3, h4, h5, h6):not(:where(.kontur-host *, .react-ui, .react-ui *)) {
+  hyphens: none;
+}
+
+/* Keep the whole compound together unless it is wider than its container. */
+.mobile-compound {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+.site.page-territory #field-title { font-size: clamp(29px, 9.2vw, 44px); line-height: 1.1; }
+.page-territory .t-stats dt { white-space: normal; }
+.ref-page #main .ref-contacts__head h1 { font-size: clamp(36px, 12vw, 54px); }
+.page-more--master-klassy #main h1 { font-size: clamp(24px, 7.6vw, 46px); }
+.page-more--master-klassy #main h2 { font-size: clamp(25px, 7.5vw, 38px); }
+.page-more--s-pitomcem .t-game__title { font-size: clamp(22px, 6.7vw, 30px); }
+.page-more--sapy .x-numbers { grid-template-columns: 1fr; }
+.page-scenarios .things-rain__title { font-size: clamp(18px, 5.4vw, 22px); }
+.page-rules .page-head h1 { font-size: clamp(31px, 9.4vw, 44px); }
+.page-events .events-archive__feature h3 { font-size: clamp(16px, 4.35vw, 28px); }
+.page-partners .partner-facts li { padding-inline: 12px; overflow-wrap: normal; }
+.page-partners .partner-facts b { font-size: clamp(14px, 4.2vw, 21px); }
+.page-partners .partners__title { font-size: clamp(21px, 6.3vw, 28px); }
+.page-partners #partner-form .form__title { font-size: clamp(22px, 6.5vw, 28px); }
+.page-nearby .story__facts div:nth-child(3) { grid-template-columns: 1fr; gap: 5px; }
+.page-nearby .story__facts div:nth-child(3) dd { max-width: none; }
+
+.page-more--ploshchadka .t-map-section .t-game { padding-inline: 6px; }
+.page-more--ploshchadka .t-map-section .t-bingo--4 {
+  grid-template-columns: minmax(98px, 1.65fr) minmax(0, .88fr) minmax(0, .98fr) minmax(0, 1.29fr);
+  gap: 8px 4px;
+}
+.page-more--ploshchadka .t-map-section .t-bingo__cell {
+  padding-inline: 1px;
+  font: 400 clamp(10.5px, 3vw, 12px)/1.2 "Inter", var(--font-body);
+}
+
+@media (max-width: 349px) {
+  .ref-page #main .ref-timeline h3 { font-size: 17px; }
+  .ref-page #main .ref-fit h2,
+  .page-more--ploshchadka .t-game__title { font-size: 25px; }
+  .page-service-temp .section__title,
+  .page-rules .section__title { font-size: 36px; line-height: 1.1; }
+  .page-service-temp--fotosessii #main h1,
+  .page-more--sport #main h1 { font-size: 34px; }
+  .page-more--master-klassy #main h2 { font-size: 24px; }
+  .page-events .events-archive__feature h3 { font-size: 15px; }
+  .page-nearby #pn-guide-title { font-size: 30px; }
+  .ref-contacts__cards a > span { font-size: 12.5px; }
+  .page-partners main h2:not(.form__title) { font-size: 26px; }
+  .page-rules .x-hook__title { font-size: 34px; hyphens: none; }
+}

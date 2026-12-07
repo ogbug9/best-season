@@ -31,9 +31,9 @@
     {% include "includes/fact_cards.html" with facts=route_facts %}
 
     <div class="chips directions__tabs" data-chips="route" data-chips-default="car" role="group" aria-label="Как поедете">
-      <button type="button" class="filter-chip" data-chip="car">На машине</button>
-      <button type="button" class="filter-chip" data-chip="train">На электричке</button>
-      <button type="button" class="filter-chip" data-chip="transfer">Трансфер</button>
+      <button type="button" class="filter-chip" data-chip="car">{% cms_label "copy-directions-page-6d7d7d86696d" %}</button>
+      <button type="button" class="filter-chip" data-chip="train">{% cms_label "copy-directions-page-33d39c71714f" %}</button>
+      <button type="button" class="filter-chip" data-chip="transfer">{% cms_label "copy-directions-page-0fa9a3201ce8" %}</button>
     </div>
 
     <div class="directions__panels" data-chips-for="route">
@@ -44,11 +44,11 @@
         {% if s.address %}<p class="directions__address">{{ s.address }}</p>{% endif %}
         {% if car_distance or car_time %}<p class="directions__meta">{{ car_distance }}{% if car_distance and car_time %} · {% endif %}{{ car_time }}</p>{% endif %}
         <p class="split__actions">
-          {% if navigator %}<a class="btn btn--primary" data-directions-link href="{% marketing_url navigator 'directions_page' %}" rel="noopener" target="_blank">Открыть в Навигаторе</a>{% endif %}
-          {% if s.address %}<button type="button" class="btn btn--outline" data-copy="{{ s.address }}"><span data-copy-label="Адрес скопирован">Скопировать адрес</span></button>{% endif %}
+          {% if navigator %}<a class="btn btn--primary" data-directions-link href="{% marketing_url navigator 'directions_page' %}" rel="noopener" target="_blank">{% cms_label "copy-directions-page-0499107693ec" %}</a>{% endif %}
+          {% if s.address %}<button type="button" class="btn btn--outline" data-copy="{{ s.address }}"><span data-copy-label="Адрес скопирован">{% cms_label "copy-directions-page-3c5ec9528cba" %}</span></button>{% endif %}
         </p>
         {% if car_route %}<div class="prose">{{ car_route|richtext }}</div>{% endif %}
-        <p class="route-from"><span>Построить маршрут из:</span>
+        <p class="route-from"><span>{% cms_label "copy-directions-page-c20c6e625449" %}</span>
           {% for label, url in route_links %}<a class="filter-chip route-from__link" data-directions-link href="{{ url }}" rel="noopener" target="_blank">{{ label }}</a>{% endfor %}
         </p>
         <ul class="road-tips">
@@ -62,13 +62,13 @@
         <h2 id="route-train">{% cms_text "directions_page-1956920f76c5" %}</h2>
         {% if page.train_station %}
           <ol class="route-steps">
-            <li class="route-steps__item" data-reveal><b>Курский вокзал</b><span>электричка Курского направления</span></li>
+            <li class="route-steps__item" data-reveal><b>{% cms_label "copy-directions-page-fddf57651991" %}</b><span>{% cms_label "copy-directions-page-e671b436573a" %}</span></li>
             <li class="route-steps__item" data-reveal><b>Станция {{ page.train_station }}</b><span>{% if page.train_time %}{{ page.train_time }} в пути{% endif %}{% if page.train_time and page.train_price %} · {% endif %}{{ page.train_price }}</span></li>
-            <li class="route-steps__item" data-reveal><b>Такси или наш трансфер</b><span>встретим на станции, если закажете заранее</span></li>
-            <li class="route-steps__item route-steps__item--end" data-reveal><b>«Лучший сезон»</b><span>{{ s.address|default:"село Страхово" }}</span></li>
+            <li class="route-steps__item" data-reveal><b>{% cms_label "copy-directions-page-75848a746499" %}</b><span>{% cms_label "copy-directions-page-01a621aa056c" %}</span></li>
+            <li class="route-steps__item route-steps__item--end" data-reveal><b>{% cms_label "copy-directions-page-1e2672ac91d8" %}</b><span>{{ s.address|default:"село Страхово" }}</span></li>
           </ol>
-          {% if page.train_schedule_url %}<p><a class="btn btn--outline" href="{{ page.train_schedule_url }}" rel="noopener" target="_blank">Расписание электричек</a></p>{% endif %}
-          <h3 class="train-compare__title">Два способа без машины</h3>
+          {% if page.train_schedule_url %}<p><a class="btn btn--outline" href="{{ page.train_schedule_url }}" rel="noopener" target="_blank">{% cms_label "copy-directions-page-0735fe74ad29" %}</a></p>{% endif %}
+          <h3 class="train-compare__title">{% cms_label "copy-directions-page-e67b8bc7585b" %}</h3>
           <div class="train-compare">
             {% for option in train_options %}
               <div class="train-compare__item" data-reveal>
@@ -91,7 +91,7 @@
         {% if transfer_price %}<p class="card__price">{{ transfer_price }}</p>{% endif %}
         {% if transfer_note %}<div class="prose">{{ transfer_note|richtext }}</div>{% endif %}
         {% cms_text "include-9d1ad5bd0f25" as cms_include_9d1ad5bd0f25 %}
-        {% include "forms/request_form.html" with form=transfer_form form_type="transfer" title=cms_include_9d1ad5bd0f25 lead="Встретим на станции. Оставьте заявку — подберём время и назовём точную стоимость." submit_label="Заказать трансфер" %}
+        {% include "forms/request_form.html" with form=transfer_form form_type="transfer" title=cms_include_9d1ad5bd0f25 request_copy="transfer" %}
         <p class="split__actions">
           {% if s.phone %}<a class="btn btn--outline" href="tel:{{ s.phone }}">{% cms_text "directions_page-0701381c8c21" %}</a>{% endif %}
           {% firstof s.telegram_chat_url s.telegram_url as telegram %}
@@ -108,8 +108,8 @@
 <section class="section">
   <div class="container container--narrow">
     <div class="checklist" data-checklist="trip">
-      <div class="checklist__head"><h2>Перед выездом</h2><span class="checklist__count" data-checklist-count></span></div>
-      <p>Отмечайте, что уже собрали, — список запомнится в этом браузере.</p>
+      <div class="checklist__head"><h2>{% cms_label "copy-directions-page-7a3f750790f8" %}</h2><span class="checklist__count" data-checklist-count></span></div>
+      <p>{% cms_label "copy-directions-page-ee9634a9159c" %}</p>
       <ul>
         {% for key, text in packing %}<li><label><input type="checkbox" value="{{ key }}"> {{ text }}</label></li>{% endfor %}
       </ul>

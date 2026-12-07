@@ -10,7 +10,7 @@
       <p class="t-kicker">{{ p.tagline }}</p>
       <h1>{{ page.title }}</h1>
       <p class="t-heat-hero__lead">{{ page.intro }}</p>
-      {% if house_url %}<a class="btn btn--primary" href="{{ house_url }}">Домик №1 с сауной</a>{% endif %}
+      {% if house_url %}<a class="btn btn--primary" href="{{ house_url }}">{% cms_label "copy-sauna-8ddb824bc8ff" %}</a>{% endif %}
     </div>
     <div class="t-heat-hero__photo" data-reveal>{% if photos %}{% picture photos.0 preset="card" alt=page.title loading="eager" %}{% else %}<span class="ph" aria-hidden="true"></span>{% endif %}<span class="t-heat-hero__steam" aria-hidden="true"></span></div>
   </div>
@@ -18,9 +18,9 @@
 
 <section class="section">
   <div class="container container--narrow">
-    <h2 class="center">Сауна или баня</h2>
+    <h2 class="center">{% cms_label "copy-sauna-6eae9d8936d9" %}</h2>
     <table class="t-versus">
-      <thead><tr><th></th><th>Финская сауна</th><th>{% if banya_url %}<a href="{{ banya_url }}">Русская баня</a>{% else %}Русская баня{% endif %}</th></tr></thead>
+      <thead><tr><th></th><th>Финская сауна</th><th>{% if banya_url %}<a href="{{ banya_url }}">{% cms_label "copy-sauna-3898bb9498f5" %}</a>{% else %}Русская баня{% endif %}</th></tr></thead>
       <tbody>{% for label, sauna, banya in p.versus %}<tr data-reveal><th scope="row">{{ label }}</th><td>{{ sauna }}</td><td>{{ banya }}</td></tr>{% endfor %}</tbody>
     </table>
   </div>
@@ -30,20 +30,25 @@
 
 <section class="section">
   <div class="container container--narrow">
-    <h2 class="center">Вечер без часов</h2>
-    <p class="center t-route__note">Ну, почти без часов — вот как он может пройти.</p>
-    <ol class="t-evening">{% for time, text in p.evening %}<li data-reveal><time>{{ time }}</time><span>{{ text }}</span></li>{% endfor %}</ol>
+    <h2 class="center">{% cms_label "copy-sauna-6167903f2286" %}</h2>
+    <p class="center t-route__note">{% cms_label "copy-sauna-5c2663c3fe62" %}</p>
+    <ol class="t-evening">
+      {% for time, text in p.evening %}
+        <li data-reveal>
+          <time datetime="{{ time }}"><span class="t-evening__digits">{% for character in time %}<span>{{ character }}</span>{% endfor %}</span></time>
+          <span>{{ text }}</span>
+        </li>
+      {% endfor %}
+    </ol>
   </div>
 </section>
-
-<section class="section"><div class="container container--narrow">{% include "core/temp/more/_faq.html" %}</div></section>
 
 {% page_extras page.slug %}
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Сауна приходит вместе с Домиком №1</h2>
-    <p>Забронируйте Домик №1 — и сауна ваша на всё время проживания.</p>
+    <h2>{% cms_label "copy-sauna-7a52d97befce" %}</h2>
+    <p>{% cms_label "copy-sauna-3e012e0b0bb4" %}</p>
     {% include "core/temp/more/_ask.html" with book=True %}
   </div>
 </section>

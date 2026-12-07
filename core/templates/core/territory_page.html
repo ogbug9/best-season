@@ -3,73 +3,87 @@
 {% load wagtailcore_tags media_tags territory_tags layout_tags marketing_tags %}
 
 {% block body_class %}page-territory page-with-section-backgrounds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/territory.css' %}?v=20261123-faq-layers"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-territory-food">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/territory.css' %}?v=20261123-faq-layers"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-territory-lines">{% endblock %}
 
 {% block content %}
 {% with s=settings.core.SiteSettings %}{% firstof s.telegram_chat_url s.telegram_url as telegram %}
 
 <section class="t-hero">
   <div class="container">
-    <p class="t-hero__before">{{ tc.HERO.before }}</p>
-    <h1 class="t-hero__title"><span class="t-hero__aside">{{ tc.HERO.prefix }}</span> <span class="t-hero__word">{{ page.title }}</span> <span class="t-hero__aside">{{ tc.HERO.suffix }}</span></h1>
+    <p class="t-hero__before">{{ territory_copy.hero_before }}</p>
+    <h1 class="t-hero__title"><span class="t-hero__aside">{{ territory_copy.hero_prefix }}</span> <span class="t-hero__word">{{ page.title }}</span> <span class="t-hero__aside">{{ territory_copy.hero_suffix }}</span></h1>
     <div class="t-hero__grid">
       <div class="t-hero__photos" aria-hidden="true">
+        {% if territory_copy.hero_primary %}
+        {% picture territory_copy.hero_primary preset="card" alt="" css_class="t-hero__photo t-hero__photo--big" loading="eager" %}
+        {% else %}
         <img class="t-hero__photo t-hero__photo--big" src="{% static 'img/territory/hero-house-900.webp' %}" srcset="{% static 'img/territory/hero-house-600.webp' %} 600w, {% static 'img/territory/hero-house-900.webp' %} 900w" sizes="(max-width: 699px) 80vw, 450px" width="450" height="300" alt="" fetchpriority="high">
+        {% endif %}
+        {% if territory_copy.hero_secondary %}
+        {% picture territory_copy.hero_secondary preset="card" alt="" css_class="t-hero__photo t-hero__photo--small" %}
+        {% else %}
         <img class="t-hero__photo t-hero__photo--small" src="{% static 'img/territory/hero-field-600.webp' %}" srcset="{% static 'img/territory/hero-field-400.webp' %} 400w, {% static 'img/territory/hero-field-600.webp' %} 600w" sizes="(max-width: 699px) 55vw, 300px" width="300" height="200" alt="" loading="lazy">
+        {% endif %}
       </div>
-      <p class="t-hero__text">{% for line in tc.HERO.text.splitlines %}{{ line }}{% if not forloop.last %} <br class="t-reference-break">{% endif %}{% endfor %}</p>
+      <p class="t-hero__text">{% for line in territory_copy.hero_text.splitlines %}{{ line }}{% if not forloop.last %} <br class="t-reference-break">{% endif %}{% endfor %}</p>
     </div>
   </div>
 </section>
 
 <section class="t-care">
   <div class="container t-care__grid">
-    <h2 class="t-care__title">{{ tc.CARE.title|linebreaksbr }}</h2>
-    <p class="t-care__text">{{ tc.CARE.text|linebreaksbr }}</p>
+    <h2 class="t-care__title">{{ territory_copy.care.title|linebreaksbr }}</h2>
+    <p class="t-care__text">{{ territory_copy.care.text|linebreaksbr }}</p>
   </div>
 </section>
 
+{% if territory_copy.stats %}
 <section class="t-stats-section">
   <div class="container">
     <dl class="t-stats">
-      {% for value, label in tc.STATS %}<div class="t-stats__item" data-reveal><dt>{% if value|slice:":2" == "~ " %}<span class="t-stats__tilde">~</span>{{ value|slice:"1:" }}{% else %}{{ value }}{% endif %}</dt><dd>{{ label }}</dd></div>{% endfor %}
+      {% for fact in territory_copy.stats %}<div class="t-stats__item" data-reveal><dt>{% if fact.value|slice:":2" == "~ " %}<span class="t-stats__tilde">~</span>{{ fact.value|slice:"1:" }}{% else %}{{ fact.value }}{% endif %}</dt><dd>{{ fact.label }}</dd></div>{% endfor %}
     </dl>
   </div>
 </section>
+{% endif %}
 
 <section class="section t-field" aria-labelledby="field-title">
   <div class="container">
-    <h2 class="t-big-title" id="field-title">Резюме: что есть на территории</h2>
-    <p class="t-field__lead">От любого домика до бани, фермы или реки — несколько минут пешком.</p>
+    <h2 class="t-big-title" id="field-title">{% cms_label "copy-territory-page-498ce7322c09" %}</h2>
+    <p class="t-field__lead">{% cms_label "copy-territory-page-2bdc42dee64d" %}</p>
     {% include "core/includes/territory_map.html" %}
   </div>
 </section>
 
 <section class="t-cta">
   <div class="container">
-    <h2 class="t-cta__title">{{ tc.CTA_TITLE }}</h2>
+    <h2 class="t-cta__title">{{ territory_copy.cta_title }}</h2>
     <p class="t-cta__actions">
-      <button type="button" class="btn btn--primary" data-booking-open data-entry-point="7" data-entry-page="territory">Забронировать даты</button>
-      {% if houses_page %}<a class="btn btn--outline" href="{% pageurl houses_page %}">Смотреть домики</a>{% endif %}
+      <button type="button" class="btn btn--primary" data-booking-open data-entry-point="7" data-entry-page="territory">{% cms_label "copy-territory-page-2b31703b406f" %}</button>
+      {% if houses_page %}<a class="btn btn--outline" href="{% pageurl houses_page %}">{% cms_label "copy-territory-page-3049abe491f6" %}</a>{% endif %}
     </p>
   </div>
 </section>
 
 <section class="section t-food" aria-labelledby="food-title">
   <div class="container">
-    <figure class="t-walk">
+    {% video_clip "territory-walk" as walk_video %}
+    {% if walk_video %}
+      {% include "includes/video_slot.html" with clip=walk_video %}
+    {% else %}<figure class="t-walk">
       <img src="{% static 'img/territory/walk-preview.webp' %}" width="760" height="428" alt="" loading="lazy">
-      <figcaption><strong>Видео «Прогулка по глэмпингу» скоро появится</strong><br>пока — кадр того же места</figcaption>
-    </figure>
+      <figcaption><strong>{% cms_label "copy-territory-page-a010a4df7c72" %}</strong><br>пока — кадр того же места</figcaption>
+    </figure>{% endif %}
     <div class="t-food__pattern" aria-hidden="true"></div>
-    <h2 class="t-big-title" id="food-title">{{ tc.FOOD_TITLE }}</h2>
-    <p class="t-food__lead">{{ tc.FOOD_LEAD|linebreaksbr }}</p>
-    <div class="chips t-food__tabs" data-chips="food" data-chips-default="{{ food_tabs.0.code }}" role="group" aria-label="Где поесть">
-      {% for tab in food_tabs %}<button type="button" class="filter-chip" data-chip="{{ tab.code }}">{{ tab.label }}</button>{% endfor %}
+    <h2 class="t-big-title" id="food-title">{{ territory_copy.food_title }}</h2>
+    <p class="t-food__lead">{{ territory_copy.food_lead|linebreaksbr }}</p>
+    {% if food_tabs %}
+    <div class="chips t-food__tabs" data-chips="food" data-chips-default="{{ food_tabs.0.key }}" role="group" aria-label="Где поесть">
+      {% for tab in food_tabs %}<button type="button" class="filter-chip" data-chip="{{ tab.key }}">{{ tab.label }}</button>{% endfor %}
     </div>
     <div data-chips-for="food">
       {% for tab in food_tabs %}
-        <div class="t-food__panel" data-tags="{{ tab.code }}">
+        <div class="t-food__panel" data-tags="{{ tab.key }}" data-food-layout="{{ tab.code }}">
           <div class="t-food__grid">
             <div class="t-food__list">
               {% if tab.intro %}<p class="t-food__intro">{{ tab.intro }}</p>{% endif %}
@@ -77,13 +91,17 @@
                 {% for place in tab.places %}
                   <li class="t-place">
                     <h3 class="t-place__title">{{ place.title }}</h3>
-                    <p class="t-place__text">{% for line in place.lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
-                    <a class="btn btn--primary t-place__link" href="{{ place.url }}" rel="noopener" target="_blank">Открыть на Яндекс Картах</a>
+                    <p class="t-place__text">{{ place.text|linebreaksbr }}</p>
+                    <a class="btn btn--primary t-place__link" href="{{ place.url }}" rel="noopener" target="_blank">{% cms_label "copy-territory-page-9b674e1d1535" %}</a>
                   </li>
                 {% endfor %}
               </ul>
             </div>
-            <img class="t-food__map" src="{% static tab.map %}" width="1176" height="{{ tab.map_height }}" alt="Карта: {{ tab.label|lower }} рядом с глэмпингом" loading="lazy" decoding="async">
+            {% if tab.image %}
+              {% picture tab.image preset="card" alt=tab.label css_class="t-food__map" %}
+            {% elif tab.map %}
+              <img class="t-food__map" src="{% static tab.map %}" width="1176" height="{{ tab.map_height }}" alt="Карта: {{ tab.label|lower }} рядом с глэмпингом" loading="lazy" decoding="async">
+            {% endif %}
           </div>
           <div class="t-food__tips t-food__tips--{{ tab.tips|length }}">
             {% for tip in tab.tips %}
@@ -99,6 +117,7 @@
         </div>
       {% endfor %}
     </div>
+    {% endif %}
   </div>
 </section>
 
@@ -108,8 +127,8 @@
   <div class="container">
     <div class="t-request-wrap" data-reveal>
       <aside class="x-note t-request">
-        <h2 class="x-note__title">{{ tc.REQUEST.title }}</h2>
-        <p class="x-note__text">{% for line in tc.REQUEST.text.splitlines %}{{ line }}{% if not forloop.last %} <br class="t-reference-break">{% endif %}{% endfor %}</p>
+        <h2 class="x-note__title">{{ territory_copy.request_note.title }}</h2>
+        <p class="x-note__text">{% for line in territory_copy.request_note.text.splitlines %}{{ line }}{% if not forloop.last %} <br class="t-reference-break">{% endif %}{% endfor %}</p>
       </aside>
     </div>
   </div>
@@ -118,13 +137,13 @@
 {% if territory %}
 <section class="section t-activities" aria-labelledby="activities-title">
   <div class="container">
-    <h2 class="t-big-title" id="activities-title">{{ tc.ACTIVITIES_TITLE }}</h2>
+    <h2 class="t-big-title" id="activities-title">{{ territory_copy.activities_title }}</h2>
       <div class="chips territory__chips" data-chips="group" role="group" aria-label="Что показать">
-        <button type="button" class="filter-chip" data-chip="">Всё</button>
-        <button type="button" class="filter-chip" data-chip="active">Активный отдых</button>
-        <button type="button" class="filter-chip" data-chip="kids">С детьми</button>
-        <button type="button" class="filter-chip" data-chip="warm">Тепло и пар</button>
-        <button type="button" class="filter-chip" data-chip="events">События</button>
+        <button type="button" class="filter-chip" data-chip="">{% cms_label "copy-territory-page-31f18b6dc8c5" %}</button>
+        <button type="button" class="filter-chip" data-chip="active">{% cms_label "copy-territory-page-f4b74c113614" %}</button>
+        <button type="button" class="filter-chip" data-chip="kids">{% cms_label "copy-territory-page-91e68de1d4a3" %}</button>
+        <button type="button" class="filter-chip" data-chip="warm">{% cms_label "copy-territory-page-4c0a5268a9f7" %}</button>
+        <button type="button" class="filter-chip" data-chip="events">{% cms_label "copy-territory-page-2e5d700f33ba" %}</button>
       </div>
     <ul class="mosaic" data-chips-for="group">
       {% comment %}
@@ -141,8 +160,8 @@
             {% if item.description or item.service or item.details_url %}
               <div class="territory-card__details">
                 {% if item.description %}<p{% if item.activity_photo %} class="territory-card__activity-copy"{% endif %}><span class="home-desktop-copy">{{ item.description|layout_lines:"territory_description"|linebreaksbr }}</span><span class="home-mobile-copy">{{ item.description }}</span></p>{% endif %}
-                {% if item.service %}
-                  <button type="button" class="btn btn--primary territory-card__link" data-booking-open data-entry-point="7" data-entry-page="territory">Забронировать</button>
+                {% if item.service and item.show_details_button %}
+                  <button type="button" class="btn btn--primary territory-card__link" data-booking-open data-entry-point="7" data-entry-page="territory">{% cms_label "copy-territory-page-f64202033129" %}</button>
                 {% elif item.details_url %}
                   <a class="btn btn--primary territory-card__link" href="{{ item.details_url }}">{% if item.details_label %}{{ item.details_label }}{% else %}{% cms_text "territory_page-59589fe2a549" %}{% endif %}</a>
                 {% endif %}
@@ -152,7 +171,7 @@
         </li>
       {% endfor %}
     </ul>
-    <p class="t-activities__empty" data-chips-empty="group" role="status" hidden>В этой категории пока ничего нет. Выберите «Всё», чтобы увидеть все занятия.</p>
+    <p class="t-activities__empty" data-chips-empty="group" role="status" hidden>{% cms_label "copy-territory-page-e615b0e685e5" %}</p>
     {% if things_page %}<p class="t-activities__more"><a class="btn btn--outline" href="{% pageurl things_page %}">Подробнее <span aria-hidden="true">→</span></a></p>{% endif %}
   </div>
 </section>
@@ -161,7 +180,7 @@
 {% if faq %}
 <section class="section t-faq faq-reference faq-reference--tail" aria-labelledby="faq-title">
   <div class="container">
-    <h2 class="t-big-title" id="faq-title">Ответы на вопросы</h2>
+    <h2 class="t-big-title" id="faq-title">{% cms_label "copy-territory-page-55c356e38e51" %}</h2>
     {% include "includes/faq_items.html" %}
   </div>
 </section>

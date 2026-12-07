@@ -11,9 +11,9 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
 .things-head h1 { margin: 0; text-align: center; }
 
 @media (min-width: 900px) {
-  .page-scenarios .footer { position: relative; isolation: isolate; overflow: clip; }
-  .page-scenarios .footer .home-bg__layer--footer { display: none; }
-  .page-scenarios .home-bg__layer--page-footer { --x: 7px; --y: 40.5px; --w: 1697px; --h: 1697px; }
+  .site.page-scenarios .footer.footer--standard {
+    background: url("../img/home-backgrounds/section-things-footer.svg") center bottom / min(100%, 1440px) auto no-repeat;
+  }
 }
 
 /* ---------- Крючок между пунктирами ---------- */
@@ -119,7 +119,7 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
 /* ---------- Что взять ---------- */
 .things-packing { padding: 22px 0 80px; }
 .things-packing .container--narrow { max-width: 760px; }
-.page-scenarios .checklist { padding: 20.5px 24px 8.7px; border-radius: 20px; }
+.page-scenarios .checklist { padding: 40px 60px; border-radius: 20px; }
 .page-scenarios .checklist__head h2 { font-size: 40px; line-height: 44px; color: var(--c-deep); }
 .page-scenarios .checklist__count { font-size: 18px; white-space: nowrap; }
 .page-scenarios .checklist ul { gap: 0; margin-top: 1.9px; }
@@ -199,7 +199,7 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
   .things-rain__text { font-size: 14px; line-height: 18px; }
   .things-rain__text br { display: none; }
 
-  .page-scenarios .checklist { padding: 20px 16px 22px; border-radius: 24px; }
+  .page-scenarios .checklist { padding: 24px 16px; border-radius: 24px; }
   .page-scenarios .checklist__head h2 { font-size: 24px; line-height: 28px; }
   .page-scenarios .checklist__count { font-size: 15px; }
   .page-scenarios .checklist label { min-height: 48px; font-size: 14px; line-height: 19px; }
@@ -207,7 +207,13 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
 
 /* ---------- Если остаётесь подольше ---------- */
 .things-stay__chips { justify-content: center; gap: 10.73px; margin-bottom: 40px; }
-.things-stay__chips .filter-chip { min-height: 47px; padding: 0 23px; border-radius: 24px; font-size: 18px; }
+.things-stay__chips .filter-chip { min-height: 47px; padding: 0 23px; border-radius: 24px; font-size: 18px; white-space: nowrap; }
+.things-stay__heading { max-width: 877px; margin-inline: auto; }
+.site .things-stay .things-stay__heading .things-title {
+  font: 400 40px/42px var(--font-heading);
+  color: #494949;
+}
+.things-stay__heading .things-lead { font: 400 20px/24px var(--font-body); color: #494949; }
 .things-stay__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; }
 .things-stay__card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 285px); align-items: center; gap: 20px; }
 .things-stay__media { aspect-ratio: 295 / 200; overflow: hidden; border-radius: 20px; background: #D9D9D9; }
@@ -220,14 +226,14 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
 .site .things-stay__actions .btn--outline { width: 252px; }
 .site .things-stay__map { min-height: 35px; margin-top: 6px; padding: 5px 15px; font-size: 16px; line-height: 1.2; text-align: center; }
 
-.things-faq { padding-bottom: var(--faq-footer-gap); }
+.things-faq { padding-bottom: 0; }
+@media (min-width: 900px) { .things-faq { padding-bottom: 100px; } }
 @media (min-width: 1300px) {
   .things-stay .things-title { margin-bottom: 18.36px; }
   .things-stay__chips .filter-chip { display: inline-grid; place-items: center; text-align: center; line-height: 22px; }
-  .things-stay__chips [data-chip="active"] { width: 201.27px; }
-  .things-stay__chips [data-chip="events"] { width: 179.27px; }
-  .things-stay__chips [data-chip="nearby"] { width: 221.27px; }
-  .things-stay__chips :is([data-chip="active"], [data-chip="nearby"]) span { max-width: 112px; }
+  .things-stay__chips [data-chip="active"] { min-width: 201.27px; }
+  .things-stay__chips [data-chip="events"] { min-width: 179.27px; }
+  .things-stay__chips [data-chip="nearby"] { min-width: 221.27px; }
 }
 @media (max-width: 1299px) {
   .page-scenarios :is(.things-hook, .scenario, .things-stay, .things-faq .home-desktop-copy) br { display: none; }
@@ -239,6 +245,8 @@ body.page-scenarios main > .things-head { padding-top: calc(var(--s-4) + var(--h
   .page-scenarios .scenario[data-tags="work"] .scenario__house { margin-top: 40px; }
   .page-scenarios .things-dice .t-game { left: 0; padding-inline: 16px; }
   .things-stay__grid { grid-template-columns: 1fr; gap: 28px; }
+  .site .things-stay .things-stay__heading .things-title { font-size: 30px; line-height: 34px; }
+  .things-stay__heading .things-lead { font-size: 15px; line-height: 21px; }
   .things-stay__chips { gap: 8px; margin-bottom: 24px; }
   .things-stay__chips .filter-chip { padding-inline: 12px; font-size: 15px; }
   .things-stay__actions { gap: 12px; margin-top: 28px; }

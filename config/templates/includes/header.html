@@ -29,22 +29,18 @@
 
       <nav class="nav nav--desktop" aria-label="Основное меню">
         <ul class="nav__list">
-          {% for item in current_site.root_page.get_children.live.in_menu %}
-            {% with children=item.get_children.live.in_menu %}
-              <li class="nav__item{% if children %} nav__item--has-children{% endif %}">
-                <a class="nav__link" href="{% pageurl item %}"
-                   {% if item.id == page.id %}aria-current="page"{% endif %}>{{ item.title }}</a>
-                {% if children %}
+          {% for item in desktop_menu %}
+              <li class="nav__item{% if item.children %} nav__item--has-children{% endif %}">
+                <a class="nav__link" href="{% pageurl item.page %}"
+                   {% if item.page.id == page.id %}aria-current="page"{% endif %}>{{ item.title }}</a>
+                {% if item.children %}
                   <ul class="nav__dropdown">
-                    {% for child in children %}
-                      {% if child.slug != 'razvlecheniya' %}
-                      <li><a class="nav__sublink" href="{% pageurl child %}">{{ child.title }}</a></li>
-                      {% endif %}
+                    {% for child in item.children %}
+                      <li><a class="nav__sublink" href="{% pageurl child.page %}">{{ child.title }}</a></li>
                     {% endfor %}
                   </ul>
                 {% endif %}
               </li>
-            {% endwith %}
           {% endfor %}
         </ul>
       </nav>
@@ -81,23 +77,19 @@
         <nav class="nav nav--mobile" aria-label="Мобильное меню">
           <ul class="nav__list">
             <li><a class="nav-mobile__home" href="{% pageurl current_site.root_page %}">{% cms_text "header-d328e53dc456" %}</a></li>
-            {% for item in current_site.root_page.get_children.live %}
-              {% if item.show_in_menus or item.slug == 'akcii' %}
+            {% for item in mobile_menu %}
               <li>
                 <details class="nav-section" name="mobile-menu-section">
-                  <summary><a href="{% pageurl item %}">{{ item.title }}</a><span class="nav-section__sign" aria-hidden="true"></span></summary>
+                  <summary><a href="{% pageurl item.page %}">{{ item.title }}</a><span class="nav-section__sign" aria-hidden="true"></span></summary>
                   <ul class="nav__sublist">
-                    {% for child in item.get_children.live.in_menu %}
-                      {% if child.slug != 'razvlecheniya' %}
-                      <li><a class="nav__sublink" href="{% pageurl child %}">{{ child.title }}</a></li>
-                      {% endif %}
+                    {% for child in item.children %}
+                      <li><a class="nav__sublink" href="{% pageurl child.page %}">{{ child.title }}</a></li>
                     {% empty %}
-                      <li><a class="nav__sublink" href="{% pageurl item %}">{% cms_text "header-1887350f1a37" %}</a></li>
+                      <li><a class="nav__sublink" href="{% pageurl item.page %}">{% cms_text "header-1887350f1a37" %}</a></li>
                     {% endfor %}
                   </ul>
                 </details>
               </li>
-              {% endif %}
             {% endfor %}
           </ul>
           <div class="nav-mobile__bottom">

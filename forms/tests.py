@@ -99,7 +99,9 @@ class BookingRegressionTests(FormTestCase):
         self.assertEqual(response["Location"], "/?form=ok&ft=fallback")
         page = self.client.get(response["Location"])
         body = page.content.decode()
-        self.assertIn("Заявка отправлена", body.split('<main id="main">')[1].split("</main>")[0])
+        content, overlays = body.split("</main>", 1)
+        self.assertNotIn("data-form-success-notice", content)
+        self.assertIn("Заявка отправлена", overlays.split("data-form-success-notice", 1)[1])
 
     @patch("forms.views.notify")
     def test_redirect_keeps_query_and_fragment(self, notify):

@@ -9,7 +9,7 @@
     <ul class="t-zoo">
       {% for icon, name in p.animals %}<li class="t-zoo__card" data-reveal style="--i: {{ forloop.counter0 }}"><span aria-hidden="true">{{ icon }}</span><b>{{ name }}</b></li>{% endfor %}
     </ul>
-    <p class="t-route__note center">Бесплатно для гостей · круглый год</p>
+    <p class="t-route__note center">{% cms_label "copy-ferma-0863e396611a" %}</p>
   </div>
 </section>
 
@@ -23,16 +23,16 @@
 
 {% for item in faq_items %}
 <section class="section x-note-section">
-  <div class="container"><aside class="x-note" data-reveal><p class="x-note__title">Главное правило фермы</p><div class="x-note__text">{{ item.answer|richtext }}</div></aside></div>
+  <div class="container"><aside class="x-note" data-reveal><p class="x-note__title">{% cms_label "copy-ferma-bbac05b9e502" %}</p><div class="x-note__text">{{ item.answer|richtext }}</div></aside></div>
 </section>
 {% endfor %}
 
 <section class="section">
   <div class="container container--narrow center">
-    <p class="t-kicker">С фермы — к столу</p>
-    <h2>Вместо доставки</h2>
+    <p class="t-kicker">{% cms_label "copy-ferma-73638d4969b7" %}</p>
+    <h2>{% cms_label "copy-ferma-dee8761f01d4" %}</h2>
     <ul class="t-tags t-tags--center">{% for item in p.from_farm %}<li>{{ item }}</li>{% endfor %}</ul>
-    <p>Спросите при заселении, что есть сегодня, — выберете продукты к завтраку.</p>
+    <p>{% cms_label "copy-ferma-900b70393834" %}</p>
   </div>
 </section>
 
@@ -42,8 +42,8 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Приезжайте знакомиться</h2>
-    <p>Ферма открыта для всех гостей глэмпинга, с детьми и без.</p>
+    <h2>{% cms_label "copy-ferma-8e59ce6a4f74" %}</h2>
+    <p>{% cms_label "copy-ferma-c2bd345dc50f" %}</p>
     {% include "core/temp/more/_ask.html" with book=True %}
   </div>
 </section>

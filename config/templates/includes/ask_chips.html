@@ -1,3 +1,4 @@
+{% load content_tags %}
 {% comment %}Готовые вопросы в Telegram (тег ask_chips).{% endcomment %}
 {% if questions %}
 <div class="ask-chips" data-reveal>
@@ -5,6 +6,6 @@
   <ul class="ask-chips__list">
     {% for text, url in questions %}<li><a class="ask-chips__chip" href="{{ url }}" rel="noopener" target="_blank">{{ text }}</a></li>{% endfor %}
   </ul>
-  <p class="ask-chips__hint">Нажмите — вопрос уже будет набран в чате</p>
+  <p class="ask-chips__hint">{% cms_label "copy-ask-chips-582bece23bf4" %}</p>
 </div>
 {% endif %}

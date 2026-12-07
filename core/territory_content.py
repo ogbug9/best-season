@@ -7,6 +7,8 @@
 
 from urllib.parse import quote
 
+from core.editorial_seed import initialize_page_stream
+
 MAP_AREA = "Заокский район, Тульская область"
 
 
@@ -173,6 +175,10 @@ def activity_tags(title, group):
     tags = set() if group == "water" else {group or "other"}
     return " ".join(sorted(tags))
 
+
+def title_key(value):
+    return value.casefold().replace("«", '"').replace("»", '"')
+
 # Вопросы блока «Ответы на вопросы» в том порядке, как в макете (FAQ TERRITORY.svg).
 FAQ_QUESTIONS = [
     "Работает ли интернет, есть ли связь?",
@@ -188,3 +194,39 @@ def food_tabs():
         places = [{"title": title, "lines": lines, "url": map_url(query)} for title, lines, query in tab["places"]]
         tabs.append({**tab, "places": places})
     return tabs
+
+
+def initial_editorial(faq_ids=()):
+    return {
+        **{f"hero_{key}": value for key, value in HERO.items()},
+        "care": CARE,
+        "stats": [{"value": value, "label": label} for value, label in STATS],
+        "cta_title": CTA_TITLE,
+        "food_title": FOOD_TITLE,
+        "food_lead": FOOD_LEAD,
+        "food_tabs": [
+            {
+                "code": tab["code"], "label": tab["label"], "intro": tab.get("intro", ""),
+                "places": [
+                    {"title": place["title"], "text": "\n".join(place["lines"]), "url": place["url"]}
+                    for place in tab["places"]
+                ],
+                "tips": tab["tips"],
+            }
+            for tab in food_tabs()
+        ],
+        "request_note": REQUEST,
+        "activities_title": ACTIVITIES_TITLE,
+        "faq": list(faq_ids),
+    }
+
+
+def initialize_territory_editorial(page_model, faq_model, revision_model, content_type_model, using):
+    faq_ids = dict(faq_model.objects.using(using).filter(
+        is_published=True, question__in=FAQ_QUESTIONS,
+    ).values_list("question", "pk"))
+    value = initial_editorial(faq_ids[q] for q in FAQ_QUESTIONS if q in faq_ids)
+    initialize_page_stream(
+        page_model.objects.using(using).all(), "editorial", "territory", value,
+        revision_model, content_type_model,
+    )

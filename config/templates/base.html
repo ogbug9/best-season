@@ -41,13 +41,14 @@
     <link rel="preload" href="{% static 'fonts/etude-noire-500-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
 
     <link rel="stylesheet" href="{% static 'css/fonts.css' %}?v=20261112-cards-faq-fixes">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=20261121-rectangle27-square">
-    <link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261121-shared-footer" media="(max-width: 699px)">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=20261207-home-single-photo">
+    <link rel="stylesheet" href="{% static 'css/home-mobile.css' %}?v=20261207-mobile" media="(max-width: 699px)">
     <link rel="stylesheet" href="{% static 'css/pages-mobile.css' %}?v=20261112-cards-faq-fixes" media="(max-width: 699px)">
     <link rel="stylesheet" href="{% static 'css/kontur-booking.css' %}?v=20261112-cards-faq-fixes">
     {% block extra_css %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/footer.css' %}?v=20261121-shared-footer">
     <link rel="stylesheet" href="{% static 'css/buttons.css' %}?v=20261112-cards-faq-fixes">
+    <link rel="stylesheet" href="{% static 'css/mobile-words.css' %}?v=20261207-editorial-only" media="(max-width: 699px)">
 
     {# Микроразметка организации — п. 10.5 ТЗ #}
     {% organization_schema %}
@@ -65,12 +66,19 @@
 
     <div class="page-content">
     <main id="main">
-        {% if form_success_type %}<p class="container form__note form__note--ok" role="status">{% cms_text "base-0cd618b74e9c" %} {% if settings.core.SiteSettings.form_reply_time %}{% cms_text "base-b3462448b4a0" %} {{ settings.core.SiteSettings.form_reply_time }}.{% else %}{% cms_text "base-0e5ac608bbfd" %}{% endif %}</p>{% endif %}
         {% block content %}{% endblock %}
     </main>
 
     {% block site_footer %}{% include "includes/footer.html" %}{% endblock %}
     </div>
+
+    {% block page_overlays %}{% endblock %}
+    {% if form_success_type %}
+      <div class="form__note form__note--ok form-success-notice" data-form-success-notice>
+        <p role="status">{% cms_text "base-0cd618b74e9c" %} {% if settings.core.SiteSettings.form_reply_time %}{% cms_text "base-b3462448b4a0" %} {{ settings.core.SiteSettings.form_reply_time }}.{% else %}{% cms_text "base-0e5ac608bbfd" %}{% endif %}</p>
+        <button type="button" data-form-success-dismiss hidden aria-label="Закрыть подтверждение">×</button>
+      </div>
+    {% endif %}
 
     {% comment %}
       Точка входа №6 из таблицы п. 5.1 ТЗ: липкая кнопка на мобильном,
@@ -85,17 +93,26 @@
 
     <aside class="cookie-banner" data-cookie-banner hidden aria-label="Уведомление о cookie">
       <span class="cookie-icon" aria-hidden="true">
-        <svg viewBox="0 0 36 36" width="36" height="36" fill="none" focusable="false">
-          <circle cx="18" cy="18" r="18" fill="#FFE5BF"/>
-          <path d="M25.8 16.2a4.5 4.5 0 0 1-5.1-5.1 9 9 0 1 0 5.1 5.1Z" fill="#D9984A"/>
-          <circle cx="14" cy="13.8" r="1.1" fill="#9B5026"/><circle cx="11.8" cy="20" r="1.2" fill="#9B5026"/>
-          <circle cx="18.7" cy="23.5" r="1" fill="#9B5026"/><circle cx="18.2" cy="17" r=".9" fill="#9B5026"/>
+        <svg viewBox="20 20 36 36" width="36" height="36" fill="none" focusable="false">
+          <g filter="url(#filter0_dii_2243_1313)"><path d="M20 38C20 36.1426 20 35.214 20.077 34.4317C20.8252 26.8353 26.8353 20.8252 34.4317 20.077C35.214 20 36.1426 20 38 20V20C39.8574 20 40.786 20 41.5683 20.077C49.1647 20.8252 55.1748 26.8353 55.923 34.4317C56 35.214 56 36.1426 56 38V38C56 39.8574 56 40.786 55.923 41.5683C55.1748 49.1647 49.1647 55.1748 41.5683 55.923C40.786 56 39.8574 56 38 56V56C36.1426 56 35.214 56 34.4317 55.923C26.8353 55.1748 20.8252 49.1647 20.077 41.5683C20 40.786 20 39.8574 20 38V38Z" fill="#FFE5BF" /></g>
+          <path d="M40.8329 38.0847C39.7062 36.8746 38.6353 35.6228 37.7312 34.2319C37.0914 33.2305 36.5211 32.1038 35.8396 31.4084C35.2276 30.7686 34.8381 30.087 34.6434 29.3916C33.2803 29.7811 32.3345 30.1149 31.1105 31.3945C22.5843 40.1849 34.9355 53.7601 44.4214 44.8305C45.1168 44.1768 44.8665 43.384 45.2837 42.6747C43.9624 41.1447 42.2238 39.573 40.8329 38.0847Z" fill="#DA8D60" />
+          <path d="M44.4222 44.8303C35.6318 51.9656 23.3919 40.6298 31.1114 31.3804C31.2365 31.2413 31.3756 31.0883 31.5147 30.9492C33.2812 29.1967 35.2423 28.3761 37.1618 28.2509C37.3565 28.237 37.5095 28.39 37.5234 28.5708C37.5512 29.7113 38.2884 30.4763 39.3733 30.6293C39.5402 30.6571 39.6375 30.8101 39.5958 30.977C39.4845 31.3387 39.4428 31.7281 39.4428 32.1315C39.4845 34.1761 41.1814 35.8591 43.2261 35.873C43.6433 35.873 44.0467 35.8173 44.4361 35.6922C44.5891 35.6365 44.756 35.7339 44.7839 35.9008C45.0342 37.2639 46.2721 37.0135 46.8563 36.8188C47.0232 36.7632 47.204 36.8605 47.2457 37.0274C48.3863 41.1862 44.4222 44.8303 44.4222 44.8303Z" fill="#F5B86C" />
+          <path d="M38.4548 36.0401C38.4548 37.0693 37.6203 37.7648 36.591 37.7648C35.5618 37.7648 34.7272 37.0693 34.7272 36.0401C34.7272 35.0108 35.5618 34.1763 36.591 34.1763C37.6203 34.1763 38.4548 34.9969 38.4548 36.0401Z" fill="#6D420D" />
+          <path d="M44.3105 40.5325C44.3105 41.3253 43.6707 41.9651 42.8779 41.9651C42.0851 41.9651 41.5426 41.4922 41.5426 40.6994C41.5426 39.9066 42.0851 39.0859 42.8779 39.0859C43.6707 39.0859 44.3105 39.7397 44.3105 40.5325Z" fill="#6D420D" />
+          <path d="M33.6009 38.78C33.6009 39.392 33.1558 39.7397 32.5439 39.7397C31.9319 39.7397 31.4033 39.392 31.4033 38.78C31.4033 38.168 31.8901 37.6812 32.5021 37.6812C33.1141 37.6812 33.6009 38.168 33.6009 38.78Z" fill="#6D420D" />
+          <path d="M36.966 42.5076C36.966 42.7857 36.7434 43.0083 36.4653 43.0083C36.1871 43.0083 35.9645 42.7857 35.9645 42.5076C35.9645 42.2294 36.1871 42.0068 36.4653 42.0068C36.7434 42.0068 36.966 42.2294 36.966 42.5076Z" fill="#6D420D" />
+          <path d="M33.5725 32.8964C33.8798 32.8964 34.1289 32.6473 34.1289 32.34C34.1289 32.0328 33.8798 31.7837 33.5725 31.7837C33.2653 31.7837 33.0162 32.0328 33.0162 32.34C33.0162 32.6473 33.2653 32.8964 33.5725 32.8964Z" fill="#6D420D" />
+          <defs><filter id="filter0_dii_2243_1313" x="17.9429" y="17" width="40.1143" height="41.9714" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix" /><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" /><feOffset dy="0.914286" /><feGaussianBlur stdDeviation="1.02857" /><feComposite in2="hardAlpha" operator="out" /><feColorMatrix type="matrix" values="0 0 0 0 0.79421 0 0 0 0 0.664756 0 0 0 0 0.385409 0 0 0 0.24 0" /><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2243_1313" /><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2243_1313" result="shape" /><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" /><feOffset dy="1.82857" /><feGaussianBlur stdDeviation="0.85" /><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" /><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0" /><feBlend mode="normal" in2="shape" result="effect2_innerShadow_2243_1313" /><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha" /><feOffset dy="-3" /><feGaussianBlur stdDeviation="2.15" /><feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1" /><feColorMatrix type="matrix" values="0 0 0 0 0.829822 0 0 0 0 0.608868 0 0 0 0 0.387915 0 0 0 0.32 0" /><feBlend mode="normal" in2="effect2_innerShadow_2243_1313" result="effect3_innerShadow_2243_1313" /></filter></defs>
         </svg>
       </span>
-      <p class="cookie-text">Мы используем сторонние файлы cookie для обеспечения наилучшего пользовательского опыта и аналитики производительности.</p>
+      <p class="cookie-text">{{ settings.core.SiteSettings.cookie_text|default:"Мы используем сторонние файлы cookie для обеспечения наилучшего пользовательского опыта и аналитики производительности."|linebreaksbr }}</p>
       <div class="cookie-actions">
-        <button type="button" class="btn btn--primary cookie-accept" data-cookie-accept>{% cms_text "base-d0c0ee65c67e" %}</button>
-        <button type="button" class="cookie-decline" data-cookie-decline>Отказаться</button>
+        <button type="button" class="cookie-accept" data-cookie-accept>{% cms_text "base-d0c0ee65c67e" %}</button>
+        <button type="button" class="cookie-decline" data-cookie-decline aria-label="Отказаться от cookie">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+            <path d="M13.2 2.8 2.8 13.2M2.8 2.8l10.4 10.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     </aside>
 
@@ -104,11 +121,12 @@
     <script src="{% static 'js/analytics.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/scroll-intent.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/button-states.js' %}?v=20261112-cards-faq-fixes" defer></script>
-    <script src="{% static 'js/site.js' %}?v=20261123-gallery-scroll" defer></script>
+    <script src="{% static 'js/site.js' %}?v=20261206-form-notice" defer></script>
+    <script src="{% static 'js/mobile-words.js' %}?v=20261207-editorial-only" defer></script>
     <script src="{% static 'js/reveal.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/chips.js' %}?v=20261206-gallery" defer></script>
     <script src="{% static 'js/copy.js' %}?v=20261112-cards-faq-fixes" defer></script>
-    <script src="{% static 'js/dop.js' %}?v=20261112-cards-faq-fixes" defer></script>
+    <script src="{% static 'js/dop.js' %}?v=20261206-rates" defer></script>
     {% comment %} Блок бронирования есть только на странице дома — на
        остальных скрипт выходит сразу, ничего не найдя. {% endcomment %}
     <script src="{% static 'js/calendar.js' %}?v=20261112-cards-faq-fixes" defer></script>

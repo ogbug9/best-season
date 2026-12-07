@@ -23,7 +23,7 @@
     {% slugurl "razmeshchenie" as houses_url %}{% slugurl "akcii" as promo_url %}{% slugurl "kak-dobratsya" as road_url %}
     {% if houses_url or promo_url or road_url %}
       <p class="error-links">Может быть, вы искали:
-        {% if houses_url %}<a href="{{ houses_url }}">домики</a>{% endif %}{% if houses_url and promo_url %} · {% endif %}{% if promo_url %}<a href="{{ promo_url }}">акции</a>{% endif %}{% if road_url %}{% if houses_url or promo_url %} · {% endif %}<a href="{{ road_url }}">как добраться</a>{% endif %}
+        {% if houses_url %}<a href="{{ houses_url }}">{% cms_label "copy-404-98c825da478f" %}</a>{% endif %}{% if houses_url and promo_url %} · {% endif %}{% if promo_url %}<a href="{{ promo_url }}">{% cms_label "copy-404-b348ed83274e" %}</a>{% endif %}{% if road_url %}{% if houses_url or promo_url %} · {% endif %}<a href="{{ road_url }}">{% cms_label "copy-404-7dac749a31b1" %}</a>{% endif %}
       </p>
     {% endif %}
   </div>
@@ -32,7 +32,7 @@
 {% if houses %}
 <section class="section">
   <div class="container">
-    <h2 class="section__title section__title--center">Или сразу к домикам</h2>
+    <h2 class="section__title section__title--center">{% cms_label "copy-404-291ea98619b6" %}</h2>
     <ul class="house-teasers">
       {% for house in houses %}
         <li data-reveal><a class="house-teaser" href="{{ house.url }}">

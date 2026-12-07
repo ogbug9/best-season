@@ -18,6 +18,7 @@ import os
 
 from django.conf import settings
 from django.core.wsgi import get_wsgi_application
+from config.temporary_photo import hide_old_photo_urls
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")
 
@@ -33,3 +34,5 @@ if not settings.DEBUG:
     # даёт новое имя — неделя кеша не покажет посетителю старый снимок.
     application = WhiteNoise(application, autorefresh=True, max_age=7 * 24 * 3600)
     application.add_files(media_root, prefix=settings.MEDIA_URL)
+
+application = hide_old_photo_urls(application)

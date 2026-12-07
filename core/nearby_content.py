@@ -1,5 +1,9 @@
 """Содержание страницы по переданному Vibes nearby.png (03.11)."""
 
+import re
+
+from core.editorial_seed import initialize_page_stream
+
 CHILDREN_ROUTE = [
     {"time": "11:00", "title": "Конюшня в Поленово", "description": "покормить лошадей,\n покататься на пони"},
     {
@@ -11,6 +15,13 @@ CHILDREN_ROUTE = [
     {"time": "18:00", "title": "Лучший сезон", "description": "Батут, детская площадка и костёр,\n когда стемнеет"},
     {"time": "21:00", "title": "Звёзды над поляной", "description": "в «Лучшем сезоне»"},
 ]
+
+CHILDREN_ROUTE_PHOTOS = {
+    "Конюшня в Поленово": "img/nearby/route-with-kids.webp",
+    "Деревня Фёдора Конюхова": "img/design-reference/nearby-konyukhov-original.jpg",
+    "Лучший сезон": "img/territory/gallery-hero-evening.webp",
+    "Звёзды над поляной": "img/things/couple-4.webp",
+}
 
 # Длина заполнения по SVG при ширине шкалы 500 px.
 TRAVEL = [
@@ -30,6 +41,72 @@ TRAVEL = [
 def travel_rows():
     return [{"title": title, "time": time, "width": fill / 5}
             for title, time, fill in TRAVEL]
+
+
+def _travel_minutes(label):
+    return int(re.search(r"[0-9]+", label)[0])
+
+
+def initial_editorial():
+    from core.dop_content import NEARBY_FAQ
+
+    return {
+        "travel": [
+            {"title": title, "time": time, "minutes": _travel_minutes(time)}
+            for title, time, _ in TRAVEL
+        ],
+        "children_route": CHILDREN_ROUTE,
+        "guide": [
+            {**place, "days": [str(day) for day in place["days"]],
+             "months": [str(month) for month in place["months"]]}
+            for place in guide_cards()
+        ],
+        "faq": [{**row, "key": row["pk"]} for row in NEARBY_FAQ],
+    }
+
+
+def editorial_travel_rows(rows):
+    widths = {_travel_minutes(time): fill / 5 for _, time, fill in TRAVEL}
+    return [{**row, "width": widths.get(row["minutes"], min(100, row["minutes"] * 1.25))} for row in rows]
+
+
+def editorial_guide_rows(rows):
+    photos = {place["key"]: place["photo"] for place in guide_cards()}
+    entries = []
+    for row in rows:
+        linked = row.get("place")
+        if linked is not None and not linked.is_published:
+            continue
+        image = row.get("image") or getattr(linked, "image", None)
+        entries.append({
+            **row,
+            "display_title": row["display_title"] or row["title"],
+            "text": row["text"] or getattr(linked, "description", ""),
+            "far": row["band"] == "far",
+            "media_url": image.file.url if image and not (photos.get(row["key"]) or "").startswith("img/nearby/guide-") else "",
+            "photo": photos.get(row["key"]),
+            "route": row["route"] or getattr(linked, "route_url", ""),
+        })
+    return sorted(entries, key=lambda entry: entry["far"])
+
+
+def editorial_child_route(rows):
+    wraps = {
+        (stop["title"], stop["description"]): stop["card_description"]
+        for stop in CHILDREN_ROUTE if "card_description" in stop
+    }
+    return [{
+        **row,
+        "card_description": wraps.get((row["title"], row["description"]), ""),
+        "photo": CHILDREN_ROUTE_PHOTOS.get(row["title"]),
+    } for row in rows]
+
+
+def initialize_nearby_editorial(page_model, revision_model, content_type_model, using):
+    initialize_page_stream(
+        page_model.objects.using(using).all(), "nearby_editorial", "nearby",
+        initial_editorial(), revision_model, content_type_model,
+    )
 
 
 def guide_cards():
@@ -96,11 +173,11 @@ def guide_cards():
     # Для новых мест без подтверждённых кадров используется заглушка.
     photos = {
         "polenovo": "nearby/polenovo.webp",
-        "behovo": "things/nearby-2.webp",
-        "spring": "nearby/spring.png",
-        "cliff": "nearby/cliff.png",
-        "velegozh": "nearby/velegozh.png",
-        "boat": "nearby/boat.png",
+        "behovo": "nearby/guide-behovo.webp",
+        "spring": "nearby/guide-spring.webp",
+        "cliff": "nearby/guide-cliff.webp",
+        "velegozh": "nearby/guide-velegozh.webp",
+        "boat": "nearby/guide-boat.webp",
         "konyukhov": "design-reference/nearby-konyukhov-original.jpg",
         "dvoryaninovo": "nearby/dvoryaninovo.webp",
     }

@@ -8,9 +8,9 @@ from wagtail.models import Site
 
 
 class ServiceCatalogTests(TestCase):
-    def test_small_gazebo_seed_preserves_editor_data_and_has_no_invented_rate(self):
+    def test_small_gazebo_seed_preserves_editor_data_and_hourly_rate(self):
         service = Service.objects.get(slug='malaya-besedka')
-        self.assertIsNone(service.price)
+        self.assertEqual(service.price, 1500)
         self.assertIsNone(service.image_id)
         service.short_description = 'Редакторский текст'
         service.save()
@@ -22,6 +22,6 @@ class ServiceCatalogTests(TestCase):
         page.save_revision().publish()
         response = self.client.get(page.url)
         self.assertContains(response, 'id="service-malaya-besedka"')
-        self.assertContains(response, 'Цена по запросу')
+        self.assertContains(response, f'{service.price_display} ₽')
         self.assertContains(response, 'Добавить к отдыху')
         self.assertNotContains(response, 'Баня и беседка выбираются в окне брони')

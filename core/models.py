@@ -1,6 +1,11 @@
+from urllib.parse import urlsplit
+
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator, URLValidator
 from django.db import models
 from django.utils.html import strip_tags
 from modelcluster.fields import ParentalKey
+from modelcluster.models import ClusterableModel
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import RichTextField, StreamField
@@ -8,10 +13,23 @@ from wagtail.models import Orderable, Page
 from wagtail.snippets.models import register_snippet
 from .content_blocks import AboutContentBlock, DIARY_BLOCKS, LEGAL_BLOCKS
 from .events_content import EVENT_CATEGORIES
+from .events_blocks import EventsEditorialBlock
+from .nearby_blocks import NearbyEditorialBlock
+from .detail_blocks import DetailEditorialBlock, PetProfileBlock
+from .editorial_forms import ContentPageEditorForm
+from .guest_blocks import GroupEditorialBlock, NewsletterEditorialBlock, PartnerEditorialBlock, RuleEditorialBlock
+from .guide_blocks import DirectionsEditorialBlock, GalleryEditorialBlock
+from .play_blocks import GAME_BLOCKS
+from .supplement_blocks import SUPPLEMENT_BLOCKS, StoryBlock
+from .territory_blocks import TerritoryEditorialBlock
+from .things_blocks import ThingsContentBlock
+from .about_quiz import AboutQuizBlock, QUIZ_DEFAULT, about_quiz_payload
 
 # Ограниченный набор форматирования: п. 8 ТЗ — редактор не должен иметь
 # возможности сломать вёрстку произвольной разметкой.
 BODY_FEATURES = ["bold", "italic", "link", "ul", "ol"]
+
+DEFAULT_YANDEX_REVIEWS_WIDGET = "https://yandex.ru/maps-reviews-widget/3306085141?comments"
 
 # Набор иконок закрыт списком: п. 9.4 ТЗ запрещает иконки вне согласованного набора,
 # поэтому редактор выбирает из вариантов, а не вводит произвольное имя.
@@ -181,6 +199,38 @@ class SiteSettings(BaseSiteSetting):
 
     address = models.CharField("Адрес", max_length=255, blank=True)
     yandex_map_url = models.URLField("Ссылка на Яндекс.Карты", blank=True)
+    two_gis_map_url = models.URLField(
+        "Ссылка на карту 2ГИС",
+        default="https://2gis.ru/ru_tula_oblast_rwop/geo/70000001101888577/37.277633,54.726804",
+        blank=True,
+    )
+    map_coordinates = models.CharField(
+        "Координаты для копирования", max_length=48, default="54.726804, 37.277633", blank=True,
+    )
+    yandex_reviews_widget_url = models.URLField(
+        "Виджет отзывов Яндекс Карт",
+        default=DEFAULT_YANDEX_REVIEWS_WIDGET,
+        blank=True,
+        validators=[RegexValidator(
+            r"\Ahttps://yandex\.ru/maps-reviews-widget/[0-9]+(?:\?comments)?\Z",
+            "Укажите HTTPS-адрес виджета отзывов Яндекс Карт.",
+        )],
+        help_text="Используется на главной и на странице отзывов. Пустое поле скрывает виджет.",
+    )
+
+    @property
+    def yandex_reviews_organization_url(self):
+        if not self.yandex_reviews_widget_url:
+            return ""
+        organization_id = urlsplit(self.yandex_reviews_widget_url).path.rsplit("/", 1)[-1]
+        if organization_id == "3306085141":
+            return "https://yandex.ru/maps/org/luchshiy_sezon/3306085141/"
+        return f"https://yandex.ru/maps/org/{organization_id}/"
+
+    @property
+    def yandex_reviews_public_url(self):
+        organization_url = self.yandex_reviews_organization_url
+        return f"{organization_url}reviews/" if organization_url else ""
 
     # Компактный блок «Как добраться» на странице дома — п. 4.1.6 ТЗ.
     # Текст общий для всех домов: маршрут до глэмпинга от выбора домика
@@ -220,6 +270,22 @@ class SiteSettings(BaseSiteSetting):
         features=["bold", "italic", "link"],
     )
     cookie_text = models.TextField("Текст cookie-баннера", blank=True)
+    personal_data_page = models.ForeignKey(
+        Page, verbose_name="Согласие на обработку данных", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    privacy_page = models.ForeignKey(
+        Page, verbose_name="Политика конфиденциальности", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    cookies_page = models.ForeignKey(
+        Page, verbose_name="Политика cookie", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    marketing_page = models.ForeignKey(
+        Page, verbose_name="Согласие на рассылку", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
 
     # Виджет Контур.Отеля — раздел 5 ТЗ.
     #
@@ -328,6 +394,9 @@ class SiteSettings(BaseSiteSetting):
             [
                 FieldPanel("address"),
                 FieldPanel("yandex_map_url"),
+                FieldPanel("two_gis_map_url"),
+                FieldPanel("map_coordinates"),
+                FieldPanel("yandex_reviews_widget_url"),
                 FieldPanel("directions_short"),
                 FieldPanel("directions_page"),
             ],
@@ -347,6 +416,10 @@ class SiteSettings(BaseSiteSetting):
                 FieldPanel("consent_version"),
                 FieldPanel("consent_text"),
                 FieldPanel("cookie_text"),
+                FieldPanel("personal_data_page"),
+                FieldPanel("privacy_page"),
+                FieldPanel("cookies_page"),
+                FieldPanel("marketing_page"),
             ],
             heading="Юридические тексты",
         ),
@@ -409,6 +482,9 @@ class ContactSettings(SiteSettings):
             [
                 FieldPanel("address"),
                 FieldPanel("yandex_map_url"),
+                FieldPanel("two_gis_map_url"),
+                FieldPanel("map_coordinates"),
+                FieldPanel("yandex_reviews_widget_url"),
                 FieldPanel("directions_short"),
                 FieldPanel("directions_page"),
             ],
@@ -420,6 +496,95 @@ class ContactSettings(SiteSettings):
         proxy = True
         verbose_name = "Контакты и соцсети"
         verbose_name_plural = "Контакты и соцсети"
+
+
+class FooterSection(models.TextChoices):
+    STAY = "stay", "Размещение"
+    TERRITORY = "territory", "Территория"
+    ABOUT = "about", "О нас"
+    DOCUMENTS = "documents", "Документы"
+
+
+@register_setting(icon="list-ul")
+class FooterNavigation(BaseSiteSetting, ClusterableModel):
+    use_custom_links = models.BooleanField(
+        "Использовать этот список",
+        default=False,
+        help_text="Если выключено, показывается стандартный набор ссылок.",
+    )
+
+    panels = [
+        FieldPanel("use_custom_links"),
+        InlinePanel("links", label="Ссылки подвала"),
+    ]
+
+    class Meta:
+        verbose_name = "Ссылки подвала"
+
+
+class FooterNavigationLink(Orderable):
+    navigation = ParentalKey(
+        FooterNavigation, on_delete=models.CASCADE, related_name="links"
+    )
+    section = models.CharField("Колонка", max_length=16, choices=FooterSection.choices)
+    label = models.CharField("Подпись", max_length=255, blank=True)
+    page = models.ForeignKey(
+        Page, verbose_name="Страница", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    external_url = models.URLField(
+        "Внешняя ссылка", blank=True, validators=[URLValidator(schemes=["http", "https"])],
+    )
+    opens_booking = models.BooleanField("Открывает бронирование", default=False)
+    is_visible = models.BooleanField("Показывать", default=True)
+
+    panels = [
+        FieldPanel("section"), FieldPanel("label"), FieldPanel("page"),
+        FieldPanel("external_url"), FieldPanel("opens_booking"), FieldPanel("is_visible"),
+    ]
+
+    def clean(self):
+        super().clean()
+        destinations = (self.page_id, self.external_url, self.opens_booking)
+        if sum(bool(value) for value in destinations) > 1 or (
+            self.is_visible and not any(destinations)
+        ):
+            raise ValidationError("Выберите одну страницу, внешнюю ссылку или бронирование.")
+        if self.opens_booking and self.section == FooterSection.DOCUMENTS:
+            raise ValidationError({"opens_booking": "В колонке документов доступны только ссылки."})
+        if (self.external_url or self.opens_booking) and not self.label:
+            raise ValidationError({"label": "Введите подпись ссылки или кнопки."})
+
+
+@register_snippet
+class HeaderMenuItem(models.Model):
+    class Visibility(models.TextChoices):
+        INHERIT = "inherit", "По настройкам страницы"
+        SHOW = "show", "Показывать"
+        HIDE = "hide", "Скрыть"
+
+    page = models.OneToOneField(Page, verbose_name="Страница", on_delete=models.CASCADE)
+    label = models.CharField(
+        "Подпись в меню", max_length=255, blank=True,
+        help_text="Пустое поле использует заголовок страницы. Порядок берётся из дерева страниц.",
+    )
+    desktop = models.CharField(
+        "На компьютере", max_length=8, choices=Visibility.choices, default=Visibility.INHERIT,
+    )
+    mobile = models.CharField(
+        "На телефоне", max_length=8, choices=Visibility.choices, default=Visibility.INHERIT,
+    )
+
+    panels = [
+        FieldPanel("page"), FieldPanel("label"), FieldPanel("desktop"), FieldPanel("mobile"),
+    ]
+
+    class Meta:
+        verbose_name = "Пункт шапки"
+        verbose_name_plural = "Пункты шапки"
+
+    def __str__(self):
+        return self.label or self.page.title
 
 
 @register_snippet
@@ -441,6 +606,19 @@ class TerritoryItem(models.Model):
         "Ссылка «Подробнее»", blank=True,
         help_text="Адрес страницы карточки. Пусто — кнопка не показывается.",
     )
+    detail_page = models.ForeignKey(
+        Page, verbose_name="Страница карточки", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    linked_service = models.ForeignKey(
+        "services.Service", verbose_name="Услуга и цена", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    reference_name = models.CharField(max_length=120, blank=True, editable=False)
+    show_on_home = models.BooleanField("Показывать на главной", default=True)
+    show_on_territory = models.BooleanField("Показывать на странице «Территория»", default=True)
+    territory_order = models.PositiveSmallIntegerField("Порядок на странице «Территория»", null=True, blank=True)
+    show_details_button = models.BooleanField("Показывать кнопку карточки", default=True)
     is_large = models.BooleanField(
         "Крупная плитка", default=False,
         help_text="Не используется в блоке «Наша территория»: по замерам "
@@ -468,9 +646,15 @@ class TerritoryItem(models.Model):
         FieldPanel("image"),
         FieldPanel("description"),
         FieldPanel("link_url"),
+        FieldPanel("detail_page"),
+        FieldPanel("linked_service"),
+        FieldPanel("show_details_button"),
         FieldPanel("group"),
         FieldPanel("spacer_before"),
         FieldPanel("is_published"),
+        FieldPanel("show_on_home"),
+        FieldPanel("show_on_territory"),
+        FieldPanel("territory_order"),
         FieldPanel("sort_order"),
     ]
 
@@ -481,6 +665,19 @@ class TerritoryItem(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def design_name(self):
+        return self.reference_name or self.title
+
+    def details_link(self, request, fallback=""):
+        if not self.show_details_button:
+            return ""
+        if self.link_url:
+            return self.link_url
+        if self.detail_page_id:
+            return self.detail_page.get_url(request) if self.detail_page.live else ""
+        return fallback
 
 
 @register_snippet
@@ -513,6 +710,7 @@ class NearbyPlace(models.Model):
     tags = models.CharField("Метки", max_length=120, blank=True, help_text="Через запятую, например: с детьми.")
     route_url = models.URLField("Маршрут", blank=True, help_text="Пусто — маршрут в Яндекс Картах строится по названию.")
     is_published = models.BooleanField("Показывать на сайте", default=True)
+    show_on_home = models.BooleanField("Показывать на главной", default=True)
     sort_order = models.PositiveSmallIntegerField("Порядок", default=100)
 
     panels = [
@@ -523,6 +721,7 @@ class NearbyPlace(models.Model):
         MultiFieldPanel([FieldPanel("distance_label"), FieldPanel("seasons"), FieldPanel("tags"), FieldPanel("route_url")],
                         heading="Страница «Интересное рядом»"),
         FieldPanel("is_published"),
+        FieldPanel("show_on_home"),
         FieldPanel("sort_order"),
     ]
 
@@ -595,16 +794,10 @@ class FaqItem(models.Model):
         return self.question
 
 
-def _consent_page():
-    """Страница согласия на обработку ПД для ссылки под чекбоксом.
+def _consent_page(request=None):
+    from core.context_processors import _legal_pages
 
-    Ищется по слагу, а не хранится настройкой: так редактору не нужно
-    ничего связывать вручную, а если страницы ещё нет — ссылка просто
-    не выводится, форма продолжает работать.
-    """
-    from wagtail.models import Page
-
-    return Page.objects.live().filter(slug="soglasie-na-obrabotku").first()
+    return _legal_pages(request).get("personal_data")
 
 
 # =========================================================================
@@ -673,7 +866,13 @@ class Event(models.Model):
 
 @register_snippet
 class EventArchive(models.Model):
-    category = models.CharField("Раздел", max_length=16, choices=EVENT_CATEGORIES, unique=True)
+    category = models.CharField("Раздел", max_length=16, choices=[*EVENT_CATEGORIES, ("all", "Все")], unique=True)
+    tab_label = models.CharField("Название вкладки", max_length=120, blank=True)
+    is_visible = models.BooleanField("Показывать вкладку", default=True)
+    sort_order = models.IntegerField(
+        "Порядок вкладки", null=True, blank=True,
+        help_text="Пустое поле сохраняет исходное место вкладки.",
+    )
     title = models.CharField("Заголовок", max_length=120, blank=True)
     description = models.TextField("Текст", blank=True)
     photo_1 = models.ForeignKey("wagtailimages.Image", verbose_name="Фото 1", null=True, blank=True,
@@ -684,7 +883,8 @@ class EventArchive(models.Model):
                                 on_delete=models.SET_NULL, related_name="+")
 
     panels = [
-        FieldPanel("category"), FieldPanel("title"), FieldPanel("description"),
+        FieldPanel("category"), FieldPanel("tab_label"), FieldPanel("is_visible"),
+        FieldPanel("sort_order"), FieldPanel("title"), FieldPanel("description"),
         FieldPanel("photo_1"), FieldPanel("photo_2"), FieldPanel("photo_3"),
     ]
 
@@ -697,6 +897,45 @@ class EventArchive(models.Model):
 
 
 @register_snippet
+class EventArchiveEntry(models.Model):
+    section = models.CharField("Вкладка", max_length=16, choices=EVENT_CATEGORIES, blank=True)
+    event = models.ForeignKey(
+        Event, verbose_name="Событие из календаря", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    title = models.CharField("Подпись карточки", max_length=120, blank=True)
+    description = models.TextField("Описание", blank=True)
+    image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Фото карточки", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    territory_item = models.ForeignKey(
+        TerritoryItem, verbose_name="Взять фото из карточки территории", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    is_visible = models.BooleanField("Показывать", default=True)
+    sort_order = models.PositiveSmallIntegerField("Порядок", default=100)
+
+    panels = [
+        FieldPanel("section"), FieldPanel("event"), FieldPanel("title"), FieldPanel("description"),
+        FieldPanel("image"), FieldPanel("territory_item"), FieldPanel("is_visible"), FieldPanel("sort_order"),
+    ]
+
+    class Meta:
+        verbose_name = "Карточка архива мероприятий"
+        verbose_name_plural = "Карточки архива мероприятий"
+        ordering = ["sort_order", "pk"]
+
+    def __str__(self):
+        return self.title or (self.event.title if self.event_id else str(self.pk))
+
+    def clean(self):
+        super().clean()
+        if not self.event_id and not self.title:
+            raise ValidationError({"title": "Введите подпись или выберите мероприятие."})
+
+
+@register_snippet
 class VideoClip(models.Model):
     """Ролик для места под видео (docs/dop-stranicy/01-komponenty.md, K3).
 
@@ -706,6 +945,8 @@ class VideoClip(models.Model):
     """
 
     SLOTS = [
+        ("about-hero", "О нас: первый экран"),
+        ("about-hero-mobile", "О нас: первый экран на телефоне"),
         ("territory-walk", "Территория: прогулка по глэмпингу"),
         ("directions-road", "Как добраться: последний километр и въезд"),
         ("gallery-morning-1", "Галерея: «Утреннее» 1"),
@@ -765,7 +1006,6 @@ class ChannelPost(models.Model):
         return self.image_url if self.image_url.startswith(settings.MEDIA_URL) else ""
 
 
-@register_snippet
 class InterfaceText(models.Model):
     key = models.CharField(max_length=120, unique=True, editable=False)
     label = models.CharField('Где используется', max_length=255, editable=False)
@@ -779,6 +1019,67 @@ class InterfaceText(models.Model):
 
     def __str__(self):
         return self.label
+
+
+register_snippet(InterfaceText, viewset="core.snippet_views.InterfaceTextViewSet")
+
+
+@register_snippet
+class PageGame(models.Model):
+    scope_key = models.SlugField(max_length=80, editable=False)
+    game_key = models.SlugField(max_length=80, editable=False)
+    game_type = models.CharField(max_length=16, editable=False)
+    title = models.TextField("Заголовок")
+    lead = models.TextField("Подводка", blank=True)
+    is_visible = models.BooleanField("Показывать", default=True)
+    content = StreamField(GAME_BLOCKS, blank=True, max_num=1, use_json_field=True, verbose_name="Данные игры")
+
+    panels = [
+        FieldPanel("title"), FieldPanel("lead"), FieldPanel("is_visible"), FieldPanel("content"),
+    ]
+
+    class Meta:
+        verbose_name = "Интерактивный блок"
+        verbose_name_plural = "Интерактивные блоки"
+        ordering = ["scope_key", "title"]
+        constraints = [models.UniqueConstraint(
+            fields=["scope_key", "game_key", "game_type"], name="unique_page_game_location",
+        )]
+
+    def __str__(self):
+        return f"{self.scope_key} · {self.title}"
+
+    def clean(self):
+        super().clean()
+        if self.game_type == "teams":
+            if self.content:
+                raise ValidationError({"content": "Разделение на команды использует только заголовок и подводку."})
+        elif not self.content or self.content[0].block_type != self.game_type:
+            raise ValidationError({"content": "Сохраните исходный тип интерактивного блока."})
+
+
+@register_snippet
+class PageSupplement(models.Model):
+    scope_key = models.SlugField(max_length=80, unique=True, editable=False)
+    page = models.ForeignKey(
+        Page, verbose_name="Страница", null=True, on_delete=models.SET_NULL, related_name="+",
+        editable=False,
+    )
+    top_sections = StreamField(SUPPLEMENT_BLOCKS, blank=True, use_json_field=True, verbose_name="Блоки до рассказа")
+    stories = StreamField(
+        [("story", StoryBlock(label="Рассказ"))], blank=True, use_json_field=True, verbose_name="Рассказы",
+    )
+    after_sections = StreamField(SUPPLEMENT_BLOCKS, blank=True, use_json_field=True, verbose_name="Блоки после рассказа")
+
+    panels = [FieldPanel("top_sections"), FieldPanel("stories"), FieldPanel("after_sections")]
+
+    class Meta:
+        verbose_name = "Дополнительные материалы страницы"
+        verbose_name_plural = "Дополнительные материалы страниц"
+        ordering = ["scope_key"]
+
+    def __str__(self):
+        return self.page.title if self.page_id else self.scope_key
 
 
 def image_titled(title):
@@ -818,6 +1119,7 @@ class ContentPage(InProgressMixin, Page):
     «Партнёрам». Всё, что не требует особой структуры."""
 
     intro = models.CharField("Короткое вступление", max_length=255, blank=True)
+    base_form_class = ContentPageEditorForm
     hero_image = models.ForeignKey(
         "wagtailimages.Image", verbose_name="Фото в шапке страницы",
         null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
@@ -826,11 +1128,43 @@ class ContentPage(InProgressMixin, Page):
     legal_body = StreamField(LEGAL_BLOCKS,
                              blank=True, use_json_field=True, verbose_name='Полный текст документа')
     legal_source_sha256 = models.CharField(max_length=64, blank=True, editable=False)
+    legal_pdf = models.ForeignKey(
+        "wagtaildocs.Document", verbose_name="PDF для скачивания", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
     about_content = StreamField(
         [('content', AboutContentBlock())],
         blank=True, max_num=1, use_json_field=True, verbose_name='Содержимое «О нас»',
     )
     about_initialized = models.BooleanField(default=False, editable=False)
+    about_show_hero_video = models.BooleanField("О нас: показывать ролик первого экрана", default=True)
+    about_quiz = StreamField(
+        [("quiz", AboutQuizBlock(label="Викторина"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Викторина «О нас»",
+    )
+    things_content = StreamField(
+        [("things", ThingsContentBlock(label="Чем заняться"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Разделы «Чем заняться»",
+    )
+    events_editorial = StreamField(
+        [("events", EventsEditorialBlock(label="Мероприятия"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Разделы мероприятий",
+    )
+    detail_editorial = StreamField(
+        [("details", DetailEditorialBlock(label="Детальная страница"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Содержимое детальной страницы",
+    )
+    pet_profile = StreamField(
+        [("profile", PetProfileBlock(label="Профиль питомца"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Профиль питомца",
+    )
+    guest_editorial = StreamField(
+        [("group", GroupEditorialBlock(label="Выезды компаний")),
+         ("partner", PartnerEditorialBlock(label="Партнёрам")),
+         ("rules", RuleEditorialBlock(label="Правила бронирования")),
+         ("newsletter", NewsletterEditorialBlock(label="Рассылка"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Содержимое раздела",
+    )
     show_booking_cta = models.BooleanField(
         "Показывать кнопку бронирования внизу", default=True,
     )
@@ -839,8 +1173,16 @@ class ContentPage(InProgressMixin, Page):
         FieldPanel("intro"),
         FieldPanel("hero_image"),
         FieldPanel("body"),
-        FieldPanel("legal_body"),
+        FieldPanel("legal_body", permission="core.change_sitesettings"),
+        FieldPanel("legal_pdf", permission="core.change_sitesettings"),
         FieldPanel("about_content"),
+        FieldPanel("about_show_hero_video"),
+        FieldPanel("about_quiz"),
+        FieldPanel("things_content"),
+        FieldPanel("events_editorial"),
+        FieldPanel("detail_editorial"),
+        FieldPanel("pet_profile"),
+        FieldPanel("guest_editorial"),
         FieldPanel("show_booking_cta"),
     ]
 
@@ -879,19 +1221,19 @@ class ContentPage(InProgressMixin, Page):
             if self.about_content:
                 context['about'] = self.about_content[0].value
                 context.update(about_pillars=context['about']['pillars'], about_values=context['about']['values'],
-                               about_pets=context['about']['pets'], about_diary=context['about']['diary'])
+                               about_pets=[row for row in context['about']['pets'] if row["show"]],
+                               about_diary=[row for row in context['about']['diary'] if row["show"]])
+            quiz = self.about_quiz[0].value if self.about_quiz else QUIZ_DEFAULT
+            context["about_quiz"] = quiz
+            context["about_quiz_data"] = about_quiz_payload(quiz)
             # 06.10: пока нет ролика, первый экран берёт первый кадр первого экрана главной.
             context["about_hero_image"] = home_hero_image()
             from core.temp_pages import link_about
 
             link_about(context)
             context["about_contacts"] = Page.objects.live().descendant_of(self).filter(slug="kontakty").first()
-            contacts = context["about_contacts"]
-            # Reuse the CMS map from Contacts, or the approved organisation
-            # already linked by the site's FAQ and Yandex reviews.
-            context["about_map_embed_url"] = (
-                getattr(contacts.specific, "map_embed_url", "") if contacts else ""
-            ) or "https://yandex.ru/map-widget/v1/?ol=biz&oid=3306085141&z=18"
+            if context["about_contacts"]:
+                context["about_contacts"] = context["about_contacts"].specific
         return context
 
     class Meta:
@@ -951,6 +1293,11 @@ class DirectionsPage(InProgressMixin, Page):
         help_text="Ссылка «Поделиться → Код для вставки» из Яндекс.Карт, только адрес из src.",
     )
 
+    directions_editorial = StreamField(
+        [("directions", DirectionsEditorialBlock(label="Маршруты"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Маршруты и советы",
+    )
+
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
         MultiFieldPanel(
@@ -986,6 +1333,7 @@ class DirectionsPage(InProgressMixin, Page):
             ],
             heading="Карта (п. 4.2.5)",
         ),
+        FieldPanel("directions_editorial"),
     ]
 
     max_count = 1
@@ -998,12 +1346,13 @@ class DirectionsPage(InProgressMixin, Page):
 
         context = super().get_context(request)
         context["transfer_form"] = TransferForm()
-        context["consent_page"] = _consent_page()
+        context["consent_page"] = _consent_page(request)
         context["route_facts"] = self.route_facts()
-        from core import dop_content as dc
+        from core.dop_content import DESTINATION
+        from core.guide_content import directions_context, initial_directions
 
-        context.update(route_links=dc.route_links(), train_options=[{**o, "links": dc.source_links(o["sources"])} for o in dc.TRAIN_OPTIONS],
-                       road_tips=dc.ROAD_TIPS, packing=dc.PACKING)
+        copy = self.directions_editorial[0].value if self.directions_editorial else initial_directions()
+        context.update(directions_context(copy, SiteSettings.for_request(request).address or DESTINATION))
         return context
 
     def route_facts(self):
@@ -1033,10 +1382,18 @@ class ContactsPage(InProgressMixin, Page):
         null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
     )
     map_embed_url = models.URLField("Адрес карты для встраивания", blank=True)
+    hosts_image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Фото блока о хозяевах",
+        null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    show_hero_photos = models.BooleanField("Показывать слайды первого экрана", default=True)
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
         FieldPanel("body"),
+        FieldPanel("show_hero_photos"),
+        InlinePanel("hero_slides", label="Слайды первого экрана"),
+        FieldPanel("hosts_image"),
         MultiFieldPanel([FieldPanel("map_image"), FieldPanel("map_embed_url")], heading="Карта"),
     ]
 
@@ -1051,17 +1408,24 @@ class ContactsPage(InProgressMixin, Page):
 
         context = super().get_context(request)
         context["feedback_form"] = FeedbackForm()
-        context["consent_page"] = _consent_page()
-        # «Встретим вас лично» — ответ FAQ про заселение, кадр истории с «О нас».
-        context["checkin_answer"] = (FaqItem.objects.filter(is_published=True, question__startswith="Как проходит заселение")
-                                     .values_list("answer", flat=True).first())
-        context["hosts_image"] = image_titled("BS About story-terrace")
+        context["consent_page"] = _consent_page(request)
         context["contacts_hero"] = image_titled("BS Contacts hero")
-        context["contacts_hosts"] = image_titled("BS Contacts hosts") or context["hosts_image"]
+        context["contacts_hosts"] = self.hosts_image or image_titled("BS Contacts hosts") or image_titled("BS About story-terrace")
+        context["contacts_slides"] = list(self.hero_slides.select_related("image"))
         settings = SiteSettings.for_request(request)
         context["contacts_channel"] = settings.telegram_url or SRC["tg"][1]
         context["contacts_vk"] = settings.vk_url or SRC["vk"][1]
         return context
+
+
+class ContactsHeroSlide(Orderable):
+    page = ParentalKey(ContactsPage, on_delete=models.CASCADE, related_name="hero_slides")
+    image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Фото", on_delete=models.CASCADE, related_name="+",
+    )
+    alt = models.CharField("Описание фото", max_length=255, blank=True)
+
+    panels = [FieldPanel("image"), FieldPanel("alt")]
 
 
 class TerritoryPage(InProgressMixin, Page):
@@ -1070,8 +1434,14 @@ class TerritoryPage(InProgressMixin, Page):
 
     intro = models.CharField("Вступление", max_length=255, blank=True)
     body = RichTextField("Текст", blank=True, features=BODY_FEATURES)
+    editorial = StreamField(
+        [("territory", TerritoryEditorialBlock(label="Территория"))],
+        max_num=1, blank=True, use_json_field=True, verbose_name="Разделы страницы",
+    )
 
-    content_panels = Page.content_panels + [FieldPanel("intro"), FieldPanel("body")]
+    content_panels = Page.content_panels + [
+        FieldPanel("intro"), FieldPanel("body"), FieldPanel("editorial"),
+    ]
     max_count = 1
 
     class Meta:
@@ -1081,13 +1451,13 @@ class TerritoryPage(InProgressMixin, Page):
         context = super().get_context(request)
         from core import territory_content as tc
 
-        by_title = {
-            item.title.casefold().replace('«', '"').replace('»', '"'): item
-            for item in TerritoryItem.objects.select_related("image").order_by("is_published", "sort_order", "title")
-        }
+        all_items = list(TerritoryItem.objects.select_related("image", "linked_service", "detail_page")
+                         .order_by("is_published", "sort_order", "title"))
+        by_title = {tc.title_key(item.design_name): item for item in all_items}
         items = []
+        selection_order = {}
         for title in tc.ACTIVITY_TITLES:
-            item = by_title.get(title.casefold())
+            item = by_title.get(tc.title_key(title))
             extra = tc.EXTRA_ACTIVITIES.get(title)
             if extra:
                 tags, description, photo = extra
@@ -1096,8 +1466,15 @@ class TerritoryPage(InProgressMixin, Page):
                 if not item.description.strip():
                     item.description = description
                 item.activity_photo = f"img/{photo}"
-            if item is not None and item.is_published:
+            if item is not None and item.is_published and item.show_on_territory:
+                selection_order[id(item)] = len(items)
                 items.append(item)
+        for item in all_items:
+            if id(item) not in selection_order and item.is_published and item.show_on_territory:
+                selection_order[id(item)] = len(items)
+                items.append(item)
+        items.sort(key=lambda item: item.territory_order if item.territory_order is not None
+                   else selection_order[id(item)])
         # Тот же запасной адрес, что и в блоке на главной: кнопка есть у
         # каждой карточки, даже если своя ссылка не заведена.
         own_url = self.get_url(request) or ""
@@ -1113,28 +1490,45 @@ class TerritoryPage(InProgressMixin, Page):
         from core.temp_pages import tile_page_url
         for item in items:
             # 09.10: у плитки есть своя временная страница — ведём туда, если в CMS нет ссылки.
-            page_url = "" if item.link_url else tile_page_url(item.title)
-            item.details_url = item.link_url or page_url or (
-                "" if item.title.casefold() in preview_titles else own_url
+            design_name = item.design_name
+            page_url = "" if item.link_url or item.detail_page_id else tile_page_url(design_name)
+            item.details_url = item.details_link(
+                request, page_url or ("" if design_name.casefold() in preview_titles else own_url),
             )
             item.details_label = ""
-            item.filter_tags = tc.activity_tags(item.title, item.group)
+            item.filter_tags = tc.activity_tags(design_name, item.group)
             if item.group == "water" or "events" in item.filter_tags.split():
                 item.filter_tags += " water-events"
-            service = services.get(" ".join(item.title.split()).lower())
-            item.service = service if service and service.price else None
-            if "сауна" in item.title.lower() and house_one and not item.link_url and not page_url:
+            service = item.linked_service or (services.get(" ".join(design_name.split()).lower())
+                                              if not item.reference_name else None)
+            item.service = service if service and service.is_published and service.price else None
+            if (item.show_details_button and "сауна" in design_name.lower() and house_one
+                    and not item.link_url and not item.detail_page_id and not page_url):
                 item.details_url = house_one.get_url(request)
                 item.details_label = "Домик №1 с сауной"
         context["territory"] = items
         context["groups"] = [(value, label) for value, label in TerritoryItem.GROUPS
                              if any(item.group == value for item in items)]
         # 25.10: остальное — по макету Territory.svg (core/territory_content.py).
-        context["tc"] = tc
-        context["food_tabs"] = tc.food_tabs()
-        faq = {item.question: item for item in FaqItem.objects.filter(is_published=True,
-                                                                      question__in=tc.FAQ_QUESTIONS)}
-        context["faq"] = [faq[question] for question in tc.FAQ_QUESTIONS if question in faq]
+        if self.editorial:
+            content = self.editorial[0].value
+            context["faq"] = [item for item in content["faq"] if item and item.is_published]
+        else:
+            content = tc.initial_editorial()
+            faq = {item.question: item for item in FaqItem.objects.filter(
+                is_published=True, question__in=tc.FAQ_QUESTIONS,
+            )}
+            context["faq"] = [faq[question] for question in tc.FAQ_QUESTIONS if question in faq]
+        default_maps = {tab["code"]: tab for tab in tc.FOOD_TABS}
+        context["territory_copy"] = content
+        food_tabs = []
+        used_keys = set()
+        for index, tab in enumerate(content["food_tabs"], 1):
+            code = tab["code"]
+            key = code if code not in used_keys else f"{code}-{index}"
+            used_keys.add(key)
+            food_tabs.append({**default_maps.get(code, {}), **tab, "key": key})
+        context["food_tabs"] = food_tabs
         context["things_page"] = Page.objects.live().filter(slug="chem-zanyatsya").first()
         context["houses_page"] = Page.objects.live().filter(slug="razmeshchenie").first()
         return context
@@ -1153,8 +1547,15 @@ class NearbyPage(InProgressMixin, Page):
         "Маршрут на день", blank=True,
         help_text="По строке на точку: время | место | одна строка о нём.",
     )
+    nearby_editorial = StreamField(
+        [("nearby", NearbyEditorialBlock(label="Путеводитель"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Путеводитель и маршруты",
+    )
 
-    content_panels = Page.content_panels + [FieldPanel("intro"), FieldPanel("body"), FieldPanel("facts"), FieldPanel("day_route")]
+    content_panels = Page.content_panels + [
+        FieldPanel("intro"), FieldPanel("body"), FieldPanel("facts"),
+        FieldPanel("day_route"), FieldPanel("nearby_editorial"),
+    ]
     max_count = 1
 
     class Meta:
@@ -1184,11 +1585,14 @@ class NearbyPage(InProgressMixin, Page):
             place.best_label = ", ".join(label.lower() for code, label in NearbyPlace.SEASONS if code in place.season_codes)
         from core import dop_content as dc, nearby_content
 
+        editorial = self.nearby_editorial[0].value if self.nearby_editorial else nearby_content.initial_editorial()
         context.update(places=places, season=season, seasons=NearbyPlace.SEASONS,
                        place_facts=self._rows(self.facts, 2), route_points=self._rows(self.day_route, 3),
-                       travel_rows=nearby_content.travel_rows(), children_route=nearby_content.CHILDREN_ROUTE,
-                       guide=nearby_content.guide_cards(), guide_kinds=dc.GUIDE_KINDS,
-                       nearby_faq=dc.NEARBY_FAQ,
+                       travel_rows=nearby_content.editorial_travel_rows(editorial["travel"]),
+                       children_route=nearby_content.editorial_child_route(editorial["children_route"]),
+                       nearby_editorial=editorial,
+                       guide=nearby_content.editorial_guide_rows(editorial["guide"]), guide_kinds=dc.GUIDE_KINDS,
+                       nearby_faq=[{**row, "pk": row["key"]} for row in editorial["faq"]],
                        weekdays=["пн", "вт", "ср", "чт", "пт", "сб", "вс"])
         return context
 
@@ -1227,10 +1631,46 @@ class GalleryPage(InProgressMixin, Page):
 
     intro = models.CharField("Вступление", max_length=255, blank=True)
     body = RichTextField("Текст", blank=True, features=BODY_FEATURES)
+    display_heading = models.TextField(
+        "Заголовок первого экрана", default="Так это выглядит.\nБез декораций и улучшений.",
+    )
+    hero_image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Обложка", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    hero_alt = models.CharField("Описание обложки", max_length=255, blank=True)
+    archive_image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Снимок «Тогда»", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    archive_caption = models.CharField("Подпись «Тогда»", max_length=255, blank=True)
+    today_image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Снимок «Сегодня»", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    today_caption = models.CharField("Подпись «Сегодня»", max_length=255, blank=True)
+    show_history = models.BooleanField("Показывать сравнение «Тогда / сегодня»", default=True)
+    include_house_photos = models.BooleanField("Добавлять фото из галерей домиков", default=True)
+    include_illustrations = models.BooleanField("Дополнять пустые категории исходными фото", default=True)
+    gallery_editorial = StreamField(
+        [("gallery", GalleryEditorialBlock(label="Сезоны и локации"))],
+        blank=True, max_num=1, use_json_field=True, verbose_name="Подборки галереи",
+    )
 
     content_panels = Page.content_panels + [
         FieldPanel("intro"),
         FieldPanel("body"),
+        MultiFieldPanel([
+            FieldPanel("display_heading"), FieldPanel("hero_image"), FieldPanel("hero_alt"),
+        ], heading="Первый экран"),
+        MultiFieldPanel([
+            FieldPanel("show_history"),
+            FieldPanel("archive_image"), FieldPanel("archive_caption"),
+            FieldPanel("today_image"), FieldPanel("today_caption"),
+        ], heading="Тогда и сегодня"),
+        FieldPanel("include_house_photos"),
+        FieldPanel("include_illustrations"),
+        FieldPanel("gallery_editorial"),
         InlinePanel("photos", label="Фотографии"),
     ]
     max_count = 1
@@ -1244,15 +1684,18 @@ class GalleryPage(InProgressMixin, Page):
         """Фото галереи и по шесть фото каждого домика (docs/dop-stranicy/14-galereya.md)."""
         from houses.models import HouseIndexPage, HousePage
         from .dop_content import SRC
-        from .gallery_content import HOUSE_FILTERS, LOCATION_FILTERS, SEASONS, add_illustrations, sections
+        from .gallery_content import HOUSE_FILTERS, LOCATION_FILTERS, SEASONS, add_illustrations
+        from .guide_content import gallery_sections, initial_gallery
 
         context = super().get_context(request, *args, **kwargs)
+        photos = list(self.photos.select_related("image", "house"))
         items = [{"image": photo.image, "alt": photo.alt, "large": photo.is_large,
                   "category": photo.category or ("houses" if photo.house_id else "territory"),
                   "season": photo.season, "house": photo.house}
-                 for photo in self.photos.select_related("image", "house")]
-        linked = {(item["house"].pk, item["image"].pk) for item in items if item["house"]}
-        for house in HousePage.objects.live().order_by("path"):
+                 for photo in photos if photo.is_visible]
+        linked = {(photo.house_id, photo.image_id) for photo in photos if photo.house_id}
+        houses = HousePage.objects.live().order_by("path") if self.include_house_photos else ()
+        for house in houses:
             winter = house.winter_mosaic_images.select_related("image").first()
             if winter and (house.pk, winter.image_id) not in linked:
                 items.append({"image": winter.image, "alt": house.title, "large": False,
@@ -1276,10 +1719,12 @@ class GalleryPage(InProgressMixin, Page):
             ("what", "Локации", LOCATION_FILTERS),
             ("house", "Дома", HOUSE_FILTERS),
         ]
-        add_illustrations(items)
-        context["gallery_sections"] = sections(items)
+        if self.include_illustrations:
+            add_illustrations(items)
+        copy = self.gallery_editorial[0].value if self.gallery_editorial else initial_gallery()
+        context["gallery_sections"] = gallery_sections(copy, items)
         for slot in ("hero", "archive", "today"):
-            context[f"gallery_{slot}"] = image_titled(f"BS Gallery {slot}")
+            context[f"gallery_{slot}"] = getattr(self, f"{slot}_image") or image_titled(f"BS Gallery {slot}")
         context["houses_index"] = HouseIndexPage.objects.live().public().first()
         context["telegram_url"] = (SiteSettings.for_request(request).telegram_url if request else "") or SRC["tg"][1]
         return context
@@ -1297,6 +1742,7 @@ class GalleryPhoto(Orderable):
     )
     alt = models.CharField("Описание фото", max_length=200, blank=True)
     is_large = models.BooleanField("Крупная плитка", default=False)
+    is_visible = models.BooleanField("Показывать", default=True)
     CATEGORIES = [
         ("houses", "Домики"), ("territory", "Территория"), ("animals", "Животные"),
         ("around", "Окрестности"), ("terrace", "Терраса"), ("banya", "Баня"),
@@ -1306,7 +1752,7 @@ class GalleryPhoto(Orderable):
     season = models.CharField("Сезон", max_length=8, choices=NearbyPlace.SEASONS, blank=True)
 
     panels = [FieldPanel("image"), FieldPanel("alt"), FieldPanel("category"), FieldPanel("season"),
-              FieldPanel("house"), FieldPanel("is_large")]
+              FieldPanel("house"), FieldPanel("is_large"), FieldPanel("is_visible")]
 
     class Meta(Orderable.Meta):
         verbose_name = "Фото"

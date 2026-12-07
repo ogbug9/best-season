@@ -1,3 +1,4 @@
+{% load content_tags %}
 {% comment %}
   Цитата гостя (тег guest_quote): настоящий опубликованный отзыв целиком,
   фраза по теме страницы подсвечена. Без отзыва блок не выводится.
@@ -11,7 +12,7 @@
       <blockquote class="guest-quote__text"><p>{{ before }}<mark>{{ match }}</mark>{{ after }}</p></blockquote>
       <figcaption class="guest-quote__by">
         <b>{{ review.author_name }}</b>{% if review.house %} · <a href="{{ review.house.url }}">{{ review.house.title }}</a>{% endif %}
-        {% if reviews_url %}<a class="guest-quote__more" href="{{ reviews_url }}">Все отзывы</a>{% endif %}
+        {% if reviews_url %}<a class="guest-quote__more" href="{{ reviews_url }}">{% cms_label "copy-guest-quote-73657afd13d1" %}</a>{% endif %}
       </figcaption>
     </figure>
   </div>

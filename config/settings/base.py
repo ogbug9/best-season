@@ -25,6 +25,7 @@ ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="127.0.0.1,localhost", cast=Csv(
 # Боевой домен. Если задан, любой другой разрешённый хост (www, демо Amvera)
 # получает 301 на https://CANONICAL_HOST с тем же путём. Пусто — без переадресации.
 CANONICAL_HOST = config("CANONICAL_HOST", default="")
+YANDEX_MAPS_API_KEY = config("YANDEX_MAPS_API_KEY", default="")
 
 
 # Quick-start development settings - unsuitable for production
@@ -104,6 +105,8 @@ TEMPLATES = [
                 "wagtail.contrib.settings.context_processors.settings",
                 "core.context_processors.booking",
                 "core.context_processors.footer",
+                "core.context_processors.header",
+                "core.map_context.yandex_maps",
             ],
         },
     },
@@ -187,7 +190,7 @@ MEDIA_URL = "/media/"
 # See https://docs.djangoproject.com/en/5.2/ref/settings/#std-setting-STORAGES
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "config.temporary_photo.PublicMediaStorage",
     },
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",

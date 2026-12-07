@@ -56,6 +56,13 @@
       start.min = isoDate(new Date());
     }
     var timer = null;
+    function serviceTotal(name) {
+      var hours = Number(form.elements[name].value) || 0;
+      var rate = Number(form.getAttribute("data-" + name)) || 0;
+      var shortRate = Number(form.getAttribute("data-" + name + "-short-rate")) || rate;
+      return hours * (hours < 3 ? shortRate : rate);
+    }
+
     function render() {
       clearTimeout(timer);
       timer = setTimeout(function () {
@@ -73,8 +80,8 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (data.error) { out.textContent = data.error; return; }
-            var banya = (parseInt(form.elements.banya.value, 10) || 0) * (parseInt(form.getAttribute("data-banya"), 10) || 0);
-            var besedka = (parseInt(form.elements.besedka.value, 10) || 0) * (parseInt(form.getAttribute("data-besedka"), 10) || 0);
+            var banya = serviceTotal("banya");
+            var besedka = serviceTotal("besedka");
             var total = data.total + banya + besedka;
             out.innerHTML = "<span>Домик: " + money(data.total) + " за " + data.nights_label + "</span>" +
               (banya ? "<span>Баня: " + money(banya) + "</span>" : "") +
@@ -131,7 +138,7 @@
         text = guests + " " + plural(guests, "гость", "гостя", "гостей") + " — " + houses + " " + plural(houses, "домик", "домика", "домиков") + " на ночь.";
         text += houses === 4 ? " Это весь глэмпинг — тариф «Только свои»." : " Можно занять и весь глэмпинг, чтобы рядом никого не было.";
       } else {
-        text = "На ночь размещаем до 16 гостей (4 домика по 4). Днём в беседке «Корабль» — до 50 гостей: остальные могут приехать на праздник без ночёвки.";
+        text = "На ночь размещаем до 16 гостей (4 домика по 4). Днём в беседке «Корабль» — до 80–100 человек: остальные могут приехать на праздник без ночёвки.";
       }
       out.textContent = text;
     }

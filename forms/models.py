@@ -42,6 +42,10 @@ class FormSubmission(models.Model):
     email = models.EmailField("Email", blank=True)
     message = models.TextField("Сообщение", blank=True)
     topic = models.CharField('Тема заявки', max_length=255, blank=True)
+    event = models.ForeignKey(
+        "core.Event", verbose_name="Мероприятие", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="submissions",
+    )
 
     date_from = models.DateField("Дата заезда", null=True, blank=True)
     date_to = models.DateField("Дата выезда", null=True, blank=True)

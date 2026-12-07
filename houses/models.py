@@ -165,6 +165,10 @@ class HousePage(Page):
         help_text="Одна строка под названием на первом экране и в карточке дома.",
     )
     description = RichTextField("Описание", blank=True, features=BODY_FEATURES)
+    use_reference_mosaics = models.BooleanField(
+        "Использовать сезонные изображения макета", default=True,
+        help_text="Если выключено и свой сезонный набор пуст, берутся фото галереи дома.",
+    )
 
     capacity = models.PositiveSmallIntegerField("Вместимость, чел.", default=2)
     area = models.DecimalField(
@@ -218,9 +222,14 @@ class HousePage(Page):
             heading="Первый экран и бронирование",
         ),
         InlinePanel("gallery_images", label="Фото галереи", min_num=0),
+        FieldPanel("use_reference_mosaics"),
         InlinePanel(
             "winter_mosaic_images", label="Зимние фото мозаики (ноябрь — февраль)",
             max_num=5, help_text="Загрузите пять разных фото в порядке плиток. До заполнения используется обычная мозаика.",
+        ),
+        InlinePanel(
+            "summer_mosaic_images", label="Фото мозаики (март — октябрь)", max_num=5,
+            help_text="Выберите до пяти изображений в порядке плиток.",
         ),
         FieldPanel("description"),
         MultiFieldPanel(
@@ -470,7 +479,14 @@ class HousePage(Page):
             }
             if len(winter) >= self.MOSAIC_IMAGES:
                 mosaic = list(winter.values())[:self.MOSAIC_IMAGES]
-        if not mosaic and self.slug in self.SEASONAL_MOSAIC_HOUSES:
+        elif self.pk:
+            summer = {
+                item.image_id: item.image
+                for item in self.summer_mosaic_images.select_related("image")
+                if item.image_id
+            }
+            mosaic = list(summer.values())[:self.MOSAIC_IMAGES]
+        if not mosaic and self.use_reference_mosaics and self.slug in self.SEASONAL_MOSAIC_HOUSES:
             context["house_mosaic_files"] = [
                 f"img/house-mosaic/{self.slug}/{season}/{position}.webp"
                 for position in range(1, self.MOSAIC_IMAGES + 1)
@@ -520,6 +536,15 @@ class HouseWinterMosaicImage(Orderable):
     page = ParentalKey(
         HousePage, on_delete=models.CASCADE, related_name="winter_mosaic_images",
     )
+    image = models.ForeignKey(
+        "wagtailimages.Image", verbose_name="Фото", on_delete=models.CASCADE, related_name="+",
+    )
+
+    panels = [FieldPanel("image")]
+
+
+class HouseSummerMosaicImage(Orderable):
+    page = ParentalKey(HousePage, on_delete=models.CASCADE, related_name="summer_mosaic_images")
     image = models.ForeignKey(
         "wagtailimages.Image", verbose_name="Фото", on_delete=models.CASCADE, related_name="+",
     )

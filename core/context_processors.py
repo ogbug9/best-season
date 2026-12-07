@@ -9,6 +9,8 @@
 
 import logging
 
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
 from django.middleware.csrf import get_token
 from django.urls import reverse
 
@@ -16,6 +18,61 @@ from forms.forms import FallbackBookingForm
 from forms.models import FormType
 
 logger = logging.getLogger(__name__)
+
+
+def header(request):
+    from wagtail.models import Page, Site
+    from core.models import DiaryIndexPage, HeaderMenuItem
+
+    site = Site.find_for_request(request)
+    if site is None:
+        return {}
+    root = site.root_page
+    stay_service_paths = {
+        f"{root.url_path}territoriya/uslugi/{slug}/"
+        for slug in ("banya", "bolshaya-besedka")
+    }
+    pages = list(Page.objects.descendant_of(root).live().filter(
+        Q(depth__lte=root.depth + 2) | Q(url_path__in=stay_service_paths),
+    ).exclude(slug="razvlecheniya").order_by("path"))
+    overrides = {
+        item.page_id: item for item in HeaderMenuItem.objects.filter(page__in=pages)
+    }
+
+    news_type_id = ContentType.objects.get_for_model(DiaryIndexPage).pk
+    menus = {}
+    for device in ("desktop", "mobile"):
+        parents = {}
+        stay_services = []
+        for page in pages:
+            override = overrides.get(page.pk)
+            visibility = getattr(override, device, HeaderMenuItem.Visibility.INHERIT)
+            top_level = page.depth == root.depth + 1
+            is_news = page.content_type_id == news_type_id
+            is_stay_service = page.url_path in stay_service_paths
+            default_visible = (
+                is_news or is_stay_service or page.show_in_menus
+                or (device == "mobile" and top_level and page.slug == "akcii")
+            )
+            if visibility == HeaderMenuItem.Visibility.HIDE or (
+                visibility == HeaderMenuItem.Visibility.INHERIT and not default_visible
+            ):
+                continue
+            title = "Новости" if is_news else page.title
+            entry = {"page": page, "title": override.label if override and override.label else title}
+            if is_stay_service:
+                stay_services.append(entry)
+            elif top_level:
+                parents[page.path] = {**entry, "children": []}
+            else:
+                parent = parents.get(page.path[:-Page.steplen])
+                if parent is not None:
+                    parent["children"].append(entry)
+        stay_entry = next((entry for entry in parents.values() if entry["page"].slug == "razmeshchenie"), None)
+        if stay_entry is not None:
+            stay_entry["children"].extend(stay_services)
+        menus[f"{device}_menu"] = list(parents.values())
+    return menus
 
 
 # Состав колонок подвала по макету. Группировка отличается от шапки:
@@ -84,8 +141,42 @@ def footer(request):
     Ненайденные слаги просто пропускаются, поэтому подвал не разваливается,
     пока часть страниц ещё не заведена.
     """
-    from wagtail.models import Page
+    from django.db import DatabaseError
+    from wagtail.models import Page, Site
+    from core.models import FooterNavigation, FooterSection
     from core.templatetags.content_tags import value
+
+    try:
+        navigation = FooterNavigation.objects.filter(
+            site=Site.find_for_request(request), use_custom_links=True,
+        ).first()
+        if navigation is not None:
+            sections = {section: [] for section in FooterSection.values}
+            entries = navigation.links.filter(is_visible=True).select_related("page")
+            for entry in entries.order_by("sort_order", "pk"):
+                if entry.opens_booking:
+                    sections[entry.section].append({"title": entry.label, "booking": True})
+                    continue
+                linked_page = entry.page
+                if linked_page and not linked_page.live:
+                    continue
+                url = linked_page.get_url(request=request) if linked_page else entry.external_url
+                if url:
+                    sections[entry.section].append({
+                        "title": entry.label,
+                        "url": url,
+                    })
+            columns = [
+                {"title": value(request, f"footer-column-{index}", section.label),
+                 "links": sections[section]}
+                for index, section in enumerate(
+                    (FooterSection.STAY, FooterSection.TERRITORY, FooterSection.ABOUT)
+                )
+            ]
+            columns[0]["legal"] = sections[FooterSection.DOCUMENTS]
+            return {"footer_columns": columns}
+    except DatabaseError:
+        logger.exception("Не удалось прочитать настройки ссылок подвала")
 
     wanted = set()
     for column in FOOTER_COLUMNS:
@@ -146,7 +237,7 @@ def booking(request):
         "colorLight": "#F7F0E6",
     }
     context["analytics_config"] = {"telegramUrl": telegram_url, "whatsappUrl": whatsapp_url}
-    context["site_legal"] = _legal_pages()
+    context["site_legal"] = _legal_pages(request)
     return context
 
 
@@ -158,16 +249,34 @@ LEGAL_PAGE_SLUGS = {
 }
 
 
-def _legal_pages():
-    """Юридические страницы для плашки cookie и согласий в формах (ТЗ 7.6, 11.2).
+def _legal_pages(request=None):
+    """Resolve published legal pages from site settings and existing default URLs."""
+    from django.db.models import Q
+    from wagtail.models import Page, Site
+    from core.models import SiteSettings
 
-    Один запрос по слагам; ненайденная страница просто не даёт ссылку.
-    """
-    from wagtail.models import Page
-
+    if request is not None and hasattr(request, "_bs_legal_pages"):
+        return request._bs_legal_pages
     try:
-        by_slug = {p.slug: p for p in Page.objects.live().filter(slug__in=LEGAL_PAGE_SLUGS.values())}
+        site = Site.find_for_request(request) if request else Site.objects.filter(is_default_site=True).first()
+        settings = SiteSettings.for_site(site) if site else None
+        selected = {key: getattr(settings, f"{key}_page_id", None) for key in LEGAL_PAGE_SLUGS}
+        published = Page.objects.live().public()
+        if site is not None:
+            published = published.descendant_of(site.root_page)
+        pages = list(published.filter(
+            Q(pk__in=[pk for pk in selected.values() if pk])
+            | Q(slug__in=LEGAL_PAGE_SLUGS.values()),
+        ))
+        by_slug = {page.slug: page for page in pages}
+        by_pk = {page.pk: page for page in pages}
+        result = {
+            key: by_pk.get(selected[key]) if selected[key] else by_slug.get(slug)
+            for key, slug in LEGAL_PAGE_SLUGS.items()
+        }
     except Exception:
         logger.exception("Не удалось найти юридические страницы")
-        by_slug = {}
-    return {key: by_slug.get(slug) for key, slug in LEGAL_PAGE_SLUGS.items()}
+        result = {}
+    if request is not None:
+        request._bs_legal_pages = result
+    return result

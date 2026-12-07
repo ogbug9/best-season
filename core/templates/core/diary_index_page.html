@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load content_tags %}
 {% load static wagtailcore_tags %}
 {% comment %} «Дневник Сезона» — макет News (1440×2313), 20.10. Мобильная версия — по образцу блока «Дневник» на «О нас». {% endcomment %}
 {% block body_class %}page-diary page-diary-index{% endblock %}
@@ -17,18 +18,18 @@
       </ul>
       {% if paginator.count >= page.PER_PAGE %}
         <nav class="diary-pages" aria-label="Страницы дневника">
-          {% if page_obj and page_obj.has_previous %}<a class="diary-pages__step diary-pages__prev" href="?page={{ page_obj.previous_page_number }}" rel="prev">Назад</a>{% else %}<span class="diary-pages__step diary-pages__prev" aria-disabled="true">Назад</span>{% endif %}
+          {% if page_obj and page_obj.has_previous %}<a class="diary-pages__step diary-pages__prev" href="?page={{ page_obj.previous_page_number }}" rel="prev">{% cms_label "copy-diary-index-page-36bb325c5f05" %}</a>{% else %}<span class="diary-pages__step diary-pages__prev" aria-disabled="true">{% cms_label "copy-diary-index-page-36bb325c5f05" %}</span>{% endif %}
           {% for number in page_numbers %}
             {% if number == paginator.ELLIPSIS %}<span class="diary-pages__gap" aria-hidden="true">…</span>
             {% elif page_obj and number == page_obj.number %}<span class="diary-pages__num is-current" aria-current="page">{{ number }}</span>
             {% else %}<a class="diary-pages__num" href="{% if number == 1 %}{% pageurl page %}{% else %}?page={{ number }}{% endif %}" aria-label="Страница {{ number }}">{{ number }}</a>{% endif %}
           {% endfor %}
-          {% if page_obj and page_obj.has_next %}<a class="diary-pages__step diary-pages__next" href="?page={{ page_obj.next_page_number }}" rel="next">Вперед</a>{% else %}<span class="diary-pages__step diary-pages__next" aria-disabled="true">Вперед</span>{% endif %}
-          {% if show_all %}<span class="diary-pages__step diary-pages__all is-current" aria-current="page">Все</span>{% else %}<a class="diary-pages__step diary-pages__all" href="?page=all">Все</a>{% endif %}
+          {% if page_obj and page_obj.has_next %}<a class="diary-pages__step diary-pages__next" href="?page={{ page_obj.next_page_number }}" rel="next">{% cms_label "copy-diary-index-page-0a22397dae65" %}</a>{% else %}<span class="diary-pages__step diary-pages__next" aria-disabled="true">{% cms_label "copy-diary-index-page-0a22397dae65" %}</span>{% endif %}
+          {% if show_all %}<span class="diary-pages__step diary-pages__all is-current" aria-current="page">{% cms_label "copy-diary-index-page-1aac6c906329" %}</span>{% else %}<a class="diary-pages__step diary-pages__all" href="?page=all">{% cms_label "copy-diary-index-page-1aac6c906329" %}</a>{% endif %}
         </nav>
       {% endif %}
     {% else %}
-      <p class="diary-index__empty">Скоро здесь появятся первые записи.</p>
+      <p class="diary-index__empty">{% cms_label "copy-diary-index-page-016a0857fe1d" %}</p>
     {% endif %}
   </div>
 </section>

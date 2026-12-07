@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% load static %}
+{% load content_tags %}
+{% load static media_tags %}
 {% block body_class %}page-dop page-partners page-with-section-backgrounds{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/partners-page.css' %}?v=20261123-partners-faq"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-partners-faq">{% endblock %}
 
@@ -8,7 +9,7 @@
 {% block content %}
 <section class="section page-head">
   <div class="container container--narrow">
-    <h1>Партнерам</h1>
+    <h1>{% cms_label "copy-partneram-e3a6df5816cc" %}</h1>
   </div>
 </section>
 <section class="section partner-intro">
@@ -18,17 +19,17 @@
   </div>
 </section>
 <section class="section partner-support"><div class="container center">
-  <h2>Мы можем</h2><p>Подойти к вашему запросу комплексно и оказать<br class="partner-reference-break"> техническую поддержку в организации. Поможем<br class="partner-reference-break"> подготовить мероприятие и реализовать задумку.</p>
-  <p class="split__actions"><a class="btn btn--primary" href="#partner-form">Оставить заявку</a> <button class="btn btn--outline" type="button" data-booking-open data-entry-point="7" data-entry-page="partneram">Забронировать</button></p>
+  <h2>{% cms_label "copy-partneram-d1e57b258bbc" %}</h2><p>Подойти к вашему запросу комплексно и оказать<br class="partner-reference-break"> техническую поддержку в организации. Поможем<br class="partner-reference-break"> подготовить мероприятие и реализовать задумку.</p>
+  <p class="split__actions"><a class="btn btn--primary" href="#partner-form">{% cms_label "copy-partneram-f43e917e4994" %}</a> <button class="btn btn--outline" type="button" data-booking-open data-entry-point="7" data-entry-page="partneram">{% cms_label "copy-partneram-03f0af1a9716" %}</button></p>
 </div></section>
 <section class="section partner-friends"><div class="container partner-intro__grid">
   <figure class="partner-placeholder"><img src="{% static 'img/partners/partners-community.jpg' %}" alt="Мастер-класс по рисованию на природе" loading="lazy"></figure>
-  <div><p class="partner-eyebrow">С кем мы дружим</p>
+  <div><p class="partner-eyebrow">{% cms_label "copy-partneram-f2caa00ad72e" %}</p>
     <h2>Делимся,<br class="partner-reference-break"> а не обслуживаем</h2>
     <ul class="partner-tags">
       <li class="partner-tags__lead">ведущие мастер-классов<br class="partner-reference-break"> и выездных программ:</li>
-      <li>живопись</li><li>фотография</li><li>флористика</li><li>ремёсла</li>
-      <li>ретриты</li><li>йога</li><li>культурно-образовательные объединения</li>
+      <li>{% cms_label "copy-partneram-e36dc6b6725e" %}</li><li>{% cms_label "copy-partneram-6c78814c3a67" %}</li><li>{% cms_label "copy-partneram-da936e68714c" %}</li><li>{% cms_label "copy-partneram-f0a3588da033" %}</li>
+      <li>{% cms_label "copy-partneram-5b49126ec3c9" %}</li><li>{% cms_label "copy-partneram-f8e8e9a80f68" %}</li><li>{% cms_label "copy-partneram-7df04dda56fc" %}</li>
     </ul></div>
 </div></section>
 <section class="section partner-shoot"><div class="container partner-intro__grid">
@@ -36,35 +37,38 @@
   <div>
     <p>Лес, река, терраса и поляна без заборов.<br class="partner-reference-break"> Мы ищем тех, кто делится, а не продаёт:<br class="partner-reference-break"> авторов, мастеров, соседей по округе.</p>
     <div class="partner-shoot__actions">
-      <a class="btn btn--primary" href="#partner-form">Предложить сотрудничество</a>
-      <a class="btn btn--outline" href="{% static 'press/best-season-media-kit.pdf' %}" download="best-season-media-kit.pdf">Скачать медиакит</a>
+      <a class="btn btn--primary" href="#partner-form">{% cms_label "copy-partneram-f22ed3b29389" %}</a>
+      <a class="btn btn--outline" href="{% static 'press/best-season-media-kit.pdf' %}" download="best-season-media-kit.pdf">{% cms_label "copy-partneram-45cfd5735429" %}</a>
     </div>
   </div>
 </div></section>
 <section class="section partner-numbers"><div class="container">
-  <h2 class="center">Что у нас есть</h2><p class="center">Глэмпинг в цифрах</p>
+  <h2 class="center">{% cms_label "copy-partneram-8b72dad5ce37" %}</h2><p class="center">{% cms_label "copy-partneram-28ffeb23eba9" %}</p>
   <ul class="partner-facts">
-    <li><b>Домов</b><span>4, по 30 м² плюс терраса 24 м²</span></li><li><b>Гостей с<br class="partner-reference-break"> ночёвкой</b><span>до 16</span></li><li><b>Гостей на<br class="partner-reference-break"> мероприятии</b><span>до 100 чел в крытой беседке</span></li><li><b>Беседка<br class="partner-reference-break"> «Корабль»</b><span>русская печь, 2 кухни, 2 холодильника, всесезонная</span></li>
-    <li><b>Баня</b><span>на дровах, есть душ и туалет (летом), до 15 чел</span></li><li><b>Сауна</b><span>финская, в доме №1</span></li><li><b>Территория</b><span>2 га, лес с трёх сторон, река вдоль участка</span></li><li><b>Дорога</b><span>1,5 ч от Москвы, 3 км до усадьбы Поленово</span></li>
-    <li><b>Интернет</b><span>Wi-Fi, оптоволокно во всех домах</span></li><li><b>Парковка</b><span>8 мест</span></li><li><b>Своя ферма</b><span>около 100 овец, коровы, козы, птица</span></li><li><b>Круглый год</b><span>дома отапливаются</span></li>
+    <li><b>{% cms_label "copy-partneram-577dbc00a22b" %}</b><span>{% cms_label "copy-partneram-18b12554116f" %}</span></li><li><b>Гостей с<br class="partner-reference-break"> ночёвкой</b><span>{% cms_label "copy-partneram-5101ffbe427c" %}</span></li><li><b>Гостей на<br class="partner-reference-break"> мероприятии</b><span>{% cms_label "copy-partneram-451accef018b" %}</span></li><li><b>Беседка<br class="partner-reference-break"> «Корабль»</b><span>{% cms_label "copy-partneram-23dd6b837b23" %}</span></li>
+    <li><b>{% cms_label "copy-partneram-3f48cc3f1527" %}</b><span>{% cms_label "copy-partneram-eefacd0e6e5e" %}</span></li><li><b>{% cms_label "copy-partneram-5a2a3e7cb1d3" %}</b><span>{% cms_label "copy-partneram-b5b67b13e912" %}</span></li><li><b>{% cms_label "copy-partneram-7d9dc32f5125" %}</b><span>{% cms_label "copy-partneram-088685b9c275" %}</span></li><li><b>{% cms_label "copy-partneram-a62232a3fb82" %}</b><span>{% cms_label "copy-partneram-e9ca6a1e270b" %}</span></li>
+    <li><b>{% cms_label "copy-partneram-a86c4af775cc" %}</b><span>{% cms_label "copy-partneram-6009fb0b8741" %}</span></li><li><b>{% cms_label "copy-partneram-a8d408f94651" %}</b><span>{% cms_label "copy-partneram-d54cf5162119" %}</span></li><li><b>{% cms_label "copy-partneram-5366d428503a" %}</b><span>{% cms_label "copy-partneram-82a9a984a02b" %}</span></li><li><b>{% cms_label "copy-partneram-3f473bb7b94f" %}</b><span>{% cms_label "copy-partneram-230e6af8e547" %}</span></li>
   </ul>
-  <p class="center">Нужны детали — свяжитесь с нами, вышлем паспорт площадки одним файлом.</p><p class="center"><a class="btn btn--primary" href="#partner-form">Связаться</a></p>
+  <p class="center">{% cms_label "copy-partneram-d4a4bbde52a5" %}</p><p class="center"><a class="btn btn--primary" href="#partner-form">{% cms_label "copy-partneram-5c34e2eefbe4" %}</a></p>
 </div></section>
 
 <section class="section partner-formats">
   <div class="container">
-    <h2 class="center">5 форматов сотрудничества</h2>
+    <h2 class="center">{% cms_label "copy-partneram-b1b6ee197c05" %}</h2>
     <p class="center">Если не нашли подходящий вариант, всё равно напишите нам.<br class="partner-reference-break"> Обсудим вашу идею и подумаем, как воплотить её в Лучшем Сезоне.</p>
     <div class="partners">
       {% for column in direction_columns %}
       <ul class="partners__column">
         {% for direction in column %}
         <li class="partners__item" data-reveal>
-          <figure class="partners__media"><img src="{% static 'img/partners/' %}{{ direction.image }}" alt="{{ direction.image_alt }}" loading="lazy"></figure>
+          <figure class="partners__media">
+            {% if direction.image %}{% picture direction.image preset="card" alt=direction.image_alt %}
+            {% elif direction.original_image %}<img src="{% static 'img/partners/' %}{{ direction.original_image }}" alt="{{ direction.image_alt }}" loading="lazy">{% endif %}
+          </figure>
           <h3 class="partners__title">{{ direction.title }}</h3>
           {% for paragraph in direction.paragraphs %}<p>{% for line in paragraph %}{% if not forloop.first %}<br class="partner-reference-break"> {% endif %}{{ line }}{% endfor %}</p>{% endfor %}
-          <p class="partners__terms"><b>Предлагаем:</b> <span>{{ direction.offer }}</span></p>
-          <p class="partners__terms"><b>Ждём:</b> <span>{% for line in direction.expect_lines %}{% if not forloop.first %}<br class="partner-reference-break"> {% endif %}{{ line }}{% endfor %}</span></p>
+          <p class="partners__terms"><b>{% cms_label "copy-partneram-9f80c7ea3e01" %}</b> <span>{{ direction.offer }}</span></p>
+          <p class="partners__terms"><b>{% cms_label "copy-partneram-9c41420e8a7d" %}</b> <span>{% for line in direction.expect_lines %}{% if not forloop.first %}<br class="partner-reference-break"> {% endif %}{{ line }}{% endfor %}</span></p>
           <a class="btn btn--primary" href="?direction={{ direction.title|urlencode }}#partner-form">{{ direction.cta }}</a>
         </li>
         {% endfor %}
@@ -76,12 +80,12 @@
 
 <section class="section" id="partner-form">
   <div class="container container--narrow">
-    {% include "forms/request_form.html" with form=partner_form form_type="partner" title="сотрудничество" title_prefix="Предложить" lead="Обсудим вашу идею и поможем воплотить её в жизнь." submit_label="Отправить" %}
+    {% include "forms/request_form.html" with form=partner_form form_type="partner" request_copy="partner" %}
   </div>
 </section>
 <section class="section partner-faq faq-reference" id="partner-faq"><div class="container">
-  <h2 class="section__title section__title--center">Ответы на вопросы</h2>
+  <h2 class="section__title section__title--center">{% cms_label "copy-partneram-981d5d6995c7" %}</h2>
   {% include "includes/faq_items.html" with faq=partner_faq %}
-  <a class="btn btn--primary partner-faq__cta" href="#partner-form">Уточнить детали</a>
+  <a class="btn btn--primary partner-faq__cta" href="#partner-form">{% cms_label "copy-partneram-ef0b60f96677" %}</a>
 </div></section>
 {% endblock %}

@@ -1,7 +1,9 @@
+{% load content_tags %}
 {% comment %}
   Игровой блок (core/temp_more.py, типы см. там). b — данные блока, bare — без обёртки секции.
   Без JS блок остаётся читаемым: списки и варианты видны, просто не нажимаются.
 {% endcomment %}
+{% if b %}
 {% if not bare %}<section class="section t-play t-play--{{ b.type }}"><div class="container container--narrow">{% endif %}
 <div class="t-game t-game--{{ b.type }}" data-game="{{ b.type }}" data-game-key="{{ b.key }}">
   <p class="t-kicker">{% if b.type == "bingo" %}Игра{% elif b.type == "dice" %}Кубик{% elif b.type == "cards" %}Колода{% elif b.type == "teams" %}Инструмент{% elif b.type == "memory" %}Игра на память{% elif b.type == "trivia" %}Викторина{% elif b.type == "quiz" %}Тест{% elif b.type == "mixer" %}Конструктор{% elif b.type == "score" %}Табло{% elif b.type == "breath" %}Пауза{% endif %}</p>
@@ -13,7 +15,7 @@
       {% for cell in b.cells %}<li><button type="button" class="t-bingo__cell" aria-pressed="false">{{ cell }}</button></li>{% endfor %}
     </ul>
     <p class="t-game__done" data-game-done hidden aria-live="polite">{{ b.done }}</p>
-    <button type="button" class="t-game__reset" data-game-reset>Начать заново</button>
+    <button type="button" class="t-game__reset" data-game-reset>{% cms_label "copy--block-e002c4d78e8f" %}</button>
 
   {% elif b.type == "dice" %}
     <div class="t-dice" data-dice>
@@ -25,18 +27,18 @@
 
   {% elif b.type == "cards" %}
     <div class="t-deck" data-deck>
-      <div class="t-deck__card" data-deck-card aria-live="polite"><p data-deck-text>Нажмите, чтобы вытянуть первую карточку</p><span class="t-deck__count" data-deck-count></span></div>
+      <div class="t-deck__card" data-deck-card aria-live="polite"><p data-deck-text>{% cms_label "copy--block-f4cfd8d02a10" %}</p><span class="t-deck__count" data-deck-count></span></div>
     </div>
     <button type="button" class="btn btn--primary" data-deck-next>{{ b.button|default:"Вытянуть карточку" }}</button>
     <template data-deck-source>{% for card in b.cards %}<p>{{ card }}</p>{% endfor %}</template>
 
   {% elif b.type == "teams" %}
     <div class="t-teams" data-teams>
-      <label class="t-teams__label" for="teams-{{ b.key }}">Имена через запятую</label>
+      <label class="t-teams__label" for="teams-{{ b.key }}">{% cms_label "copy--block-0d4f9dd2807b" %}</label>
       <textarea id="teams-{{ b.key }}" class="t-teams__input" rows="3" data-teams-input placeholder="Аня, Боря, Вика, Гоша, Даша, Егор"></textarea>
       <div class="t-teams__row">
         <label>Команд: <select data-teams-count><option>2</option><option>3</option><option>4</option></select></label>
-        <button type="button" class="btn btn--primary" data-teams-go>Разделить</button>
+        <button type="button" class="btn btn--primary" data-teams-go>{% cms_label "copy--block-1ff2a5cd7563" %}</button>
       </div>
       <ol class="t-teams__out" data-teams-out aria-live="polite"></ol>
     </div>
@@ -44,8 +46,8 @@
   {% elif b.type == "memory" %}
     <p class="t-memory__stats" aria-live="polite">Ходов: <b data-memory-moves>0</b> · Пар: <b data-memory-pairs>0</b> из {{ b.items|length }}</p>
     <ul class="t-memory" data-memory data-items="{{ b.items|join:',' }}"></ul>
-    <p class="t-game__done" data-game-done hidden aria-live="polite">Все пары найдены! Теперь — знакомиться вживую.</p>
-    <button type="button" class="t-game__reset" data-game-reset>Перемешать</button>
+    <p class="t-game__done" data-game-done hidden aria-live="polite">{% cms_label "copy--block-f318e80f7c80" %}</p>
+    <button type="button" class="t-game__reset" data-game-reset>{% cms_label "copy--block-dcce319636f4" %}</button>
 
   {% elif b.type == "trivia" %}
     <ol class="t-trivia" data-trivia>
@@ -66,9 +68,9 @@
           <label class="filter-chip"><input type="radio" name="{{ b.key }}{{ forloop.counter }}" value="1"> {{ b2 }}</label>
         </fieldset>
       {% endfor %}
-      <button type="submit" class="btn btn--primary">Узнать</button>
+      <button type="submit" class="btn btn--primary">{% cms_label "copy--block-d396ec8c146f" %}</button>
       {% for title, text, url in b.results %}
-        <div class="t-quizlet__result" data-quiz-result="{{ forloop.counter0 }}" hidden aria-live="polite"><b>{{ title }}</b><p>{{ text }}</p>{% if url %}<a class="t-link" href="{{ url }}">Подробнее →</a>{% endif %}</div>
+        <div class="t-quizlet__result" data-quiz-result="{{ forloop.counter0 }}" hidden aria-live="polite"><b>{{ title }}</b><p>{{ text }}</p>{% if url %}<a class="t-link" href="{{ url }}">{% cms_label "copy--block-13dd3a254846" %}</a>{% endif %}</div>
       {% endfor %}
     </form>
 
@@ -93,15 +95,16 @@
         </div>
       {% endfor %}
     </div>
-    <button type="button" class="t-game__reset" data-game-reset>Обнулить</button>
+    <button type="button" class="t-game__reset" data-game-reset>{% cms_label "copy--block-e3242bac3135" %}</button>
 
   {% elif b.type == "breath" %}
     <div class="t-breath" data-breath data-minutes="{{ b.minutes|default:3 }}">
       <span class="t-breath__circle" data-breath-circle aria-hidden="true"></span>
-      <p class="t-breath__label" data-breath-label aria-live="polite">Готовы?</p>
+      <p class="t-breath__label" data-breath-label aria-live="polite">{% cms_label "copy--block-2726ae321a0b" %}</p>
       <p class="t-breath__time" data-breath-time>{{ b.minutes|default:3 }}:00</p>
     </div>
-    <button type="button" class="btn btn--primary" data-breath-go>Начать</button>
+    <button type="button" class="btn btn--primary" data-breath-go>{% cms_label "copy--block-3de5696f8f40" %}</button>
   {% endif %}
 </div>
 {% if not bare %}</div></section>{% endif %}
+{% endif %}

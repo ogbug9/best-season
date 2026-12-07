@@ -232,7 +232,7 @@ class AnalyticsTests(TestCase):
         session['bs_form_success'] = {'type': 'fallback', 'path': home}
         session.save()
         body = self.client.get(home, {"form": "ok", "ft": "fallback"}).content.decode()
-        self.assertEqual(body.count("Ответим в течение рабочего дня."), 2)
+        self.assertEqual(body.count("Ответим в течение рабочего дня."), 1)
         self.assertNotIn("Свяжемся с вами в ближайшее время.", body)
 
     def test_hourly_section_can_be_hidden(self):

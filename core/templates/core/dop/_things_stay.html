@@ -1,38 +1,42 @@
-{% load wagtailcore_tags static marketing_tags %}
-<section class="things-stay" aria-labelledby="things-stay-title">
+{% load content_tags %}
+{% load wagtailcore_tags static marketing_tags media_tags %}
+{% if stay_panels %}<section class="things-stay" aria-labelledby="things-stay-title">
   <div class="container">
-    <h2 class="things-title" id="things-stay-title">Если остаётесь подольше</h2>
-    <p class="things-lead">Активности на территории, наши праздники и мастер-классы, места в округе.<br> За два дня всё это не успеть — и это лучший довод остаться подольше.</p>
-    <div class="chips things-stay__chips" data-chips="stay" data-chips-default="active" role="group" aria-label="Занятия для долгого отдыха">
+    <h2 class="things-title" id="things-stay-title">{{ things_copy.stay_title }}</h2>
+    <p class="things-lead">{% for line in things_copy.stay_lead.splitlines %}{{ line }}{% if not forloop.last %}<br> {% endif %}{% endfor %}</p>
+    <div class="chips things-stay__chips" data-chips="stay" data-chips-default="{{ stay_panels.0.code }}" role="group" aria-label="Занятия для долгого отдыха">
       {% for panel in stay_panels %}<button class="filter-chip" type="button" data-chip="{{ panel.code }}"><span>{{ panel.title }}</span></button>{% endfor %}
     </div>
     <div data-chips-for="stay">
       {% for panel in stay_panels %}
         <article class="things-stay__panel" data-tags="{{ panel.code }}" aria-labelledby="stay-{{ panel.code }}">
-          <h3 class="things-title things-title--dark" id="stay-{{ panel.code }}">{{ panel.title }}</h3>
-          <p class="things-lead">{{ panel.lead|linebreaksbr }}</p>
+          <div class="things-stay__heading">
+            <h3 class="things-title things-title--dark" id="stay-{{ panel.code }}">{{ panel.title }}</h3>
+            <p class="things-lead">{% for line in panel.lead.splitlines %}{{ line }}{% if not forloop.last %}<br> {% endif %}{% endfor %}</p>
+          </div>
           <ul class="things-stay__grid">
             {% for card in panel.cards %}
               <li class="things-stay__card">
-                <div class="things-stay__media"><img src="{% static 'img/things/'|add:card.photo|add:'.webp' %}" width="885" height="600" alt="" loading="lazy" decoding="async"></div>
+                <div class="things-stay__media">
+                  {% if card.image %}{% picture card.image preset="card" alt="" %}
+                  {% elif card.photo %}<img src="{% static 'img/things/'|add:card.photo|add:'.webp' %}" width="885" height="600" alt="" loading="lazy" decoding="async">{% endif %}
+                </div>
                 <div>
-                  <h4>{{ card.title|linebreaksbr }}</h4>
-                  <p>{{ card.text|linebreaksbr }}</p>
-                  {% if card.map %}<a class="btn btn--outline things-stay__map" href="https://yandex.ru/maps/?text=Теннисный%20корт%20Страхово%20Тульская%20область" target="_blank" rel="noopener">Открыть на Яндекс Картах</a>{% endif %}
+                  <h4>{% for line in card.title.splitlines %}{{ line }}{% if not forloop.last %}<br> {% endif %}{% endfor %}</h4>
+                  <p>{% for line in card.text.splitlines %}{{ line }}{% if not forloop.last %}<br> {% endif %}{% endfor %}</p>
+                  {% if card.map_url %}<a class="btn btn--outline things-stay__map" href="{{ card.map_url }}" target="_blank" rel="noopener">{% cms_label "copy--things-stay-97d904ec0ba7" %}</a>{% endif %}
                 </div>
               </li>
             {% endfor %}
           </ul>
           <div class="things-stay__actions">
-            {% if panel.code == 'nearby' and nearby_page %}
-              <a class="btn btn--primary" href="{% pageurl nearby_page %}">Больше активностей</a>
-            {% elif activities_page %}
-              <a class="btn btn--primary" href="{% pageurl activities_page %}#activities-title">Больше активностей</a>
+            {% if panel.destination.live %}
+              <a class="btn btn--primary" href="{% pageurl panel.destination %}{% if panel.fragment %}#{{ panel.fragment }}{% endif %}">{% cms_label "copy--things-stay-90a8e498df67" %}</a>
             {% endif %}
-            {% if telegram %}<a class="btn btn--outline" href="{% marketing_url telegram 'chem_zanyatsya' things.ASK_TEXT %}" rel="noopener" target="_blank">Уточнить детали</a>{% endif %}
+            {% if telegram %}<a class="btn btn--outline" href="{% marketing_url telegram 'chem_zanyatsya' things_copy.ask_text %}" rel="noopener" target="_blank">{% cms_label "copy--things-stay-193f7ef3b0e1" %}</a>{% endif %}
           </div>
         </article>
       {% endfor %}
     </div>
   </div>
-</section>
+</section>{% endif %}

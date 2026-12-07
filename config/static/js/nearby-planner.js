@@ -1,6 +1,76 @@
 (function () {
   "use strict";
 
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function routePhotos(container, photo) {
+    const cover = photo.getAttribute("src");
+    const coverAlt = photo.alt;
+    let rows = [];
+    let active = 0;
+    let useCover = true;
+    let manual = false;
+    let visible = false;
+
+    function select(index) {
+      active = index;
+      const row = rows[index];
+      const source = row?.dataset.photo || (useCover ? cover : "");
+      rows.forEach((stop, position) => {
+        stop.classList.toggle("is-route-active", position === active);
+        stop.querySelector(".route-stop").setAttribute("aria-pressed", String(position === active));
+      });
+      photo.hidden = !source;
+      if (source && photo.getAttribute("src") !== source) photo.src = source;
+      photo.alt = row?.dataset.photo ? row.dataset.title || "" : useCover ? coverAlt : "";
+      photo.dataset.place = row?.dataset.place || "";
+    }
+
+    container.classList.add("has-route-photos");
+    container.addEventListener("click", event => {
+      const button = event.target.closest(".route-stop");
+      if (!button) return;
+      const index = rows.indexOf(button.closest("li"));
+      if (index < 0) return;
+      manual = true;
+      select(index);
+    });
+
+    if (window.IntersectionObserver) {
+      const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+      observer.observe(container);
+    } else {
+      visible = true;
+    }
+    window.setInterval(() => {
+      if (rows.length < 2 || !visible || document.hidden || manual || reducedMotion.matches
+          || container.matches(":hover, :focus-within")) return;
+      select((active + 1) % rows.length);
+    }, 5000);
+
+    return function refresh(list, defaultPhoto = true) {
+      const previous = rows[active]?.dataset.place;
+      useCover = defaultPhoto;
+      rows = Array.from(list?.children || []);
+      rows.forEach(row => {
+        const title = row.querySelector("b");
+        if (title.parentElement.matches(".route-stop")) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "route-stop";
+        title.replaceWith(button);
+        button.append(title);
+      });
+      const index = previous ? rows.findIndex(row => row.dataset.place === previous) : -1;
+      if (index < 0) manual = false;
+      select(Math.max(0, index));
+    };
+  }
+
+  document.querySelectorAll("[data-route-slideshow]").forEach(card => {
+    routePhotos(card, card.querySelector("img"))(card.querySelector("ol"));
+  });
+
   const root = document.querySelector("[data-nearby-planner]");
   if (!root) return;
 
@@ -18,6 +88,7 @@
   const example = root.querySelector("[data-ready-route-example]");
   const routeList = root.querySelector("[data-ready-route-list]");
   const photo = root.querySelector("[data-ready-route-photo]");
+  const refreshRoutePhotos = routePhotos(photo.closest(".pn-ready-route"), photo);
   const summary = root.querySelector("[data-ready-route-summary]");
   const warning = root.querySelector("[data-ready-route-warning]");
   const emptySummary = summary.textContent;
@@ -49,8 +120,11 @@
     const bands = distances.find(button => button.getAttribute("aria-pressed") === "true").dataset.distance.split(" ");
     groups.forEach(({ element, cards: groupCards }) => {
       groupCards.forEach(card => {
+        const { band, minutes } = card.dataset;
+        const matchesDistance = bands.includes(band)
+          || (bands.includes("outer") && band === "mid" && Number(minutes) === 30);
         card.hidden = Boolean(kind && kind !== card.dataset.tags)
-          || !bands.includes(card.dataset.band);
+          || !matchesDistance;
       });
       element.hidden = groupCards.every(card => card.hidden);
     });
@@ -87,20 +161,12 @@
 
   function renderPlan() {
     updateAvailability();
-    const first = plan[0];
-    const source = first ? first.dataset.photo : photo.dataset.placeholder;
-    photo.hidden = !source;
-    if (source) {
-      if (photo.getAttribute("src") !== source) photo.src = source;
-      photo.alt = first?.dataset.title || "";
-    } else {
-      photo.removeAttribute("src");
-      photo.alt = "";
-    }
-    photo.dataset.place = first?.dataset.key || "";
 
     routeList.replaceChildren(...plan.map((item, index) => {
       const row = document.createElement("li");
+      row.dataset.place = item.dataset.key;
+      row.dataset.photo = item.dataset.photo || "";
+      row.dataset.title = item.dataset.title;
       const title = document.createElement("b");
       title.textContent = (index + 1) + " · " + item.dataset.title;
       row.append(title);
@@ -109,23 +175,30 @@
         status.textContent = "В этот день закрыто";
         row.append(status);
       }
+      const buttons = document.createElement("div");
+      buttons.className = "pn-ready-route__controls";
       if (plan.length > 1) {
-        const buttons = document.createElement("div");
-        buttons.className = "pn-ready-route__controls";
         buttons.append(moveButton(item, -1, index), moveButton(item, 1, index));
-        row.append(buttons);
       }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.dataset.remove = index;
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Убрать из маршрута: " + item.dataset.title);
+      buttons.append(remove);
+      row.append(buttons);
       return row;
     }));
-    routeList.hidden = !first;
+    routeList.hidden = !plan.length;
     example.hidden = !showExample;
+    refreshRoutePhotos(showExample ? example : routeList, showExample || !plan.length);
     summary.hidden = showExample;
     warning.hidden = plan.length < 4;
     // Между локациями нет замеров. Оценка складывает поездки туда и обратно
     // от глэмпинга; для теплохода в исходных данных указано время рейса.
     const total = plan.reduce((sum, item) => sum + 2 * minutes(item), 0);
     const duration = [total >= 60 && Math.floor(total / 60) + " ч", total % 60 && total % 60 + " мин"].filter(Boolean).join(" ");
-    summary.textContent = first ? "В дороге примерно " + duration + " — не считая остановок" : emptySummary;
+    summary.textContent = plan.length ? "В дороге примерно " + duration + " — не считая остановок" : emptySummary;
     arrangeCards();
   }
 
@@ -138,7 +211,7 @@
     showExample = false;
     renderPlan();
   });
-  items.forEach(item => item.addEventListener("change", () => {
+  function updatePlanItem(item) {
     showExample = false;
     if (item.checked) {
       plan.push(item);
@@ -148,8 +221,21 @@
       if (plan.length < 2) manuallyOrdered = false;
     }
     renderPlan();
-  }));
+  }
+  items.forEach(item => item.addEventListener("change", () => updatePlanItem(item)));
   routeList.addEventListener("click", event => {
+    const remove = event.target.closest("[data-remove]");
+    if (remove) {
+      const index = Number(remove.dataset.remove);
+      const item = plan[index];
+      item.checked = false;
+      updatePlanItem(item);
+      const nextRow = routeList.children[Math.min(index, plan.length - 1)];
+      const nextControl = nextRow?.querySelector("[data-remove]")
+        || (item.closest("[data-guide-card]").hidden ? day : item);
+      nextControl.focus();
+      return;
+    }
     const button = event.target.closest("[data-move]");
     if (!button || button.disabled) return;
     const index = Number(button.dataset.index);

@@ -1,5 +1,6 @@
 {% load static i18n wagtailcore_tags media_tags %}
 <aside class="home-event" data-home-event="{{ event.pk }}:{{ event.date|date:'Y-m-d' }}" aria-label="Ближайшее событие">
+  <h2 class="home-event__title">{{ event.title }}</h2>
   {% if event.image or event.banner_photo == "new-year" %}
     <div class="home-event__photo">
       {% if event.image %}
@@ -9,12 +10,9 @@
       {% endif %}
     </div>
   {% endif %}
-  <div class="home-event__body">
-    {% language "ru" %}
-      <p>Ближайшее событие · <time datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:"j b" }}</time>{% if event.end_date and event.end_date != event.date %} – <time datetime="{{ event.end_date|date:'Y-m-d' }}">{{ event.end_date|date:"j b" }}</time>{% endif %}</p>
-    {% endlanguage %}
-    <h2>{{ event.title }}</h2>
-    <a class="home-event__link" href="{% pageurl events_page %}#event-{{ event.pk }}">Подробнее<span class="visually-hidden"> о событии «{{ event.title }}»</span></a>
-  </div>
+  {% language "ru" %}
+    <p class="home-event__dates"><time datetime="{{ event.date|date:'Y-m-d' }}">{{ event.date|date:"j b" }}</time>{% if event.end_date and event.end_date != event.date %} – <time datetime="{{ event.end_date|date:'Y-m-d' }}">{{ event.end_date|date:"j b" }}</time>{% endif %}</p>
+  {% endlanguage %}
+  <a class="home-event__link" href="{% pageurl events_page %}#event-{{ event.pk }}">Подробнее<span class="visually-hidden"> о событии «{{ event.title }}»</span></a>
   <button class="home-event__close" type="button" aria-label="Скрыть анонс" hidden>×</button>
 </aside>

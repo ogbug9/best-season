@@ -14,9 +14,9 @@
 
 <section class="section">
   <div class="container container--narrow center" data-reveal>
-    <h2>Дневник Сезона</h2>
-    <p>Что у нас происходит: новые постройки, сезонные акции, наши рубрики и места по соседству, куда стоит съездить.</p>
-    {% if diary_page %}<a class="btn btn--outline" href="{% pageurl diary_page %}">Читать Дневник Сезона</a>{% endif %}
+    <h2>{% cms_label "copy-rassylka-5c92095d4e0f" %}</h2>
+    <p>{% cms_label "copy-rassylka-8195e6939e71" %}</p>
+    {% if diary_page %}<a class="btn btn--outline" href="{% pageurl diary_page %}">{% cms_label "copy-rassylka-da23fd43d362" %}</a>{% endif %}
   </div>
 </section>
 
@@ -41,7 +41,7 @@
 {% if highlights %}
 <section class="section">
   <div class="container">
-    <h2 class="section__title section__title--center">Лучшее из канала</h2>
+    <h2 class="section__title section__title--center">{% cms_label "copy-rassylka-8a9b1c006c75" %}</h2>
     <ul class="highlights">
       {% for post in highlights %}
         <li class="highlights__item" data-reveal>
@@ -59,7 +59,7 @@
 
 <section class="section">
   <div class="container container--narrow">
-    <h2 class="center">Рубрики</h2>
+    <h2 class="center">{% cms_label "copy-rassylka-129fa26a5232" %}</h2>
     <ul class="rubrics">
       {% for tag, text in rubrics %}<li data-reveal><b>{{ tag }}</b><span>{{ text }}</span></li>{% endfor %}
     </ul>
@@ -68,10 +68,10 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Подпишитесь, чтобы не пропустить</h2>
+    <h2>{% cms_label "copy-rassylka-39b412e43f55" %}</h2>
     <p class="split__actions diary__actions">
-      {% if s.telegram_url %}<a class="btn btn--primary" href="{% marketing_url s.telegram_url 'rassylka' %}" rel="noopener" target="_blank">Подписаться в Telegram</a>{% endif %}
-      {% if s.vk_url %}<a class="btn btn--outline" href="{% marketing_url s.vk_url 'rassylka' %}" rel="noopener" target="_blank">Мы во ВКонтакте</a>{% endif %}
+      {% if s.telegram_url %}<a class="btn btn--primary" href="{% marketing_url s.telegram_url 'rassylka' %}" rel="noopener" target="_blank">{% cms_label "copy-rassylka-95632acf4631" %}</a>{% endif %}
+      {% if s.vk_url %}<a class="btn btn--outline" href="{% marketing_url s.vk_url 'rassylka' %}" rel="noopener" target="_blank">{% cms_label "copy-rassylka-fdb5e46d3b25" %}</a>{% endif %}
     </p>
   </div>
 </section>

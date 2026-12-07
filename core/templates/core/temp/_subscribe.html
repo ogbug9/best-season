@@ -1,12 +1,13 @@
+{% load content_tags %}
 {% load marketing_tags %}
 {% with s=settings.core.SiteSettings %}
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Подпишитесь, чтобы не пропустить</h2>
-    <p>Новые истории, сезонные акции и жизнь фермы — сначала в наших каналах.</p>
+    <h2>{% cms_label "copy--subscribe-b02889b177a6" %}</h2>
+    <p>{% cms_label "copy--subscribe-7cebcb5d9d7e" %}</p>
     <p class="split__actions diary__actions">
-      {% if s.telegram_url %}<a class="btn btn--primary" href="{% marketing_url s.telegram_url 'dnevnik' %}" rel="noopener" target="_blank">Подписаться в Telegram</a>{% endif %}
-      {% if s.vk_url %}<a class="btn btn--outline" href="{% marketing_url s.vk_url 'dnevnik' %}" rel="noopener" target="_blank">Мы во ВКонтакте</a>{% endif %}
+      {% if s.telegram_url %}<a class="btn btn--primary" href="{% marketing_url s.telegram_url 'dnevnik' %}" rel="noopener" target="_blank">{% cms_label "copy--subscribe-ba0e5510cc20" %}</a>{% endif %}
+      {% if s.vk_url %}<a class="btn btn--outline" href="{% marketing_url s.vk_url 'dnevnik' %}" rel="noopener" target="_blank">{% cms_label "copy--subscribe-fee1d372e361" %}</a>{% endif %}
     </p>
   </div>
 </section>

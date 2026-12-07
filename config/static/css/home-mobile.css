@@ -245,7 +245,7 @@
 .site .footer__center { order: 2; width: 100%; margin-top: 20px; }
 .site .footer__center p { margin: 0; }
 .site .footer__center .footer__meta-note { margin-top: 20px; }
-.site .footer__center > p:nth-child(2) { margin-top: 22px; text-align: left; padding-left: 27px; }
+.site .footer__center .footer__meta-notice { margin-top: 22px; padding-inline: var(--s-4); text-align: left; }
 .site .faq__question { position: relative; }
 .site .faq__question::before { content: ''; position: absolute; inset: -3.5px 0; }
 .page-home .photo-mosaic__text .section__lead { margin-bottom: 6px; }

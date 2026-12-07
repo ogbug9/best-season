@@ -1,3 +1,4 @@
+{% load content_tags %}
 {% load media_tags houses_tags %}
         <li class="reviews__item"{% if review_filter %} data-tags="{% if review.house %}{{ review.house.slug }}{% else %}none{% endif %}{% for key in review.theme_keys %} {{ key }}{% endfor %}" data-reveal{% endif %}>
           {% if review.image %}
@@ -16,7 +17,7 @@
             {% if review.visit_date %}<p class="reviews__meta">{{ review.visit_date|date:"F Y" }}</p>{% endif %}
             {% if review.text|length > 440 %}
               <details class="guest-review">
-                <summary><span class="guest-review__preview">{{ review.text|truncatechars:320 }}</span><span class="guest-review__action">Читать полностью</span></summary>
+                <summary><span class="guest-review__preview">{{ review.text|truncatechars:320 }}</span><span class="guest-review__action">{% cms_label "copy--review-card-8d81024fc30a" %}</span></summary>
                 <blockquote class="reviews__text">{{ review.text|linebreaks }}</blockquote>
               </details>
             {% else %}<blockquote class="reviews__text">{{ review.text|linebreaks }}</blockquote>{% endif %}

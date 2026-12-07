@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static wagtailcore_tags content_tags marketing_tags layout_tags %}
+{% load static wagtailcore_tags content_tags marketing_tags layout_tags media_tags %}
 {% block body_class %}page-dop page-scenarios page-with-section-backgrounds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/temp-pages.css' %}?v=20261112-cards-faq-fixes"><link rel="stylesheet" href="{% static 'css/things.css' %}?v=20261123-faq-layers"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-partners-faq">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/temp-pages.css' %}?v=20261112-cards-faq-fixes"><link rel="stylesheet" href="{% static 'css/things.css' %}?v=20261207-things-reference"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261207-things-reference">{% endblock %}
 {% block extra_js %}<script src="{% static 'js/temp-pages.js' %}?v=20261112-cards-faq-fixes" defer></script>{% endblock %}
 
 {% comment %}
@@ -21,39 +21,39 @@
 
 <section class="things-hook">
   <div class="container things-hook__grid">
-    <p class="things-hook__title">{{ things.HOOK.title|linebreaksbr }}</p>
+    <p class="things-hook__title">{{ things_copy.hook_title|linebreaksbr }}</p>
     <div class="things-hook__side">
-      <p class="things-hook__text">{{ things.HOOK.text|linebreaksbr }}</p>
-      <a class="btn btn--primary" href="#scenarios">{{ things.HOOK.button }}</a>
+      <p class="things-hook__text">{{ things_copy.hook_text|linebreaksbr }}</p>
+      {% if scenarios %}<a class="btn btn--primary" href="#scenarios">{{ things_copy.hook_button }}</a>{% endif %}
     </div>
   </div>
 </section>
 
-<section class="section things-compare">
+{% if things_copy.compare %}<section class="section things-compare">
   <div class="container">
-    <h2 class="things-title">{{ things.COMPARE_TITLE }}</h2>
+    <h2 class="things-title">{{ things_copy.compare_title }}</h2>
     <ul class="things-compare__list">
-      {% for city, here in things.COMPARE %}
-        <li class="things-compare__row" data-reveal><s>{{ city }}</s><span class="things-compare__arrow" aria-hidden="true"></span><span>{{ here }}</span></li>
+      {% for pair in things_copy.compare %}
+        <li class="things-compare__row" data-reveal><s>{{ pair.city }}</s><span class="things-compare__arrow" aria-hidden="true"></span><span>{{ pair.here }}</span></li>
       {% endfor %}
     </ul>
   </div>
-</section>
+</section>{% endif %}
 
 <section class="section things-tip-section">
   <div class="container">
     <div class="things-tip-wrap" data-reveal>
       <aside class="x-note things-tip">
-        <h2 class="x-note__title">{{ things.TIP.title }}</h2>
-        <p class="x-note__text">{{ things.TIP.text|linebreaksbr }}</p>
+        <h2 class="x-note__title">{{ things_copy.tip_title }}</h2>
+        <p class="x-note__text">{{ things_copy.tip_text|linebreaksbr }}</p>
       </aside>
     </div>
   </div>
 </section>
 
-<section class="things-scenarios" id="scenarios" aria-labelledby="scenarios-title">
+{% if scenarios %}<section class="things-scenarios" id="scenarios" aria-labelledby="scenarios-title">
   <div class="container">
-    <h2 class="things-title" id="scenarios-title">{{ things.SCENARIOS_TITLE }}</h2>
+    <h2 class="things-title" id="scenarios-title">{{ things_copy.scenarios_title }}</h2>
     <div class="chips scenarios__chips" data-chips="who" data-chips-default="{{ scenarios.0.code }}" role="group" aria-label="С кем едете">
       {% for scenario in scenarios %}<button type="button" class="filter-chip" data-chip="{{ scenario.code }}">{{ scenario.label }}</button>{% endfor %}
     </div>
@@ -67,14 +67,16 @@
           <ol class="scenario__steps scenario__steps--{{ scenario.steps|length }}">
             {% for step in scenario.steps %}
               <li class="scenario__step">
-                <div class="scenario__media"><img src="{% static 'img/things/'|add:step.photo|add:'.webp' %}" {% if scenario.code == "pet" %}width="680" height="461"{% else %}width="590" height="400"{% endif %} alt="" loading="lazy" decoding="async">
+                <div class="scenario__media">
+                  {% if step.image %}{% picture step.image preset="card" alt="" %}
+                  {% elif step.photo %}<img src="{% static 'img/things/'|add:step.photo|add:'.webp' %}" {% if scenario.code == "pet" %}width="680" height="461"{% else %}width="590" height="400"{% endif %} alt="" loading="lazy" decoding="async">{% endif %}
                   {% if step.service.price %}<span class="card__badge scenario__price">от {{ step.service.price_display }} ₽ {{ step.service.get_price_unit_display|lower }}</span>{% endif %}
                 </div>
                 <p class="scenario__time">{{ step.time }}</p>
                 <h4 class="scenario__step-title">{{ step.title|linebreaksbr }}</h4>
                 <p class="scenario__text">{{ step.text|linebreaksbr }}</p>
                 {% if step.service and step.service.price %}
-                  <button type="button" class="btn btn--primary scenario__add" data-booking-open data-entry-point="7" data-entry-page="scenario-{{ scenario.code }}">Забронировать</button>
+                  <button type="button" class="btn btn--primary scenario__add" data-booking-open data-entry-point="7" data-entry-page="scenario-{{ scenario.code }}">{% cms_label "copy-chem-zanyatsya-c7704e689bfc" %}</button>
                 {% endif %}
               </li>
             {% endfor %}
@@ -85,11 +87,11 @@
             <p>{{ scenario.note|linebreaksbr }}</p>
             <p class="scenario__actions">
               {% if scenario.house_page %}
-                <button type="button" class="btn btn--primary scenario__btn scenario__btn--book" data-booking-open data-entry-point="7" data-entry-page="scenario-{{ scenario.code }}">Забронировать даты</button>
+                <button type="button" class="btn btn--primary scenario__btn scenario__btn--book" data-booking-open data-entry-point="7" data-entry-page="scenario-{{ scenario.code }}">{% cms_label "copy-chem-zanyatsya-e4d37216fd4b" %}</button>
                 <a class="btn btn--outline scenario__btn scenario__btn--house" href="{% pageurl scenario.house_page %}">{{ scenario.house_label }}</a>
               {% else %}
-                {% if houses_page %}<a class="btn btn--primary scenario__btn scenario__btn--choose" href="{% pageurl houses_page %}">Выбрать домик</a>{% endif %}
-                {% if telegram %}<a class="btn btn--outline scenario__btn scenario__btn--ask" href="{% marketing_url telegram 'chem_zanyatsya' things.ASK_TEXT %}" rel="noopener" target="_blank">Уточнить детали</a>{% endif %}
+                {% if houses_page %}<a class="btn btn--primary scenario__btn scenario__btn--choose" href="{% pageurl houses_page %}">{% cms_label "copy-chem-zanyatsya-b835bd700b4a" %}</a>{% endif %}
+                {% if telegram %}<a class="btn btn--outline scenario__btn scenario__btn--ask" href="{% marketing_url telegram 'chem_zanyatsya' things_copy.ask_text %}" rel="noopener" target="_blank">{% cms_label "copy-chem-zanyatsya-0169b92aec23" %}</a>{% endif %}
               {% endif %}
             </p>
           </div>
@@ -97,47 +99,48 @@
       </article>
     {% endfor %}
   </div>
-</section>
+</section>{% endif %}
 
-<section class="section t-play t-play--dice things-dice"><div class="container container--narrow">
-  {% include "core/temp/play/_block.html" with b=things.DICE bare=True %}
-</div></section>
+{% if things_dice.show %}<section class="section t-play t-play--dice things-dice"><div class="container container--narrow">
+  {% include "core/temp/play/_block.html" with b=things_dice bare=True %}
+</div></section>{% endif %}
 
-<section class="section things-rain">
+{% if things_copy.rainy %}<section class="section things-rain">
   <div class="container">
-    <h2 class="things-title things-title--dark">{{ things.RAINY_TITLE }}</h2>
-    <p class="things-lead">{{ things.RAINY_LEAD|linebreaksbr }}</p>
+    <h2 class="things-title things-title--dark">{{ things_copy.rainy_title }}</h2>
+    <p class="things-lead">{{ things_copy.rainy_lead|linebreaksbr }}</p>
     <ul class="things-rain__list">
-      {% for icon, title, text in things.RAINY %}
-        <li class="things-rain__card things-rain__card--{{ icon }}" data-reveal>
-          <img class="things-rain__photo" src="{% static 'img/things/rain-photo-'|add:icon|add:'.webp' %}" width="564" height="560" alt="" loading="lazy" decoding="async">
-          <b class="things-rain__title">{{ title|linebreaksbr }}</b>
-          <span class="things-rain__text">{{ text|linebreaksbr }}</span>
+      {% for card in things_copy.rainy %}
+        <li class="things-rain__card things-rain__card--{{ card.icon }}" data-reveal>
+          {% if card.image %}{% picture card.image preset="card" alt="" css_class="things-rain__photo" %}
+          {% else %}<img class="things-rain__photo" src="{% static 'img/things/rain-photo-'|add:card.icon|add:'.webp' %}" width="564" height="560" alt="" loading="lazy" decoding="async">{% endif %}
+          <b class="things-rain__title">{{ card.title|linebreaksbr }}</b>
+          <span class="things-rain__text">{{ card.text|linebreaksbr }}</span>
         </li>
       {% endfor %}
     </ul>
   </div>
-</section>
+</section>{% endif %}
 
-<section class="section things-packing">
+{% if things_copy.packing %}<section class="section things-packing">
   <div class="container container--narrow">
     <div class="checklist" data-checklist="weekend">
-      <div class="checklist__head"><h2>{{ things.PACKING_TITLE }}</h2><span class="checklist__count" data-checklist-count></span></div>
+      <div class="checklist__head"><h2>{{ things_copy.packing_title }}</h2><span class="checklist__count" data-checklist-count></span></div>
       <ul>
-        {% for key, text in things.PACKING %}<li><label><input type="checkbox" value="{{ key }}"> {{ text }}</label></li>{% endfor %}
+        {% for item in things_copy.packing %}<li><label><input type="checkbox" value="{{ item.key }}"> {{ item.text }}</label></li>{% endfor %}
       </ul>
     </div>
   </div>
-</section>
+</section>{% endif %}
 
 {% include "core/dop/_things_stay.html" %}
 
-<section class="section things-faq faq-reference faq-reference--tail" aria-labelledby="things-faq-title">
+{% if things_faq %}<section class="section things-faq" aria-labelledby="things-faq-title">
   <div class="container">
-    <h2 class="things-title things-title--dark" id="things-faq-title">Ответы на вопросы</h2>
+    <h2 class="things-title things-title--dark" id="things-faq-title">{% cms_label "copy-chem-zanyatsya-3c8f907248f2" %}</h2>
     {% include "includes/faq_items.html" with faq=things_faq faq_layout="things_faq" %}
   </div>
-</section>
+</section>{% endif %}
 
 {% endwith %}
 {% endblock %}

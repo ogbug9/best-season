@@ -1,6 +1,7 @@
 {% extends "core/reference_base.html" %}
 {% load static marketing_tags content_tags wagtailcore_tags media_tags reference_pages %}
 {% block body_class %}page-contacts ref-page ref-page--contour ref-contacts{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/contact-map.css' %}">{% endblock %}
 {% block content %}
 {% with s=settings.core.SiteSettings %}
 {% firstof s.telegram_chat_url s.telegram_url as telegram %}
@@ -114,12 +115,7 @@
     <a class="btn btn--outline ref-button" href="{{ map_url }}" rel="noopener" target="_blank">Яндекс Карты</a>
     <a class="btn btn--outline ref-button" href="{{ s.two_gis_map_url|default:'https://2gis.ru/ru_tula_oblast_rwop/geo/70000001101888577/37.277633,54.726804' }}" rel="noopener" target="_blank">2ГИС</a>
   </div>
-  <div class="ref-map" data-map data-map-src="{{ page.map_embed_url|default:'https://yandex.ru/map-widget/v1/?ol=biz&oid=3306085141&z=18' }}">
-    <button class="ref-map__activate" type="button" aria-label="Загрузить интерактивную карту" data-map-load>
-      {% if page.map_image %}{% picture page.map_image preset="gallery" alt="" %}
-      {% else %}<img src="{% static 'img/reference-pages/contacts-map.webp' %}" width="931" height="315" alt="" loading="lazy">{% endif %}
-    </button>
-  </div>
+  {% include "core/includes/contact_map.html" with map_page=page only %}
 </section>
 
 {% reference_contact_cards as cards %}

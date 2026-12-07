@@ -1,7 +1,6 @@
 {% extends "core/temp/more/_base.html" %}
 {% load media_tags content_tags %}
 {% comment %} Костровая зона: ночная страница. Звёзды, свечение огня, колода «Карточки для разговоров» как главное. {% endcomment %}
-{% block body_class %}page-dop page-temp page-more page-more--koster t-night{% endblock %}
 {% block content %}
 <section class="t-night-hero">
   <span class="t-stars" aria-hidden="true"></span>
@@ -36,7 +35,7 @@
 
 <section class="section t-night-section">
   <div class="container container--narrow center">
-    <p class="t-night-rule">После 23:00 у домиков — потише. Громкую часть вечера лучше перенести в беседку «Корабль»: она стоит в стороне и никому не мешает.</p>
+    <p class="t-night-rule">{% cms_label "copy-koster-a977ff368f82" %}</p>
   </div>
 </section>
 
@@ -44,7 +43,7 @@
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Вечер у огня начинается с брони</h2>
+    <h2>{% cms_label "copy-koster-5f0abdf8d406" %}</h2>
     {% include "core/temp/more/_ask.html" with book=True %}
   </div>
 </section>

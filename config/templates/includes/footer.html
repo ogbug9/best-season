@@ -33,7 +33,7 @@
           <p><a class="footer__phone" href="tel:{{ s.phone|default:'+79912550837' }}">{{ s.phone_display|default:s.phone|default:'+7 (991) 255-08-37' }}</a></p>
           {% if not reference_footer %}
           <p class="footer__address">{{ s.address|default:"Тульская область, Заокский район, с. Страхово, ул. Заречная, 44" }}</p>
-          <p><a class="btn btn--outline footer__map" href="{% marketing_url s.yandex_map_url|default:'https://yandex.ru/maps/?oid=3306085141' 'footer' %}" target="_blank" rel="noopener">Мы на Картах</a></p>
+          <p><a class="btn btn--outline footer__map" href="{% marketing_url s.yandex_map_url|default:'https://yandex.ru/maps/?oid=3306085141' 'footer' %}" target="_blank" rel="noopener">{% cms_label "copy-footer-cf9468907fb4" %}</a></p>
           {% endif %}
           <p><a href="mailto:{{ s.email|default:'bestseasonst@gmail.com' }}">{{ s.email|default:'bestseasonst@gmail.com' }}</a></p>
           {% if reference_footer %}<p class="footer__hours">{{ s.work_hours|default:"10:00 – 22:00" }}</p>{% endif %}
@@ -96,7 +96,7 @@
 
       <div class="footer__center">
         <p>{% cms_text "footer-c75bbc08a90a" %} {% now "Y" %}{% cms_text "footer-8792ac747bae" %}</p>
-        <p class="footer__meta-note">{% cms_text "footer-62a4aef192cf" %}</p>
+        <p class="footer__meta-note footer__meta-notice">{% cms_text "footer-62a4aef192cf" %}</p>
         {% comment %}
           Указание автора обязательно по лицензии CC BY 4.0, под которой
           распространяется шрифт Etude Noire. Убирать нельзя — без него

@@ -13,7 +13,7 @@
 
 <section class="section">
   <div class="container container--narrow">
-    <h2>Как проходит бронь</h2>
+    <h2>{% cms_label "copy-pravila-ec33c114895e" %}</h2>
     <ol class="route-steps">
       {% for title, text in booking_steps %}
         <li class="route-steps__item{% if forloop.last %} route-steps__item--end{% endif %}" data-reveal><b>{{ title }}</b><span>{{ text }}</span></li>
@@ -24,7 +24,7 @@
 
 <section class="section">
   <div class="container container--narrow">
-    <h2>Если планы изменятся</h2>
+    <h2>{% cms_label "copy-pravila-6ccc209d395b" %}</h2>
     <ul class="fact-cards cancel-scale">
       {% for value, label in cancel_scale %}<li class="fact-cards__item cancel-scale__item cancel-scale__item--{{ forloop.counter }}" data-reveal><b class="fact-cards__value">{{ value }}</b><span class="fact-cards__label">{{ label }}</span></li>{% endfor %}
     </ul>
@@ -34,17 +34,17 @@
 <section class="section">
   <div class="container split rules-calcs">
     <form class="rules-calc" data-cancel-calc onsubmit="return false" data-reveal>
-      <h3>Сколько вернём при отмене</h3>
+      <h3>{% cms_label "copy-pravila-bd3f024c0eb0" %}</h3>
       <label>Дата заезда<input type="date" name="arrival"></label>
       <label>Дата отмены<input type="date" name="cancel_date"></label>
       <label>Внесённая предоплата, ₽<input type="number" name="paid" min="0" step="100" placeholder="например, 8000"></label>
       <output data-cancel-out aria-live="polite"></output>
     </form>
     <form class="rules-calc" data-pet-calc onsubmit="return false" data-reveal>
-      <h3>Доплата за питомца</h3>
+      <h3>{% cms_label "copy-pravila-1d6a517e2ecc" %}</h3>
       <label>Рост в холке<select name="size"><option value="{{ pet_small_fee|stringformat:'d' }}">до 45 см</option><option value="{{ pet_large_fee|stringformat:'d' }}">выше 45 см</option></select></label>
       <output data-pet-out aria-live="polite"></output>
-      <p class="guide__note">Укажите питомца при бронировании — подберём домик и обговорим детали.</p>
+      <p class="guide__note">{% cms_label "copy-pravila-3d7abda67325" %}</p>
     </form>
   </div>
 </section>
@@ -52,7 +52,7 @@
 {% if rules_faq %}
 <section class="section">
   <div class="container">
-    <h2 class="section__title section__title--center">Правила проживания</h2>
+    <h2 class="section__title section__title--center">{% cms_label "copy-pravila-0d26a86ce5b9" %}</h2>
     {% include "includes/faq_items.html" with faq=rules_faq %}
   </div>
 </section>
@@ -60,14 +60,13 @@
 
 <section class="section">
   <div class="container container--narrow center rules-docs">
-    {% for legal in legal_pages %}<a href="{% pageurl legal %}">{{ legal.title }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}
-    <p><button type="button" class="btn btn--outline" data-print>Распечатать правила</button></p>
+    <p><button type="button" class="btn btn--outline" data-print>{% cms_label "copy-pravila-a327bf57042f" %}</button></p>
   </div>
 </section>
 
 <section class="section section--deep">
   <div class="container container--narrow center">
-    <h2>Всё понятно — можно выбирать даты</h2>
+    <h2>{% cms_label "copy-pravila-8398676367f9" %}</h2>
     <p><button type="button" class="btn btn--primary" data-booking-open data-entry-point="7" data-entry-page="rules">{% cms_text "booking_cta-5d9d7f118153" %}</button></p>
   </div>
 </section>

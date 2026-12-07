@@ -22,22 +22,6 @@
     return many;
   }
 
-  // «Кто вы из пушистиков?»: больше ответов «0» — первый питомец, иначе второй.
-  Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function (form) {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var score = 0, total = 0;
-      Array.prototype.forEach.call(form.querySelectorAll("input:checked"), function (input) {
-        score += parseInt(input.value, 10) || 0;
-        total += 1;
-      });
-      var winner = score * 2 > total ? 1 : 0;
-      Array.prototype.forEach.call(form.querySelectorAll("[data-quiz-result]"), function (node) {
-        node.hidden = node.getAttribute("data-quiz-result") !== String(winner);
-      });
-    });
-  });
-
   // «Погладить»: счётчик на устройстве гостя и сердечки.
   Array.prototype.forEach.call(document.querySelectorAll("[data-pat]"), function (box) {
     var key = "bs-pat-" + box.getAttribute("data-pat-key");

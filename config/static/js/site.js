@@ -277,6 +277,15 @@
   });
 })();
 
+/* ---------- Подтверждение заявки ---------- */
+(function () {
+  var notice = document.querySelector("[data-form-success-notice]");
+  if (!notice) return;
+  var dismiss = notice.querySelector("[data-form-success-dismiss]");
+  dismiss.hidden = false;
+  dismiss.addEventListener("click", function () { notice.hidden = true; });
+})();
+
 /* ---------- Уведомление о cookie ---------- */
 (function () {
   "use strict";
