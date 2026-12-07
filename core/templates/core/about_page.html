@@ -78,7 +78,7 @@
 <section class="container about-section about-map" aria-labelledby="map-title">
   <h2 id="map-title" class="section__title">{{ about.map_title|default:"Карта глэмпа"|linebreaksbr }}</h2>
   <p class="about-section__lead">{% if about.map_text %}{{ about.map_text|linebreaksbr }}{% else %}Всё, что есть на территории.<br class="br-mob"> Посмотрите, как здесь всё устроено.{% endif %}</p>
-  {% include "core/includes/contact_map.html" with map_page=about_contacts only %}
+  {% include "core/includes/contact_map.html" with map_page=about_contacts yandex_maps_api_key=yandex_maps_api_key only %}
 </section>
 {% if about_quiz.show and about_quiz_data.questions %}
 <section class="container about-section about-quiz-section" aria-labelledby="about-quiz-title">

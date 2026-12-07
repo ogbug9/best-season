@@ -115,7 +115,7 @@
     <a class="btn btn--outline ref-button" href="{{ map_url }}" rel="noopener" target="_blank">Яндекс Карты</a>
     <a class="btn btn--outline ref-button" href="{{ s.two_gis_map_url|default:'https://2gis.ru/ru_tula_oblast_rwop/geo/70000001101888577/37.277633,54.726804' }}" rel="noopener" target="_blank">2ГИС</a>
   </div>
-  {% include "core/includes/contact_map.html" with map_page=page only %}
+  {% include "core/includes/contact_map.html" with map_page=page yandex_maps_api_key=yandex_maps_api_key only %}
 </section>
 
 {% reference_contact_cards as cards %}
