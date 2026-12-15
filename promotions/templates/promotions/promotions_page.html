@@ -2,7 +2,7 @@
 {% load content_tags %}
 {% load static wagtailcore_tags promotion_tags media_tags %}
 {% block body_class %}page-promotions{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/certificate-modal.css' %}?v=20261207-dialog-size"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-promotions-faq-rings">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/certificate-modal.css' %}?v=20261214-compact2"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-promotions-faq-rings">{% endblock %}
 {% block content %}
 <section class="section offers-section">
   <div class="home-bg" aria-hidden="true">
@@ -23,7 +23,7 @@
     <h1 class="offers-title">{{ page.title }}</h1>
     {% if certificate %}
     <section class="promo-certificate-wide" aria-labelledby="promo-certificate-title">
-      <img class="promo-certificate-wide__photo" src="{% static 'img/gift-certificate.jpg' %}" width="768" height="1364" alt="Подарочный сертификат «Лучший сезон»">
+      {% include "promotions/_certificate_image.html" with certificate=certificate photo_class="promo-certificate-wide__photo" loading="eager" only %}
       <div class="promo-certificate-wide__copy">
         <h2 id="promo-certificate-title">{% cms_label "copy-promotions-page-86aa9b5b501d" %}</h2>
         <p>{% cms_label "copy-promotions-page-298982265908" %}</p>
@@ -96,14 +96,14 @@
   <div class="container">
     <h2 id="promotion-request-title" data-promotion-request-title>{{ promotion_request_topic|default:'Оставить заявку' }}</h2>
     <div data-promotion-form="feedback">{% include "forms/request_form.html" with form=promotion_feedback_form form_type="feedback" %}</div>
-    <div class="certificate-request" data-promotion-form="certificate">
-      {% if certificate %}
+    {% if certificate %}
+      <div class="certificate-request" data-promotion-form="certificate">
         <div class="certificate-request__preview">
-          <img src="{% static 'img/gift-certificate.jpg' %}" width="768" height="1364" alt="Подарочный сертификат «Лучший сезон»" loading="lazy">
+          {% include "promotions/_certificate_image.html" with certificate=certificate photo_class="" loading="lazy" only %}
         </div>
-      {% endif %}
-      {% include "forms/request_form.html" with form=promotion_certificate_form form_type="certificate" request_copy="certificate" %}
-    </div>
+        {% include "forms/request_form.html" with form=promotion_certificate_form form_type="certificate" request_copy="certificate" %}
+      </div>
+    {% endif %}
   </div>
 </section>
 <dialog class="booking-modal promotion-request-modal" data-promotion-request-modal aria-labelledby="promotion-request-title">

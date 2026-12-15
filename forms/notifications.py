@@ -18,6 +18,8 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 
+from .models import FormSubmission, FormType
+
 logger = logging.getLogger(__name__)
 
 # Короткий таймаут: гость ждёт ответа страницы, и внешний сервис
@@ -42,7 +44,9 @@ def _lines(submission):
     if submission.house:
         rows.append(f"Дом: {submission.house.title}")
     if submission.date_from:
-        rows.append(f"Заезд: {submission.date_from:%d.%m.%Y}")
+        hourly = submission.form_type == FormType.FALLBACK and submission.topic == FormSubmission.HOURLY_TOPIC
+        label = "Дата посещения" if hourly else "Заезд"
+        rows.append(f"{label}: {submission.date_from:%d.%m.%Y}")
     if submission.date_to:
         rows.append(f"Выезд: {submission.date_to:%d.%m.%Y}")
     if submission.guests:
@@ -136,7 +140,8 @@ def notify(submission):
     sent_telegram = bool(submission.telegram_notified_at) or send_telegram(submission)
     sent_email = bool(submission.email_notified_at) or send_email(submission)
 
-    if sent_telegram or sent_email:
+    if ((sent_telegram and not submission.telegram_notified_at)
+            or (sent_email and not submission.email_notified_at)):
         submission.notified_at = timezone.now()
         if sent_telegram and not submission.telegram_notified_at:
             submission.telegram_notified_at = submission.notified_at
@@ -144,4 +149,8 @@ def notify(submission):
             submission.email_notified_at = submission.notified_at
         submission.save(update_fields=["notified_at", "telegram_notified_at", "email_notified_at"])
 
+    logging.getLogger("forms.delivery").info(
+        "submission_id=%s telegram_accepted=%s email_accepted=%s",
+        submission.pk, sent_telegram, sent_email,
+    )
     return sent_telegram, sent_email

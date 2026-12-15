@@ -53,3 +53,27 @@
   .page-partners main h2:not(.form__title) { font-size: 26px; }
   .page-rules .x-hook__title { font-size: 34px; hyphens: none; }
 }
+
+@media (max-width: 369px) {
+  .page-directions .x-hook__title,
+  .page-service-temp--fotosessii .x-hook__title {
+    font-size: min(38px, 10.2vw);
+    line-height: 1.12;
+  }
+  .page-more--velosipedy .t-bike-hero__grid { grid-template-columns: minmax(0, 1fr); }
+  .page-more--velosipedy .t-bike-hero__copy h1 { font-size: min(40px, 11vw); }
+  .page-more--velosipedy .t-months { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .page-more--velosipedy .t-game--bingo { padding-inline: 6px; }
+  .page-more--velosipedy .t-bingo--3 { grid-template-columns: 1fr 1.3fr 1fr; gap: 4px; }
+  .page-more--velosipedy .t-bingo__cell { padding-inline: 2px; font-size: 12px; }
+}
+
+@media (max-width: 399px) {
+  .page-group .checklist__head { flex-wrap: wrap; row-gap: 0; }
+  .page-group .checklist__head h2 { font-size: min(28px, 8vw); }
+  .page-group main .form { padding-inline: 16px; }
+  .page-group main .form__grid,
+  .page-group main .form__field { grid-template-columns: minmax(0, 1fr); }
+  .page-group main .form :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+  .page-group main .form__checkbox span { min-width: 0; overflow-wrap: anywhere; }
+}

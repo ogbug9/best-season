@@ -43,6 +43,32 @@ def payload(**extra):
 
 
 class BookingRegressionTests(FormTestCase):
+    def test_edited_weekend_uses_submitted_details_and_keeps_extras(self):
+        from houses.models import HousePage
+        from forms.notifications import _lines
+        house = HousePage(title="Дом", slug="weekend-test", capacity=4, max_adults=4)
+        Page.get_first_root_node().add_child(instance=house)
+        form = FallbackBookingForm(payload(
+            house=house.pk, guests=2, pets=0, date_from="2099-01-05", date_to="2099-01-08",
+            calculation="Дом · Заезд: 03.01.2099 · Ночей: 2 · Гостей: 3 · Питомцев: 1 · Баня: 2 ч · Беседка «Корабль»: 3 ч",
+        ))
+        self.assertTrue(form.is_valid(), form.errors)
+        body = "\n".join(_lines(form.save(commit=False)))
+        for value in ("05.01.2099", "08.01.2099", "Гостей: 2", "Питомцев: 0", "Баня: 2 ч", "Корабль»: 3 ч"):
+            self.assertIn(value, body)
+        for stale in ("03.01.2099", "Ночей: 2", "Гостей: 3", "Питомцев: 1"):
+            self.assertNotIn(stale, body)
+
+    def test_hourly_date_survives_reload_as_visit(self):
+        from forms.notifications import _lines
+        form = FallbackBookingForm(payload(hourly="1", date_from="2099-01-05", calculation="Баня · 2 ч"))
+        self.assertTrue(form.is_valid(), form.errors)
+        saved = form.save()
+        saved.refresh_from_db()
+        body = "\n".join(_lines(saved))
+        self.assertIn("Дата посещения: 05.01.2099", body)
+        self.assertNotIn("Заезд:", body)
+
     def test_invalid_dates_phone_and_guest_limits(self):
         from datetime import timedelta
         from django.utils.timezone import localdate
@@ -71,10 +97,11 @@ class BookingRegressionTests(FormTestCase):
 
     def test_children_and_pets_reach_notification(self):
         from forms.notifications import _lines
-        form = FallbackBookingForm(payload(guests=3, children=1, pets=1))
+        form = FallbackBookingForm(payload(guests=3, children=1, pets=1, calculation="Русская баня · 2 ч"))
         self.assertTrue(form.is_valid(), form.errors)
         submission = form.save(commit=False)
         self.assertIn("Питомцев: 1", "\n".join(_lines(submission)))
+        self.assertIn("Русская баня · 2 ч", "\n".join(_lines(submission)))
         self.assertIn("Детей: 1", submission.message)
         self.assertIn("Заберите со станции", submission.message)
 
@@ -131,7 +158,8 @@ class ConsentTests(FormTestCase):
             payload(consent_given=""),
         )
         self.assertEqual(FormSubmission.objects.count(), 0)
-        self.assertIn("form=error", response["Location"])
+        self.assertContains(response, "Без согласия", status_code=400)
+        self.assertContains(response, 'value="Пётр"', status_code=400)
 
     def test_consent_version_and_time_are_stored(self):
         site = Site.objects.first()
@@ -176,6 +204,22 @@ class BotProtectionTests(FormTestCase):
 
 
 class ValidationTests(FormTestCase):
+    @patch("forms.views.notify")
+    def test_inline_feedback_can_be_corrected_without_duplicate_submission(self, notify):
+        url = reverse("forms:submit", args=["feedback"])
+        headers = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+        data = payload(phone="123", source_url="/akcii/")
+        invalid = self.client.post(url, data, **headers)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertEqual(set(invalid.json()["errors"]), {"phone"})
+        notify.assert_not_called()
+        data["phone"] = "+79990001122"
+        result = self.client.post(url, data, **headers).json()
+        self.assertEqual(result["redirect"], "/akcii/?form=ok&ft=feedback")
+        self.assertEqual(self.client.session["bs_form_success"]["type"], "feedback")
+        self.assertEqual(FormSubmission.objects.count(), 1)
+        notify.assert_called_once()
+
     def test_contact_is_required(self):
         self.client.post(
             reverse("forms:submit", args=["feedback"]),
@@ -211,6 +255,20 @@ class NotificationTests(FormTestCase):
             widget_error(RequestFactory().post('/widget-error/', {'reason': 'test'}))
         send.assert_called_once()
         cache_set.assert_called_once_with('kontur-widget-error-notified', True, WIDGET_ERROR_RETRY_WINDOW)
+
+    @patch('forms.notifications.send_service_message', return_value=True)
+    def test_widget_log_distinguishes_accepted_and_skipped(self, send):
+        from forms.views import widget_error
+        from django.test import RequestFactory
+        request = RequestFactory().post('/widget-error/', {'reason': 'private-text'})
+        with patch('forms.views.cache') as cache, self.assertLogs('forms.delivery') as logs:
+            cache.add.side_effect = [True, False]
+            for _ in range(2):
+                self.assertEqual(widget_error(request).status_code, 200)
+        send.assert_called_once()
+        self.assertEqual([r.getMessage() for r in logs.records], [
+            'widget_alert telegram_accepted=True', 'widget_alert skipped=throttled',
+        ])
 
     @override_settings(NOTIFY_EMAIL="vladelec@example.ru", TELEGRAM_BOT_TOKEN="", TELEGRAM_CHAT_ID="")
     def test_email_is_sent(self):
@@ -253,6 +311,13 @@ class NotificationTests(FormTestCase):
         self.assertIn(submission.topic, body)
         self.assertIsNotNone(submission.telegram_notified_at)
         self.assertIsNotNone(submission.email_notified_at)
+        from forms.notifications import notify
+        last_sent = submission.notified_at
+        notify(submission)
+        submission.refresh_from_db()
+        self.assertEqual(submission.notified_at, last_sent)
+        self.assertEqual(len(mail.outbox), 1)
+        mocked.assert_called_once()
 
     @override_settings(TELEGRAM_BOT_TOKEN='test-token', TELEGRAM_CHAT_ID='test-chat', NOTIFY_EMAIL='owner@example.test')
     @patch('forms.notifications.requests.post')

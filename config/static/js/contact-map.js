@@ -12,6 +12,8 @@
 
     apiPromise = new Promise(function (resolve, reject) {
       var script = document.createElement("script");
+      // Yandex checks the site's origin. Keep the page path and query private.
+      script.referrerPolicy = "strict-origin";
       script.src = "https://api-maps.yandex.ru/v3/?apikey=" + encodeURIComponent(key) + "&lang=ru_RU";
       script.async = true;
       script.onload = resolve;

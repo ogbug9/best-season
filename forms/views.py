@@ -22,6 +22,7 @@ from .notifications import notify
 from core.guest_content import published_topic_choices
 
 logger = logging.getLogger(__name__)
+delivery_log = logging.getLogger("forms.delivery")
 
 # Ограничение частоты вместо капчи — п. 7 ТЗ.
 RATE_LIMIT_COUNT = 5
@@ -106,7 +107,7 @@ def submit(request, form_type):
         message = "Слишком много заявок подряд. Позвоните нам — так быстрее."
         if wants_json:
             return JsonResponse({"ok": False, "error": message}, status=429)
-        if form_type == FormType.FALLBACK:
+        if form_type in (FormType.FALLBACK, FormType.CERTIFICATE):
             return fallback_response(FORM_CLASSES[form_type](request.POST), 429, message)
         return redirect(outcome_url("rate"))
 
@@ -119,17 +120,19 @@ def submit(request, form_type):
     if not form.is_valid():
         if wants_json:
             return JsonResponse({"ok": False, "errors": form.errors}, status=400)
-        if form_type in (FormType.FALLBACK, FormType.PARTNER):
-            return fallback_response(form, 400)
-        return redirect(outcome_url("error"))
+        return fallback_response(form, 400)
 
     submission = form.save(request=request, consent_version=_consent_version(request))
     _count_submission(request)
     notify(submission)
 
+    if not wants_json or form_type != FormType.FALLBACK:
+        request.session['bs_form_success'] = {'type': form_type, 'path': urlsplit(back_to).path or '/'}
     if wants_json:
-        return JsonResponse({"ok": True})
-    request.session['bs_form_success'] = {'type': form_type, 'path': urlsplit(back_to).path or '/'}
+        result = {"ok": True}
+        if form_type != FormType.FALLBACK:
+            result["redirect"] = outcome_url("ok")
+        return JsonResponse(result)
     return redirect(outcome_url("ok"))
 
 
@@ -179,5 +182,8 @@ def widget_error(request):
         )
         cache.set("kontur-widget-error-notified", True,
                   WIDGET_ERROR_NOTIFY_WINDOW if sent else WIDGET_ERROR_RETRY_WINDOW)
+        delivery_log.info("widget_alert telegram_accepted=%s", sent)
+    else:
+        delivery_log.info("widget_alert skipped=throttled")
 
     return JsonResponse({"ok": True})

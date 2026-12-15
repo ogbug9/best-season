@@ -70,6 +70,18 @@ def editorial_travel_rows(rows):
     return [{**row, "width": widths.get(row["minutes"], min(100, row["minutes"] * 1.25))} for row in rows]
 
 
+# Keep the editor's schedule if the original placeholder has been changed.
+MUSEUM_SCHEDULES = {
+    "rudnev": ("по расписанию музея", "вт–вс, кроме последней среды месяца", range(1, 7)),
+    "dvoryaninovo": ("по расписанию музея", "ежедневно, кроме последней среды месяца", range(7)),
+    "yasnaya": (
+        "по расписанию музея, выходные дни уточняйте на сайте",
+        "вт–вс. В последний вторник месяца закрыт Дом Толстого, в последнюю среду — Флигель Кузминских",
+        range(1, 7),
+    ),
+}
+
+
 def editorial_guide_rows(rows):
     photos = {place["key"]: place["photo"] for place in guide_cards()}
     entries = []
@@ -78,12 +90,15 @@ def editorial_guide_rows(rows):
         if linked is not None and not linked.is_published:
             continue
         image = row.get("image") or getattr(linked, "image", None)
+        schedule = MUSEUM_SCHEDULES.get(row["key"])
+        if schedule and not row.get("days") and row.get("hours") == schedule[0]:
+            row = {**row, "hours": schedule[1], "days": schedule[2], "museum_schedule": row["key"]}
         entries.append({
             **row,
             "display_title": row["display_title"] or row["title"],
             "text": row["text"] or getattr(linked, "description", ""),
             "far": row["band"] == "far",
-            "media_url": image.file.url if image and not (photos.get(row["key"]) or "").startswith("img/nearby/guide-") else "",
+            "media_url": image.file.url if image else "",
             "photo": photos.get(row["key"]),
             "route": row["route"] or getattr(linked, "route_url", ""),
         })

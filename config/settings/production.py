@@ -1,5 +1,14 @@
 from .base import *
 
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"delivery": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "forms.delivery": {"handlers": ["delivery"], "level": "INFO", "propagate": False},
+    },
+}
+
 DEBUG = False
 EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
 

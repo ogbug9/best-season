@@ -12,6 +12,8 @@ EDITOR_SNIPPETS = {
     "territoryitem": {"add", "change", "delete", "view"},
     "nearbyplace": {"add", "change", "delete", "view"},
     "event": {"add", "change", "delete", "view"},
+    "eventarchive": {"add", "change", "delete", "view"},
+    "eventarchiveentry": {"add", "change", "view"},
     "videoclip": {"add", "change", "delete", "view"},
 }
 
@@ -31,6 +33,7 @@ class EditorRoleSnippetTests(TestCase):
     def test_no_delete_where_it_breaks_shared_data(self):
         self.assertNotIn("delete_amenitygroup", self.codenames)
         self.assertNotIn("delete_amenity", self.codenames)
+        self.assertNotIn("delete_eventarchiveentry", self.codenames)
 
     def test_settings_and_users_stay_closed(self):
         for codename in ("change_sitesettings", "add_user", "delete_page"):

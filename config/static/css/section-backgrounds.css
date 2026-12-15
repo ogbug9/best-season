@@ -65,8 +65,10 @@
 }
 
 .section-faq-art::before {
-  inset: 0 max(12px, calc((100% - 1880px) / 2));
-  background: var(--faq-art) center / contain no-repeat;
+  /* Размер рисунка зависит от ширины страницы, а не от раскрытого ответа. */
+  inset: 0 max(12px, calc((100% - 1880px) / 2)) auto;
+  aspect-ratio: 1880 / 600;
+  background: var(--faq-art) center top / 100% auto no-repeat;
 }
 
 .page-nearby .faq-section { --faq-art: url("../img/home-backgrounds/section-nearby-faq.svg"); }

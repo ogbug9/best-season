@@ -62,7 +62,8 @@ body.page-promotions main > .offers-section:first-child { padding: 112px 0 32px;
 
 body.page-house main > .house-title:first-child { padding: 112px 0 24px; }
 .page-house .house-title h1 { font: 500 36px/38px var(--font-heading); text-align: left; }
-.page-house--domik-4 .house-title h1 { font-size: 30px; line-height: 32px; white-space: nowrap; }
+.page-house--domik-4 .house-title .container { container-type: inline-size; }
+.page-house--domik-4 .house-title .container h1 { font-size: min(31px, 8.9cqw); line-height: calc(33 / 31); hyphens: none; }
 .page-house .booking-panel { padding: 0 0 60px; }
 .page-house .booking-panel > .container { display: flex; flex-direction: column; gap: 20px; }
 .page-house .booking-panel__fields,
@@ -177,7 +178,4 @@ body.page-house main > .house-title:first-child { padding: 112px 0 24px; }
   .page-house .guests { padding-inline: 16px; }
   .page-house .guests__label { font-size: 18px; }
   .page-house .amenity-tag { padding-inline: 10px; font-size: 12px; }
-}
-@media (max-width: 389px) {
-  .page-house--domik-4 .house-title h1 { font-size: clamp(24px, 7.5vw, 28px); line-height: 1.08; }
 }

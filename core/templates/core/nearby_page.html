@@ -4,7 +4,7 @@
 
 {% block title %}Интересное рядом — Лучший сезон{% endblock %}
 {% block body_class %}page-nearby page-with-section-backgrounds{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/nearby-routes.css' %}?v=20261207-vibes-crops"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-header">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/nearby-routes.css' %}?v=20261214-guide-photo"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261213-stable-faq">{% endblock %}
 
 {% block content %}
 <section class="pn-hero">
@@ -115,7 +115,10 @@
         <h3>{% cms_label "copy-nearby-page-b46cd0e77712" %}</h3>
         {% static 'img/nearby/vibes-planner-cover.webp' as default_route_cover %}
         {% firstof nearby_editorial.route_cover.file.url default_route_cover as route_cover %}
-        <div class="nearby-routes__photo"><img data-ready-route-photo src="{{ route_cover }}" alt="" width="420" height="140" loading="lazy"></div>
+        <div class="nearby-routes__photo">
+          <img data-ready-route-photo src="{{ route_cover }}" alt="" width="420" height="140" loading="lazy">
+          <div class="pn-route-label" hidden><strong></strong><span></span></div>
+        </div>
         <ol data-ready-route-example aria-label="Пример маршрута с детьми">
           {% for stop in children_route %}<li{% if stop.photo and not forloop.first %} data-photo="{% static stop.photo %}"{% endif %}><b>{{ forloop.counter }} · {{ stop.title }}</b><span>{{ stop.description|linebreaksbr }}</span></li>{% endfor %}
         </ol>
@@ -138,11 +141,11 @@
         <li class="guide-card" data-tags="{{ place.kind }}" data-guide-card data-minutes="{{ place.minutes }}" data-band="{{ place.band }}"{% if place.band != "near" %} hidden{% endif %}>
           <div class="guide-card__head">
             <h3>{{ place.display_title|linebreaksbr }}</h3>
-            <label class="guide-card__add"><input type="checkbox" data-plan-item data-key="{{ place.key }}" data-title="{{ place.title }}" data-days="{{ place.days|join:',' }}" data-months="{{ place.months|join:',' }}" data-minutes="{{ place.minutes }}" {% if place.media_url %}data-photo="{{ place.media_url }}"{% elif place.photo %}data-photo="{% static place.photo %}"{% endif %} aria-label="в план дня: {{ place.title }}"> <span>{% cms_label "copy-nearby-page-19b3c0a7b810" %}</span></label>
+            <label class="guide-card__add"><input type="checkbox" data-plan-item data-drive="{{ place.drive }}" data-key="{{ place.key }}" data-title="{{ place.title }}" data-days="{{ place.days|join:',' }}" data-months="{{ place.months|join:',' }}" data-minutes="{{ place.minutes }}" {% if place.media_url %}data-photo="{{ place.media_url }}"{% elif place.photo %}data-photo="{% static place.photo %}"{% endif %} aria-label="в план дня: {{ place.title }}"> <span>{% cms_label "copy-nearby-page-19b3c0a7b810" %}</span></label>
           </div>
           <dl class="guide-card__facts"><div><dt>{% cms_label "copy-nearby-page-d1911a7c5003" %}</dt><dd>{{ place.drive|linebreaksbr }}{% if place.distance and place.distance != place.drive %} · {{ place.distance }}{% endif %}</dd></div><div><dt>{% cms_label "copy-nearby-page-e829faf1e2aa" %}</dt><dd>{{ place.hours|linebreaksbr }}{% if place.season %} · {{ place.season }}{% endif %}</dd></div><div><dt>{% cms_label "copy-nearby-page-d9042e4b81d5" %}</dt><dd>{{ place.price|linebreaksbr }}</dd></div></dl>
           <p>{{ place.text|linebreaksbr }}</p>{% if place.tip %}<p class="guide-card__tip"><b>{% cms_label "copy-nearby-page-2000021f5ef7" %}</b> {{ place.tip|linebreaksbr }}</p>{% endif %}
-          <p class="guide-card__closed">{% cms_label "copy-nearby-page-bde1c0561199" %}</p>
+          <p class="guide-card__closed"{% if place.museum_schedule %} data-museum="{{ place.museum_schedule }}"{% endif %}>{% cms_label "copy-nearby-page-bde1c0561199" %}</p>
           {% if place.route %}<a class="guide-card__route" href="{% marketing_url place.route 'nearby_route' %}" rel="noopener" target="_blank">{% cms_label "copy-nearby-page-a47ccb55239f" %}</a>{% endif %}
           {% if place.links %}<p class="guide-card__sources">Источник: {% for label, url in place.links %}<a href="{{ url }}" rel="noopener" target="_blank">{{ label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
         </li>
@@ -165,4 +168,4 @@
 </section>
 {% endblock %}
 
-{% block extra_js %}<script defer src="{% static 'js/nearby-planner.js' %}?v=20261207-vibes-crops"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/nearby-planner.js' %}?v=20261214-museums"></script>{% endblock %}

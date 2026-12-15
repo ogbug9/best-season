@@ -20,10 +20,10 @@ GALLERY_FEATURED = (
 )
 
 GALLERY_SEASONS = (
-    ("Зима", "Снег по колено, дым над баней и тишина, которой в городе не бывает"),
-    ("Весна", "Река поднимается, лес просыпается, а комаров ещё нет"),
-    ("Лето", "Поздние закаты, прогулки по лесу, шашлыки и костёр на поляне"),
-    ("Осень", "Туман по утрам, камин по вечерам и золото со всех сторон"),
+    ("Зима", "Снег по колено, дым над баней и тишина, которой в городе не бывает", "reference-pages/banya-season-winter"),
+    ("Весна", "Река поднимается, лес просыпается, а комаров ещё нет", "reference-pages/banya-season-summer"),
+    ("Лето", "Поздние закаты, прогулки по лесу, шашлыки и костёр на поляне", "things/active-1"),
+    ("Осень", "Туман по утрам, камин по вечерам и золото со всех сторон", "reference-pages/banya-season-spring"),
 )
 
 BANYA = {
@@ -87,8 +87,17 @@ GAZEBO = {
 
 
 @register.simple_tag
-def reference_gallery():
-    return {"featured": GALLERY_FEATURED, "seasons": GALLERY_SEASONS}
+def reference_gallery(heading=""):
+    title = (heading or "").strip() or "Так это выглядит"
+    subtitle = "Без декораций и улучшений"
+    # В старых записях Wagtail подзаголовок был второй строкой заголовка.
+    first, separator, last = title.rpartition("\n")
+    if separator and first.strip() and last.strip().rstrip(".") == subtitle:
+        title = first.strip()
+    if subtitle.casefold() in " ".join(title.casefold().split()):
+        subtitle = ""
+    return {"featured": GALLERY_FEATURED, "seasons": GALLERY_SEASONS,
+            "title": title, "subtitle": subtitle}
 
 
 @register.simple_tag

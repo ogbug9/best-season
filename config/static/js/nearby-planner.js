@@ -6,6 +6,7 @@
   function routePhotos(container, photo) {
     const cover = photo.getAttribute("src");
     const coverAlt = photo.alt;
+    const label = photo.parentElement.querySelector(".pn-route-label");
     let rows = [];
     let active = 0;
     let useCover = true;
@@ -21,6 +22,13 @@
         stop.querySelector(".route-stop").setAttribute("aria-pressed", String(position === active));
       });
       photo.hidden = !source;
+      if (label) {
+        label.hidden = Boolean(source);
+        if (!source) {
+          label.querySelector("strong").textContent = row.dataset.title;
+          label.querySelector("span").textContent = row.dataset.drive;
+        }
+      }
       if (source && photo.getAttribute("src") !== source) photo.src = source;
       photo.alt = row?.dataset.photo ? row.dataset.title || "" : useCover ? coverAlt : "";
       photo.dataset.place = row?.dataset.place || "";
@@ -133,15 +141,27 @@
   }
 
   function updateAvailability() {
-    const date = new Date();
-    const today = (date.getDay() + 6) % 7;
+    // All stops are on Moscow time, even when the guest is planning from abroad.
+    const date = new Date(Date.now() + 3 * 3600000);
+    const today = (date.getUTCDay() + 6) % 7;
     const weekday = day.value === "today" ? today : Number(day.value);
-    date.setDate(date.getDate() + (weekday - today + 7) % 7);
+    date.setUTCDate(date.getUTCDate() + (weekday - today + 7) % 7);
+    const month = date.getUTCMonth();
+    date.setUTCDate(date.getUTCDate() + 7);
+    const lastInMonth = date.getUTCMonth() !== month;
     items.forEach(item => {
       const { days, months, title } = item.dataset;
-      const closed = (days && !days.split(",").includes(String(weekday)))
-        || (months && !months.split(",").includes(String(date.getMonth() + 1)));
-      item.closest("[data-guide-card]").classList.toggle("is-closed", !showExample && Boolean(closed));
+      const card = item.closest("[data-guide-card]");
+      const museum = card.querySelector("[data-museum]")?.dataset.museum;
+      const sanitary = lastInMonth && weekday === 2 && (museum === "rudnev" || museum === "dvoryaninovo");
+      const closed = sanitary || (days && !days.split(",").includes(String(weekday)))
+        || (months && !months.split(",").includes(String(month + 1)));
+      card.classList.toggle("is-closed", !showExample && Boolean(closed));
+      item.dataset.restriction = "";
+      if (museum === "yasnaya" && lastInMonth) {
+        if (weekday === 1) item.dataset.restriction = "Дом Толстого закрыт";
+        if (weekday === 2) item.dataset.restriction = "Флигель Кузминских закрыт";
+      }
       const label = item.checked ? "в плане · убрать" : "в план дня";
       item.nextElementSibling.textContent = label;
       item.setAttribute("aria-label", label + ": " + title);
@@ -167,12 +187,13 @@
       row.dataset.place = item.dataset.key;
       row.dataset.photo = item.dataset.photo || "";
       row.dataset.title = item.dataset.title;
+      row.dataset.drive = item.dataset.drive || "";
       const title = document.createElement("b");
       title.textContent = (index + 1) + " · " + item.dataset.title;
       row.append(title);
-      if (item.closest(".is-closed")) {
+      if (item.closest(".is-closed") || item.dataset.restriction) {
         const status = document.createElement("span");
-        status.textContent = "В этот день закрыто";
+        status.textContent = item.dataset.restriction || "В этот день закрыто";
         row.append(status);
       }
       const buttons = document.createElement("div");

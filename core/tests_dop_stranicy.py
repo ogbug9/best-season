@@ -45,6 +45,22 @@ class InProgressNoteTests(TestCase):
 
 
 class DopContentTests(SimpleTestCase):
+    def test_planner_prefers_editor_photo_then_linked_place_then_static(self):
+        from core.nearby_content import editorial_guide_rows
+
+        place = SimpleNamespace(is_published=True, image=SimpleNamespace(file=SimpleNamespace(url="/place.jpg")))
+        row = dict(key="behovo", display_title="", title="Бёхово", text="", route="", band="near",
+                   place=place, image=SimpleNamespace(file=SimpleNamespace(url="/chosen.jpg")))
+        self.assertEqual(editorial_guide_rows([row])[0]["media_url"], "/chosen.jpg")
+        row["image"] = None
+        self.assertEqual(editorial_guide_rows([row])[0]["media_url"], "/place.jpg")
+        place.image = None
+        result = editorial_guide_rows([row])[0]
+        self.assertEqual(result["media_url"], "")
+        self.assertEqual(result["photo"], "img/nearby/guide-behovo.webp")
+        place.is_published = False
+        self.assertEqual(editorial_guide_rows([row]), [])
+
     def test_guide_is_consistent(self):
         from core import dop_content
         kinds = {key for key, _ in dop_content.GUIDE_KINDS}
@@ -216,7 +232,7 @@ class EventsAndSnippetsTests(TestCase):
         panels = {panel["key"]: panel for panel in context["archive_panels"]}
         self.assertEqual(context["active_archive"], "birthday")
         self.assertEqual(panels["birthday"]["title"], "Дни рождения в Сезоне")
-        self.assertEqual(panels["birthday"]["photos"], [None, None, None])
+        self.assertTrue(all(photo["static_image"] for photo in panels["birthday"]["photos"]))
         self.assertEqual(panels["birthday"]["video_slot"], "events-birthday")
         self.assertTrue(all(photo["static_image"] for photo in panels["new-year"]["photos"]))
 

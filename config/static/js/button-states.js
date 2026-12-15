@@ -37,6 +37,8 @@
   }
   window.BSButtonState = set;
   document.querySelectorAll('[data-request-form][data-confirmed-success] button[type="submit"]').forEach(function (button) {
+    // A reopened dialog starts a new request. The page already shows the receipt.
+    if (button.closest('dialog, [data-promotion-request-panel]')) return;
     set(button, 'success');
   });
   document.addEventListener('click', function (event) {
@@ -49,7 +51,7 @@
   }, true);
   document.addEventListener('submit', function (event) {
     var form = event.target;
-    if (!form.matches('[data-request-form]')) return;
+    if (event.defaultPrevented || !form.matches('[data-request-form]')) return;
     if (form.dataset.submitting) { event.preventDefault(); return; }
     form.dataset.submitting = 'true';
     set(event.submitter || form.querySelector('button[type="submit"]'), 'loading');

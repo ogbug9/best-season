@@ -69,6 +69,7 @@
               <li class="scenario__step">
                 <div class="scenario__media">
                   {% if step.image %}{% picture step.image preset="card" alt="" %}
+                  {% elif scenario.code == "pet" and step.photo == "pet-3" %}<img src="{% static 'img/diary-edition/na-prirodu-s-pitomcami.webp' %}" width="800" height="480" alt="" loading="lazy" decoding="async">
                   {% elif step.photo %}<img src="{% static 'img/things/'|add:step.photo|add:'.webp' %}" {% if scenario.code == "pet" %}width="680" height="461"{% else %}width="590" height="400"{% endif %} alt="" loading="lazy" decoding="async">{% endif %}
                   {% if step.service.price %}<span class="card__badge scenario__price">от {{ step.service.price_display }} ₽ {{ step.service.get_price_unit_display|lower }}</span>{% endif %}
                 </div>

@@ -159,23 +159,12 @@
 .events-archive__feature p { margin: 0 0 16px; font-size: clamp(17px, 1.7vw, 24px); line-height: 1.2; }
 .events-archive__feature .btn { margin-top: 12px; }
 .events-archive__feature .video-slot { aspect-ratio: 461 / 240; margin: 0; border: 0; border-radius: 20px; background: #d9d9d9; }
-.events-archive__feature .video-slot--poster::before { content: none; }
+.events-archive__feature .video-slot--poster::before {
+  background: linear-gradient(transparent 46%, rgb(0 0 0 / 78%));
+}
 .events-archive__feature .video-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.events-archive__feature .video-slot__play {
-  inset: 50% auto auto 50%;
-  width: clamp(50px, 5.4vw, 78px);
-  height: clamp(50px, 5.4vw, 78px);
-  margin: 0;
-  border: 0;
-  background: linear-gradient(160deg, white 15%, rgb(255 255 255 / 70%) 65%);
-  opacity: 1;
-  transform: translate(-50%, -50%);
-}
-.events-archive__feature .video-slot__play::after {
-  margin: -13px 0 0 -8px;
-  border-width: 13px 0 13px 22px;
-  border-left-color: #5c544d;
-}
+.events-archive__feature .video-slot--empty { background: #e9d8ca; }
+.events-archive__feature .video-slot__caption { text-align: center; font-weight: 500; }
 
 .page-events #event-form .container { max-width: 714px; }
 .page-events #event-form .form { border-radius: 20px; padding: clamp(20px, 2.1vw, 30px); }

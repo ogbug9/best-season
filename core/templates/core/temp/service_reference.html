@@ -26,7 +26,7 @@
     <p>Хранитель воспоминаний о самых ярких<br class="ref-desktop-break"> мероприятиях и памятных событиях</p>
     {% endif %}
     <div class="ref-actions">
-      <button type="button" class="btn ref-button ref-button--white" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">{% if design.banya %}Выбрать время{% else %}Забронировать беседку{% endif %}</button>
+      <button type="button" class="btn ref-button ref-button--white" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">{% if design.banya %}Выбрать время{% else %}Забронировать беседку{% endif %}</button>
       {% if ask_url %}<a class="btn ref-button ref-button--white" href="{{ ask_url }}" rel="noopener" target="_blank">Спросить в Telegram</a>{% endif %}
     </div>
   </div>
@@ -95,7 +95,7 @@
     </article>
     {% endfor %}
   </div>
-  <div class="ref-actions ref-actions--center"><button type="button" class="btn btn--primary ref-button" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button></div>
+  <div class="ref-actions ref-actions--center"><button type="button" class="btn btn--primary ref-button" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button></div>
 </section>
 
 <section class="ref-section ref-width ref-pack ref-center" style="--width: 583px" data-pack="{{ page.slug }}">
@@ -142,7 +142,7 @@
     <h2>Дождь<br>ничего не меняет</h2>
     <p>Беседка крытая и отапливается печью, поэтому планировать можно без оглядки на прогноз. В дождь здесь, честно говоря, даже атмосфернее: шум по крыше, огонь и никто никуда не торопится.</p>
     <p>Зимой можем затопить заранее — скажите, к какому часу.</p>
-    <button type="button" class="btn ref-button ref-button--white" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button>
+    <button type="button" class="btn ref-button ref-button--white" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button>
   </div>
 </section>
 

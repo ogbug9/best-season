@@ -33,6 +33,8 @@ class FormSubmission(models.Model):
     Контура не загрузился.
     """
 
+    HOURLY_TOPIC = "Почасовая аренда"
+
     form_type = models.CharField(
         "Тип формы", max_length=24, choices=FormType.choices, db_index=True
     )

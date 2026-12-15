@@ -1,0 +1,12 @@
+{% load static media_tags %}
+{% if certificate.image %}
+  {% picture certificate.image preset="promo" mobile_preset="promo_mobile" mobile_image=certificate.mobile_image css_class=photo_class loading=loading alt="Подарочный сертификат «Лучший сезон»" %}
+{% else %}
+  <picture>
+    {% if certificate.mobile_image %}
+      {% mobile_srcset certificate.mobile_image "promo_mobile" as mobile_set %}
+      <source media="(max-width: 699px)" srcset="{{ mobile_set|default:certificate.mobile_image.file.url }}" sizes="100vw">
+    {% endif %}
+    <img class="{{ photo_class }}" src="{% static 'img/gift-certificate.jpg' %}" width="768" height="1364" alt="Подарочный сертификат «Лучший сезон»" loading="{{ loading }}">
+  </picture>
+{% endif %}

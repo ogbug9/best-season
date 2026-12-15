@@ -243,6 +243,69 @@
   ).observe(hero);
 })();
 
+// Ошибки остаются рядом с полями, включая форму с вложениями.
+(function () {
+  'use strict';
+  if (!window.fetch || !window.BSButtonState) return;
+  document.querySelectorAll('[data-inline-request]').forEach(function (form) {
+    form.addEventListener('submit', async function (event) {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      if (form.dataset.submitting) return;
+      var submit = form.querySelector('button[type="submit"]');
+      form.dataset.submitting = 'true';
+      window.BSButtonState(submit, 'loading');
+      form.querySelectorAll('[data-validation-error]').forEach(function (error) { error.remove(); });
+      form.querySelectorAll('[data-inline-invalid]').forEach(function (field) {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('data-inline-invalid');
+      });
+      var firstField = null;
+      function showError(name, message) {
+        var field = form.elements.namedItem(name);
+        var box = document.createElement('p');
+        box.className = 'form__error';
+        box.dataset.validationError = '';
+        box.setAttribute('role', 'alert');
+        box.textContent = message;
+        var parent = field && field.closest('.form__field');
+        if (parent) {
+          field.setAttribute('aria-invalid', 'true');
+          field.dataset.inlineInvalid = '';
+          parent.appendChild(box);
+          if (!firstField) firstField = field;
+        }
+        else form.prepend(box);
+      }
+      try {
+        var response = await fetch(form.action, {
+          method: 'POST', body: new FormData(form),
+          headers: {'X-Requested-With': 'XMLHttpRequest'}
+        });
+        var result = await response.json();
+        if (response.ok && result.ok) {
+          window.location.assign(result.redirect);
+          return;
+        }
+        if (result.errors) {
+          Object.keys(result.errors).forEach(function (name) {
+            showError(name, result.errors[name].join(' '));
+          });
+        } else {
+          showError('', result.error || 'Не удалось отправить заявку.');
+        }
+      } catch (error) {
+        showError('', 'Не удалось проверить отправку. Уточните у нас, пришла ли заявка.');
+      }
+      delete form.dataset.submitting;
+      window.BSButtonState(submit, 'default');
+      var first = form.querySelector('[data-validation-error]');
+      if (firstField) firstField.focus({preventScroll: true});
+      if (first) (first.closest('.form__field') || first).scrollIntoView({block: 'center'});
+    });
+  });
+})();
+
 /* ---------- Заявки на акции: существующие FeedbackForm/CertificateForm ---------- */
 (function () {
   'use strict';
@@ -251,13 +314,10 @@
   if (!modal || !panel || typeof modal.showModal !== 'function') return;
   var opener = null;
   modal.appendChild(panel);
-  document.addEventListener('click', function (event) {
-    var button = event.target.closest('[data-promotion-request-open]');
-    if (!button) return;
+  function openPromotion(button) {
     var type = button.getAttribute('data-form-type');
     var selected = panel.querySelector('[data-promotion-form="' + type + '"]');
-    if (!selected) return;
-    event.preventDefault();
+    if (!selected) return false;
     opener = button;
     modal.classList.toggle('promotion-request-modal--certificate', type === 'certificate');
     var topic = button.getAttribute('data-topic') || '';
@@ -268,6 +328,12 @@
     selected.querySelector('[name="topic"]').value = topic;
     document.body.setAttribute('data-modal-open', '');
     if (!modal.open) modal.showModal();
+    return true;
+  }
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    var button = event.target.closest('[data-promotion-request-open]');
+    if (button && openPromotion(button)) event.preventDefault();
   });
   modal.querySelector('[data-promotion-request-close]').addEventListener('click', function () { modal.close(); });
   modal.addEventListener('click', function (event) { if (event.target === modal) modal.close(); });
@@ -275,6 +341,14 @@
     if (!document.querySelector('dialog[open]')) document.body.removeAttribute('data-modal-open');
     if (opener) opener.focus();
   });
+  var params = new URLSearchParams(location.search);
+  if (location.hash === '#promotion-request' && !params.has('form')) {
+    var slug = params.get('promotion');
+    var link = slug && Array.from(document.querySelectorAll('a[data-promotion-request-open]')).find(function (a) {
+      return new URL(a.href).searchParams.get('promotion') === slug;
+    });
+    if (link) openPromotion(link);
+  }
 })();
 
 /* ---------- Подтверждение заявки ---------- */

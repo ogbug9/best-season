@@ -75,7 +75,7 @@
     button.type = 'button';
     button.className = 'footer__toggle';
     button.textContent = title.textContent;
-    const oldId = links.id;
+    const oldId = links.getAttribute('id');
     const oldHidden = links.hidden;
     links.id = id;
     button.setAttribute('aria-controls', id);
@@ -98,7 +98,12 @@
     });
     const original = Array.from(title.childNodes);
     title.replaceChildren(button);
-    if (temporary) cleanups.push(() => { links.hidden = oldHidden; links.id = oldId; title.replaceChildren(...original); });
+    if (temporary) cleanups.push(() => {
+      links.hidden = oldHidden;
+      if (oldId === null) links.removeAttribute('id');
+      else links.id = oldId;
+      title.replaceChildren(...original);
+    });
   }
 
   // На широком экране комплектация открывается целиком, на узком — по группам.

@@ -32,6 +32,11 @@
     </p>
 
     <p class="booking-modal__lead" data-booking-selection hidden></p>
+    {% if s.booking_show_hourly %}
+      <div data-hourly-shortcut hidden>
+        <button type="button" class="btn btn--primary" aria-controls="BookingHourlyWidget">Перейти к бане и беседкам</button>
+      </div>
+    {% endif %}
 
     <p class="booking-modal__loading" data-booking-loading hidden role="status">
       {% cms_text "booking_modal-2d5d0bca46ed" %}
@@ -54,14 +59,15 @@
       </section>
       {% if s.booking_show_hourly %}
       <section class="booking-system__section" aria-labelledby="booking-hourly-title">
-        <h3 id="booking-hourly-title">{% cms_text "booking_modal-af751288687d" %}</h3>
+        <h3 id="booking-hourly-title" tabindex="-1">{% cms_text "booking_modal-af751288687d" %}</h3>
         <div class="kontur-host" id="BookingHourlyWidget" data-kontur-type="hourlyObjectsList"></div>
       </section>
       {% endif %}
     </div>
 
     <div class="booking-system__help" data-booking-help hidden>
-      <p>{% cms_text "booking_modal-7c12fd5e89a0" %}</p>
+      <p data-house-copy>{% cms_text "booking_modal-7c12fd5e89a0" %}</p>
+      <p data-hourly-copy hidden>Нет подходящего времени? Оставьте заявку, и мы поможем подобрать другой вариант.</p>
       <button type="button" class="btn btn--outline" data-booking-request>{% cms_text "booking_modal-40bcd1704497" %}</button>
     </div>
 
@@ -74,11 +80,13 @@
         виджет действительно не поднялся.
       {% endcomment %}
       <p class="booking-fallback__note" data-fallback-note-idle role="status">
-        {% cms_text "booking_modal-1c2b1f9736f4" %}
+        <span data-house-copy>{% cms_text "booking_modal-1c2b1f9736f4" %}</span>
+        <span data-hourly-copy hidden>Оставьте заявку. Мы уточним свободное время и стоимость. Отправка заявки не подтверждает бронирование.</span>
         <span class="booking-fallback__vpn">Если онлайн-бронирование не загрузилось и у вас включён <u>VPN</u>, отключите его и попробуйте снова.</span>
       </p>
       <p class="booking-fallback__note" data-fallback-note-error role="status" hidden>
-        {% cms_text "booking_modal-beccab9d8c9d" %}
+        <span data-house-copy>{% cms_text "booking_modal-beccab9d8c9d" %}</span>
+        <span data-hourly-copy hidden>Онлайн-бронирование временно недоступно. Оставьте заявку, и мы уточним свободное время и стоимость. Отправка заявки не подтверждает бронирование.</span>
         <span class="booking-fallback__vpn">Если онлайн-бронирование не загрузилось и у вас включён <u>VPN</u>, отключите его и попробуйте снова.</span>
       </p>
 

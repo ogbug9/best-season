@@ -35,6 +35,10 @@ function fixture(options = {}) {
     nodes['[data-booking-' + name + ']'] = node(name);
   }
   const host = nodes['[data-booking-host]']; host.id = 'BookingFormWidget'; host.hidden = true;
+  if (options.hourly !== false) {
+    const shortcut = nodes['[data-hourly-shortcut]'] = node();
+    shortcut.querySelector = () => node();
+  }
   host.rendered = false;
   host.querySelector = () => host.rendered ? node('booking-control') : null;
   const fallback = nodes['[data-booking-fallback]']; fallback.hidden = true;
@@ -44,8 +48,14 @@ function fixture(options = {}) {
     const el = node(type); el.attrs['data-kontur-type'] = type; return el;
   });
   modal.querySelector = key => nodes[key] || null;
-  modal.querySelectorAll = () => containers;
+  const hourlyText = node();
+  hourlyText.attrs['data-hourly-copy'] = '';
+  nodes.hourlyText = hourlyText;
+  nodes.houseText = node();
+  modal.querySelectorAll = selector => selector.includes('data-hourly-copy')
+    ? [nodes.houseText, hourlyText] : containers;
   const config = { hotelId: options.missing ? '' : 'configured-in-settings' };
+  if (options.fetch) config.errorUrl = '/sboy-vidzheta/';
   const document = {
     // Отсчёт до резервного блока стоит на паузе, пока страница скрыта —
     // в тестах она всегда на экране, иначе таймаут не наступал бы вовсе.
@@ -88,6 +98,7 @@ function fixture(options = {}) {
     },
   };
   vm.runInNewContext(source, {
+    fetch: options.fetch, FormData: class { append() {} },
     CustomEvent: class { constructor(type, options) { this.type = type; Object.assign(this, options); } },
     document, window, requestAnimationFrame(fn) { frames.push(fn); },
     // Отложенная на нулевой задержке работа (загрузка скрипта) раньше висела
@@ -105,7 +116,8 @@ function fixture(options = {}) {
     },
   });
   function click(selector, houseId, attributes = {}) {
-    const target = node(); target.closest = s => s === selector ? target : null;
+    const target = node();
+    target.closest = s => s === selector ? target : options.parents?.[s] || null;
     if (houseId !== undefined) target.attrs['data-house-id'] = houseId;
     Object.assign(target.attrs, attributes);
     events.click({ target, preventDefault() {} });
@@ -146,6 +158,14 @@ test('double open does not create extra scripts or timers', () => {
 test('timeout is terminal for late script events', () => {
   const f = fixture(); f.open(); f.timeout(); f.load();
   assert.equal(f.initCount, 0); assert.equal(f.fallback.hidden, false); assert.equal(f.host.hidden, true);
+});
+test('a failed report does not silence a new widget attempt', () => {
+  let reports = 0;
+  const f = fixture({ fetch: async () => { reports++; return { ok: false }; } });
+  f.open(); f.scripts[0].onerror();
+  f.click('[data-booking-retry]'); f.frame();
+  f.scripts[1].onerror();
+  assert.equal(reports, 2);
 });
 test('script error can be retried while preserving the fallback DOM', () => {
   const f = fixture(); f.open(); f.scripts[0].onerror();
@@ -258,6 +278,53 @@ test('selection reminder uses prepared request values and never passes them to t
     }
   }
   f.close();
+});
+
+test('hourly reminder keeps the calculator estimate only for the current opening', () => {
+  const fields = {calculation: {value: ''}, message: {value: 'Перезвоните'}};
+  const f = fixture({fields, parents: {'.ref-calculator, .service-card': {
+    querySelector: key => ({textContent: key === '[data-hours-value]' ? '2 ч' : '4 000 ₽'}),
+  }}});
+  f.click('[data-booking-open]', undefined, {'data-hourly-service': 'Русская баня'});
+  const shortcut = f.nodes['[data-hourly-shortcut]'];
+  assert.equal(shortcut.hidden, true);
+  f.frame(); f.load();
+  assert.equal(shortcut.hidden, false);
+  assert.match(f.nodes['[data-booking-selection]'].textContent, /Русская баня.*2 ч.*4 000 ₽/);
+  assert.match(f.nodes['[data-booking-note]'].textContent, /вручную/);
+  assert.match(fields.calculation.value, /Русская баня.*2 ч/);
+  assert.equal(f.nodes.hourlyText.hidden, false);
+  assert.equal(f.nodes.houseText.hidden, true);
+  f.close(); f.open();
+  assert.equal(f.nodes.hourlyText.hidden, true);
+  assert.equal(f.nodes.houseText.hidden, false);
+  assert.equal(fields.calculation.value, '');
+  assert.equal(fields.message.value, 'Перезвоните');
+  assert.doesNotMatch(f.nodes['[data-booking-note]'].textContent, /вручную/);
+  assert.equal(shortcut.hidden, true);
+  assert.equal(f.nodes['[data-booking-selection]'].hidden, true);
+});
+
+test('weekend estimate keeps dates, guests and selected extras without the base price', () => {
+  const elements = {house: {selectedOptions: [{textContent: 'Дом №2 — от 8 000 ₽', dataset: {houseId: '26'}}]}};
+  for (const [name, value] of Object.entries({date_from:'2026-12-21', nights:'2', adults:'3', pets:'1', banya:'0', besedka:'3'})) {
+    elements[name] = {value};
+  }
+  const fields = Object.fromEntries(['house','date_from','date_to','guests','children','pets','calculation'].map(k=>[k,{value:''}]));
+  const f = fixture({fields, parents:{'[data-weekend-calc]': {elements}}});
+  f.open();
+  assert.equal(fields.house.value, '26');
+  assert.equal(fields.date_from.value, '2026-12-21');
+  assert.equal(fields.date_to.value, '2026-12-23');
+  assert.equal(fields.guests.value, '3');
+  assert.equal(fields.pets.value, '1');
+  const text = f.nodes['[data-booking-selection]'].textContent;
+  assert.match(text, /Дом №2.*21\.12\.2026.*Ночей: 2.*Гостей: 3.*Питомцев: 1.*Корабль.*3 ч/);
+  assert.doesNotMatch(text, /8 000|Баня/);
+  f.close();
+  elements.date_from.value = '2026-12-31';
+  f.open();
+  assert.equal(fields.date_to.value, '2027-01-02');
 });
 
 test('generic entry removes the previous house reminder', () => {

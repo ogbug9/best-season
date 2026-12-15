@@ -17,7 +17,7 @@
   это важно для доступности и для резервного сценария п. 5.6.
 {% endcomment %}
 
-<form class="form" method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} action="{% url 'forms:submit' form_type %}" data-request-form{% if form_success_type and form_success_type == form_type %} data-confirmed-success{% endif %} novalidate>
+<form class="form" method="post"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} action="{% url 'forms:submit' form_type %}" data-request-form{% if form_type != 'fallback' and not back_to %} data-inline-request{% endif %}{% if form_success_type and form_success_type == form_type %} data-confirmed-success{% endif %} novalidate>
   {% csrf_token %}
 
   {% if title %}<h2 class="form__title">{% if title_prefix %}{{ title_prefix }}<br>{% endif %}{{ title }}</h2>{% endif %}

@@ -311,7 +311,7 @@ class HousePage(Page):
             return []
         slides = [self.hero_image] if self.hero_image else []
         seen = {image.pk for image in slides if image.pk}
-        for item in self.gallery_images.select_related("image").all():
+        for item in self.gallery_images.filter(show_on_card=True).select_related("image"):
             image = item.image
             if image and image.pk not in seen:
                 slides.append(image)
@@ -522,7 +522,13 @@ class HouseGalleryImage(Orderable):
         help_text="Используется как alt. Пустая подпись — alt соберётся из названия дома.",
     )
 
-    panels = [FieldPanel("image"), FieldPanel("caption")]
+    show_on_card = models.BooleanField(
+        "Показывать в карточке домика", default=True,
+        help_text="На главной и в «Размещении» после обложки идут первые два разных отмеченных фото. "
+                  "Снимок останется на странице домика, даже если снять галочку.",
+    )
+
+    panels = [FieldPanel("image"), FieldPanel("caption"), FieldPanel("show_on_card")]
 
     class Meta(Orderable.Meta):
         verbose_name = "Фото галереи"

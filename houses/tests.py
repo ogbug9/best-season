@@ -272,6 +272,17 @@ class HouseCardSliderTests(TestCase):
             [self.house.hero_image_id, rows[3].image_id, last.image_id],
         )
 
+    def test_card_visibility_keeps_gallery_and_cover(self):
+        rows = list(self.house.gallery_images.all())
+        rows[0].show_on_card = False
+        rows[0].save()
+        self.assertEqual(self.house.card_slides, [
+            self.house.hero_image, rows[1].image, rows[2].image,
+        ])
+        self.assertTrue(self.house.gallery_images.filter(pk=rows[0].pk).exists())
+        self.house.gallery_images.all().update(show_on_card=False)
+        self.assertEqual(self.house.card_slides, [self.house.hero_image])
+
     def test_bez_fotografiy_slaydov_net(self):
         self.assertEqual(self.pustoy.card_slides, [])
 

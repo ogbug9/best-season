@@ -27,6 +27,7 @@ class PromotionRequestTests(TestCase):
             'short_description': 'От 3 суток — 10%\nОт 5 суток — 15%\nОт 7 суток — 20%'})
         response = self.client.get(self.page.url)
         self.assertContains(response, 'id="promo-certificate-title"')
+        self.assertContains(response, 'data-promotion-form="certificate"')
         self.assertContains(response, '−15%')
         self.assertNotContains(response, '−25%')
         certificate.is_visible = False
@@ -36,6 +37,9 @@ class PromotionRequestTests(TestCase):
         cache.clear()
         response = self.client.get(self.page.url)
         self.assertNotContains(response, 'id="promo-certificate-title"')
+        self.assertNotContains(response, 'data-form-type="certificate"')
+        self.assertNotContains(response, 'data-promotion-form="certificate"')
+        self.assertContains(response, 'data-promotion-form="feedback"')
         self.assertNotContains(response, 'id="duration-discounts-title"')
 
     def test_hidden_card_not_rendered_and_request_has_topic_and_form(self):

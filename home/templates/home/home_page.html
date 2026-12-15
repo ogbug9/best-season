@@ -16,20 +16,14 @@
 
 {% block extra_css %}
   {% comment %}
-    Предзагрузка фото первого экрана. Это элемент LCP, а он предмет
-    приёмки (п. 1.2 ТЗ, ≤2,5 с). Без preload браузер находит картинку
-    только после разбора CSS, и замер уходит к границе нормы.
-    Мобильный вариант готовится до запуска сервера; на десктопе
-    сохраняется предзагрузка исходного фото.
+    Предзагружаем только подготовленный мобильный набор.
+    В остальных случаях браузер выберет файл из picture с высоким приоритетом.
   {% endcomment %}
   {% with first=hero_slide %}
     {% if first %}
-      <link rel="preload" as="image" href="{{ first.image.file.url }}" media="(min-width: 700px)" fetchpriority="high">
       {% mobile_srcset first.image as mobile_first_srcset %}
       {% if mobile_first_srcset %}
         <link rel="preload" as="image" imagesrcset="{{ mobile_first_srcset }}" imagesizes="100vw" type="image/webp" media="(max-width: 699px)" fetchpriority="high">
-      {% else %}
-        <link rel="preload" as="image" href="{{ first.image.file.url }}" media="(max-width: 699px)" fetchpriority="high">
       {% endif %}
     {% endif %}
   {% endwith %}
@@ -54,7 +48,7 @@
 <section class="hero">
   <div class="hero__media" aria-hidden="true">
     {% if hero_slide %}
-      {% picture hero_slide.image preset="hero" alt=hero_slide.alt loading="eager" mobile_preset="hero_mobile" %}
+      {% picture hero_slide.image preset="hero" alt=hero_slide.alt loading="eager" mobile_preset="hero_mobile" high_priority=True %}
     {% endif %}
   </div>
 

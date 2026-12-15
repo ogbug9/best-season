@@ -18,8 +18,7 @@
 {% elif compact_placeholder %}
 <figure class="video-slot {% if static_poster %}video-slot--poster{% else %}video-slot--empty{% endif %}">
   {% if static_poster %}<img src="{% static static_poster %}" alt="" width="920" height="480" loading="lazy" decoding="async">{% endif %}
-  <span class="video-slot__play" aria-hidden="true"></span>
-  <figcaption class="visually-hidden">Видео «{{ title }}» пока недоступно.</figcaption>
+  <figcaption class="video-slot__caption">Видео пока недоступно</figcaption>
 </figure>
 {% else %}
 {% with s=settings.core.SiteSettings %}

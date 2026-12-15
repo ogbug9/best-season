@@ -31,10 +31,18 @@
   var fallback = modal.querySelector("[data-booking-fallback]");
   var spinner = modal.querySelector("[data-booking-loading]");
   var noteBox = modal.querySelector("[data-booking-note]");
+  var defaultNote = noteBox && noteBox.textContent;
   var retryButton = modal.querySelector("[data-booking-retry]");
   var help = modal.querySelector("[data-booking-help]");
   var catalog = modal.querySelector("[data-booking-catalog]");
   var selection = modal.querySelector("[data-booking-selection]");
+  var hourlyShortcut = modal.querySelector("[data-hourly-shortcut]");
+  var hourlyRequested = false;
+  if (hourlyShortcut) hourlyShortcut.querySelector("button").addEventListener("click", function () {
+    var title = modal.querySelector("#booking-hourly-title");
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: "start" });
+  });
 
   // Сколько ждём инициализации, прежде чем показать резервный блок — п. 5.6.1.
   var TIMEOUT_MS = 5000;
@@ -95,6 +103,7 @@
     if (spinner) spinner.hidden = true;
     if (host) host.hidden = true;
     if (catalog) catalog.hidden = true;
+    if (hourlyShortcut) hourlyShortcut.hidden = true;
     if (noteBox) noteBox.hidden = true;
     if (fallback) fallback.hidden = false;
     if (help) help.hidden = true;
@@ -126,6 +135,7 @@
     // containers behind; keep the five-second fallback active in that case.
     if (!host || !host.querySelector("input, button, select, textarea, [role='button']")) return;
     state.ready = true;
+    if (hourlyShortcut) hourlyShortcut.hidden = !hourlyRequested;
     clearTimeout(state.timer);
     if (state.renderObserver) state.renderObserver.disconnect();
     if (spinner) spinner.hidden = true;
@@ -286,8 +296,54 @@
   }
 
   /* ---------- Открытие и закрытие окна (п. 5.2) ---------- */
+  function calculationReminder(button) {
+    var service = button.getAttribute("data-hourly-service");
+    var weekend = button.closest("[data-weekend-calc]");
+    var parts = [];
+    hourlyRequested = Boolean(service);
+    if (service) {
+      parts.push(service);
+      var box = button.closest(".ref-calculator, .service-card");
+      var hours = box && box.querySelector("[data-hours-value]");
+      var total = box && box.querySelector("[data-hours-total]");
+      if (hours) parts.push(hours.textContent.trim());
+      if (total) parts.push("предварительно " + total.textContent.trim());
+    } else if (weekend) {
+      var fields = weekend.elements;
+      var house = fields.house.selectedOptions[0];
+      if (house) parts.push(house.textContent.split(" — ")[0]);
+      if (fields.date_from.value) parts.push("Заезд: " + fields.date_from.value.split("-").reverse().join("."));
+      parts.push("Ночей: " + fields.nights.value, "Гостей: " + fields.adults.value);
+      if (+fields.pets.value) parts.push("Питомцев: " + fields.pets.value);
+      if (+fields.banya.value) parts.push("Баня: " + fields.banya.value + " ч");
+      if (+fields.besedka.value) parts.push("Беседка «Корабль»: " + fields.besedka.value + " ч");
+      hourlyRequested = +fields.banya.value > 0 || +fields.besedka.value > 0;
+    }
+    if (hourlyShortcut) hourlyShortcut.hidden = !hourlyRequested || !state.ready || state.failed;
+    return parts;
+  }
+
   function showSelection(button, panel, form, houseId) {
     if (!selection) return;
+    var calculation = calculationReminder(button);
+    if (form && form.elements.calculation) {
+      form.elements.calculation.value = calculation.join(" · ");
+    }
+    var serviceOnly = button.hasAttribute("data-hourly-service");
+    modal.querySelectorAll("[data-house-copy], [data-hourly-copy]").forEach(function (copy) {
+      copy.hidden = copy.hasAttribute("data-hourly-copy") !== serviceOnly;
+    });
+    if (noteBox) noteBox.textContent = serviceOnly
+      ? "Выберите услугу, дату и время вручную. Наличие и итоговую стоимость покажет система бронирования."
+      : defaultNote;
+    if (calculation.length) {
+      selection.textContent = "Ваш выбор — " + calculation.join(" · ") + ".";
+      if (!serviceOnly && noteBox) {
+        noteBox.textContent = "Повторите выбор в виджете, чтобы проверить наличие и точную стоимость.";
+      }
+      selection.hidden = false;
+      return;
+    }
     var source = button.hasAttribute("data-house-title") ? button : panel;
     var parts = [];
     if (houseId && source) {
@@ -317,6 +373,32 @@
     selection.hidden = !parts.length;
   }
 
+  function prepareRequest(form, service, weekend) {
+    var fields = form.elements;
+    if (fields.hourly) {
+      fields.hourly.value = service ? "1" : "";
+      fields.date_to.disabled = Boolean(service);
+      fields.date_to.closest(".form__field").style.display = service ? "none" : "";
+      [fields.date_from, fields.message].forEach(function (field) {
+        var label = field.closest(".form__field").querySelector("label");
+        if (!label.dataset.original) label.dataset.original = label.textContent;
+        label.textContent = service
+          ? (field === fields.date_from ? "Дата посещения" : "Желаемое время и пожелания")
+          : label.dataset.original;
+      });
+    }
+    if (!weekend) return;
+    var choice = weekend.elements;
+    var from = choice.date_from.value;
+    var to = new Date(from);
+    to.setUTCDate(to.getUTCDate() + Number(choice.nights.value));
+    fields.date_from.value = from;
+    fields.date_to.value = isNaN(to) ? "" : to.toISOString().slice(0, 10);
+    fields.guests.value = choice.adults.value;
+    fields.children.value = "";
+    fields.pets.value = choice.pets.value;
+  }
+
   function openModal(button) {
     if (modal.open) return;
     if (button.disabled) return;
@@ -325,8 +407,12 @@
     var houseId = button.hasAttribute("data-house-id")
       ? button.getAttribute("data-house-id")
       : panel && panel.dataset ? panel.dataset.houseId : "";
+    var weekend = button.closest("[data-weekend-calc]");
+    var service = button.getAttribute("data-hourly-service") || "";
+    if (weekend) houseId = weekend.elements.house.selectedOptions[0]?.dataset?.houseId || "";
+    if (service) houseId = "";
     var previous = {};
-    if (form && houseId !== state.contextHouse) {
+    if (form && (houseId !== state.contextHouse || service !== (state.contextService || ""))) {
       ["house", "date_from", "date_to", "guests", "children", "pets"].forEach(function (name) {
         if (form.elements[name]) previous[name] = form.elements[name].value;
       });
@@ -340,11 +426,13 @@
       Object.keys(previous).forEach(function (name) { form.elements[name].value = previous[name]; });
       return;
     }
-    if (form && button.dataset.bookingDateFrom) {
+    if (form) prepareRequest(form, service, weekend);
+    state.contextService = service;
+    if (form && button.getAttribute("data-booking-date-from")) {
       // HotelWidget не принимает даты при открытии. Передаём их в памятку
       // гостю и в резервную заявку, чтобы даты были видны в обоих сценариях.
-      form.elements.date_from.value = button.dataset.bookingDateFrom;
-      form.elements.date_to.value = button.dataset.bookingDateTo || "";
+      form.elements.date_from.value = button.getAttribute("data-booking-date-from");
+      form.elements.date_to.value = button.getAttribute("data-booking-date-to") || "";
     }
     showSelection(button, panel, form, houseId);
     state.contextHouse = houseId;
@@ -425,6 +513,8 @@
     }
     state.attempt += 1;
     state.failed = false;
+    // Report once per attempt. The server throttles Telegram independently.
+    state.reported = false;
     state.requested = false;
     if (state.script) {
       state.script.onload = null;
@@ -440,7 +530,7 @@
 
   function closeModal() {
     if (layers && !layers.close()) return;
-    if (state.opener && state.opener.dataset.bookingDateFrom) {
+    if (state.opener && state.opener.getAttribute("data-booking-date-from")) {
       var eventForm = modal.querySelector("[data-fallback-form] form");
       if (eventForm) {
         eventForm.elements.date_from.value = "";
@@ -502,7 +592,7 @@
   // Клик по подложке закрывает окно. Проверяем именно сам <dialog>:
   // у него подложка — это его собственная площадь вне содержимого.
   modal.addEventListener("click", function (event) {
-    if (event.target === modal && typeof modal.close === "function") modal.close();
+    if (!layers && event.target === modal && typeof modal.close === "function") modal.close();
   });
 
 })();

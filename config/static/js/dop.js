@@ -56,6 +56,8 @@
       start.min = isoDate(new Date());
     }
     var timer = null;
+    var revision = 0;
+    var book = form.querySelector("[data-booking-open]");
     function serviceTotal(name) {
       var hours = Number(form.elements[name].value) || 0;
       var rate = Number(form.getAttribute("data-" + name)) || 0;
@@ -65,20 +67,26 @@
 
     function render() {
       clearTimeout(timer);
+      var current = ++revision;
+      var house = form.elements.house.value;
+      var valid = house && start.value && start.validity.valid;
+      book.disabled = !valid;
+      if (!valid) {
+        out.textContent = start.value ? "Выберите дату заезда не раньше сегодняшнего дня." : "Выберите дату заезда для расчёта.";
+        return;
+      }
+      out.textContent = "Считаем…";
       timer = setTimeout(function () {
-        var house = form.elements.house.value;
         var nights = parseInt(form.elements.nights.value, 10) || 1;
-        var from = new Date(form.elements.date_from.value);
-        if (!house || isNaN(from)) return;
-        var to = new Date(from); to.setDate(to.getDate() + nights);
+        var to = new Date(start.valueAsNumber + nights * 86400000);
         var params = new URLSearchParams({
-          date_from: form.elements.date_from.value, date_to: isoDate(to),
+          date_from: start.value, date_to: to.toISOString().slice(0, 10),
           adults: form.elements.adults.value, children: 0, pets: form.elements.pets.value,
         });
-        out.textContent = "Считаем…";
         fetch("/api/domik/" + house + "/raschet/?" + params, { headers: { Accept: "application/json" } })
           .then(function (r) { return r.json(); })
           .then(function (data) {
+            if (current !== revision) return;
             if (data.error) { out.textContent = data.error; return; }
             var banya = serviceTotal("banya");
             var besedka = serviceTotal("besedka");
@@ -88,7 +96,9 @@
               (besedka ? "<span>Беседка: " + money(besedka) + "</span>" : "") +
               "<b>Итого ≈ " + money(total) + "</b><span>Предоплата 50%: " + money(total / 2) + "</span>";
           })
-          .catch(function () { out.textContent = "Не получилось посчитать — откройте окно брони или напишите нам."; });
+          .catch(function () {
+            if (current === revision) out.textContent = "Не получилось посчитать — откройте окно брони или напишите нам.";
+          });
       }, 250);
     }
     form.addEventListener("input", render);

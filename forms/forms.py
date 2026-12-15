@@ -89,6 +89,8 @@ class BaseRequestForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         # Хотя бы один способ связи обязателен, иначе заявку не обработать
+        if self.form_type != FormType.FALLBACK and (self.has_error("phone") or self.has_error("email")):
+            return cleaned
         if not cleaned.get("phone") and not cleaned.get("email"):
             raise forms.ValidationError(
                 "Оставьте телефон или почту — иначе мы не сможем ответить."
@@ -171,6 +173,16 @@ class FallbackBookingForm(BaseRequestForm):
     """
 
     form_type = FormType.FALLBACK
+    hourly = forms.BooleanField(required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.is_bound and self["hourly"].value():
+            self.fields["date_from"].label = "Дата посещения"
+            self.fields["date_to"].widget = forms.HiddenInput()
+            self.fields["message"].label = "Желаемое время и пожелания"
+
+    calculation = forms.CharField(required=False, widget=forms.HiddenInput)
     guests = forms.IntegerField(label="Гостей", min_value=1, max_value=20, required=False)
     children = forms.IntegerField(label="Детей (входят в число гостей)", min_value=0, max_value=20, required=False)
     pets = forms.IntegerField(label="Питомцев", min_value=0, max_value=20, required=False)
@@ -178,6 +190,18 @@ class FallbackBookingForm(BaseRequestForm):
     def save(self, commit=True, **kwargs):
         submission = super().save(commit=False, **kwargs)
         details = []
+        calculation = " ".join(self.cleaned_data.get("calculation", "").split())[:400]
+        if self.cleaned_data.get("hourly"):
+            submission.topic = FormSubmission.HOURLY_TOPIC
+        elif submission.house_id and " · Ночей: " in calculation:
+            # The guest can change stay details after opening the weekend estimate.
+            # Keep only extras from the estimate. The submitted fields are authoritative.
+            calculation = " · ".join(
+                part for part in calculation.split(" · ")
+                if part.startswith(("Баня: ", "Беседка «Корабль»: "))
+            )
+        if calculation:
+            details.append(f"Предварительный выбор гостя: {calculation}")
         for name, label in (("children", "Детей"), ("pets", "Питомцев")):
             value = self.cleaned_data.get(name)
             if value is not None:

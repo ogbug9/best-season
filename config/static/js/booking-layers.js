@@ -157,7 +157,16 @@
         backdrop = document.createElement("div");
         backdrop.className = "booking-system-backdrop";
         backdrop.setAttribute("aria-hidden", "true");
-        backdrop.addEventListener("click", function () { if (!modal.inert) modal.close(); });
+        // The SDK can remove a picker between pointerdown and click.
+        // The same gesture must not dismiss the parent dialog too.
+        var dismissShell = false;
+        backdrop.addEventListener("pointerdown", function () {
+          dismissShell = !modal.inert && !portals().length;
+        }, true);
+        backdrop.addEventListener("click", function () {
+          if (dismissShell && !modal.inert && !portals().length) modal.close();
+          dismissShell = false;
+        });
         document.body.appendChild(backdrop);
         observer = new MutationObserver(function () { if (!pending) { pending = true; queueMicrotask(sync); } });
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });

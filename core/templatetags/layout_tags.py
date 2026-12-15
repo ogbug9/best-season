@@ -439,6 +439,20 @@ def heading_breaks(value):
     return re.sub(r'\w+', lambda match: parts.get(match[0], match[0]), str(value))
 
 
+_DESCRIPTION_DEFAULTS = {
+    'banya': 'Русская баня на дровах в глэмпинге «Лучший Сезон». Что входит в аренду, сколько стоит час и как выбрать время.',
+    'bolshaya-besedka': 'Большая беседка «Корабль» у озера в глэмпинге «Лучший Сезон». Вместимость, оборудование и расчёт стоимости аренды.',
+    'malaya-besedka': 'Малая беседка с мангалом у воды в глэмпинге «Лучший Сезон». Узнайте стоимость аренды и как уточнить свободное время.',
+    'fotosessii': 'Фотосессии в глэмпинге «Лучший Сезон». Выберите место для съёмки и узнайте, как согласовать дату с хозяевами.',
+    'pravila-bronirovaniya': 'Правила бронирования в глэмпинге «Лучший Сезон». Предоплата, условия отмены, залог, время заезда и выезда.',
+    'vyezdy-kompaniy': 'Выезды компаний в «Лучший Сезон». Размещение в домиках, отдых у озера и аренда поляны для своей команды.',
+    'rassylka': 'Новости глэмпинга «Лучший Сезон» в Telegram и ВКонтакте. Свободные даты, сезонные предложения и идеи для прогулок.',
+    'oferta': 'Публичная оферта глэмпинга «Лучший Сезон». Условия оказания услуг и порядок бронирования.',
+    'politika-konfidencialnosti': 'Политика конфиденциальности сайта глэмпинга «Лучший Сезон». Как обрабатываются и защищаются персональные данные гостей.',
+    'soglasie-na-obrabotku': 'Согласие на обработку персональных данных при подаче заявки на сайте глэмпинга «Лучший Сезон».',
+}
+
+
 @register.simple_tag
 def page_description(page, site):
     """Описание из существующего наполнения; короткие метки дополняем текстом."""
@@ -446,6 +460,11 @@ def page_description(page, site):
     def plain(value):
         return ' '.join(unescape(strip_tags(str(value or '').replace('</p>', ' '))).split())
     seo = plain(getattr(page, 'search_description', ''))
+    default = _DESCRIPTION_DEFAULTS.get(getattr(page, 'slug', ''))
+    if default:
+        if not seo or 'предоставляется заказчиком' in seo.casefold() or '— .' in seo:
+            return default
+        return seo
     if len(seo) >= 50:
         return seo
     for field in ('hero_subtitle', 'intro', 'description', 'body'):
@@ -454,7 +473,8 @@ def page_description(page, site):
             return ' '.join(text.split()[:28])
     root = site.root_page.specific if site else None
     text = plain(getattr(root, 'hero_subtitle', ''))
-    return f'{page.title} — {site.site_name if site else "Лучший Сезон"}. {text}'.strip()
+    name = plain(getattr(site, 'site_name', '')) or 'Лучший Сезон'
+    return f'{page.title} — {name}. {text}'.strip()
 
 
 @register.simple_tag

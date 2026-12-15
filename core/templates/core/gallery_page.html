@@ -3,13 +3,13 @@
 {% block body_class %}page-gallery ref-page ref-page--photo ref-gallery{% endblock %}
 
 {% block content %}
-{% reference_gallery as design %}
+{% reference_gallery page.display_heading as design %}
 <section class="ref-cover" data-scroll-hero>
   {% if page.hero_image %}<div class="ref-cover__image">{% picture page.hero_image preset="hero" alt=page.hero_alt loading="eager" %}</div>
   {% else %}<img class="ref-cover__image" src="{% static 'img/reference-pages/gallery-hero.webp' %}" alt="" width="1440" height="800" fetchpriority="high">{% endif %}
   <div class="ref-cover__body ref-width">
-    <h1>{{ page.display_heading|default:"Так это выглядит"|linebreaksbr }}</h1>
-    <p>Без декораций и улучшений</p>
+    <h1>{{ design.title|linebreaksbr }}</h1>
+    {% if design.subtitle %}<p>{{ design.subtitle }}</p>{% endif %}
   </div>
 </section>
 
@@ -77,8 +77,11 @@
   <h2 class="ref-olive">Сезон по сезонам</h2>
   <p>Поляна одна, но зимой и летом вы побываете как будто в разных местах.</p>
   <div class="ref-gallery__season-grid">
-    {% for title, description in design.seasons %}
-    <article><div class="ref-gallery__season-placeholder" aria-hidden="true"></div><h3>{{ title }}</h3><p>{{ description }}</p></article>
+    {% for title, description, photo in design.seasons %}
+    <article>
+      <img class="ref-gallery__season-photo" src="{% static 'img/'|add:photo|add:'.webp' %}" alt="" loading="lazy" decoding="async">
+      <h3>{{ title }}</h3><p>{{ description }}</p>
+    </article>
     {% endfor %}
   </div>
 </section>

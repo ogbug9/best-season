@@ -62,7 +62,20 @@
 .nearby-routes__intro { margin: 12px 0 38px; text-align: center; font-size: 18px; line-height: 1.3; }
 .nearby-routes__grid { display: grid; width: min(100%, 1209px); margin-inline: auto; grid-template-columns: minmax(0, 341fr) minmax(0, 432fr) minmax(0, 356fr); gap: 40px; }
 .nearby-routes__photo { aspect-ratio: 420 / 140; overflow: hidden; border-radius: 20px; background: #e9d8ca; }
+.pn-ready-route .nearby-routes__photo img[hidden] { display: none; }
+.pn-route-label:not([hidden]) {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--c-dark);
+}
+.pn-route-label strong { font: 400 clamp(16px, 4.5vw, 21px)/1.1 var(--font-heading); }
 .nearby-routes__photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.nearby-routes__photo img[data-ready-route-photo][data-place]:not([data-place=""]) { object-fit: cover; }
 .nearby-routes__item:nth-child(1) .nearby-routes__photo { aspect-ratio: 341 / 140; }
 .nearby-routes__item:nth-child(2) .nearby-routes__photo { aspect-ratio: 432 / 140; }
 .nearby-routes__item:nth-child(3) .nearby-routes__photo { aspect-ratio: 356 / 140; }

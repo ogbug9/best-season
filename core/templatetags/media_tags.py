@@ -16,12 +16,18 @@ rendition_plan = ContextVar('bs_rendition_plan', default=None)
 
 
 @register.simple_tag
-def about_sizes(crop):
+def about_sizes(crop, image_title=''):
     crop = str(crop or '')
     if crop == 'aerial':
         return '(min-width: 1200px) 770px, (min-width: 700px) 60vw, 95vw'
+    if crop == 'story-terrace' and 'BS About 20261103' in (image_title or ''):
+        # November's landscape photo spans 150% of the square in about.css.
+        return '(min-width: 1200px) 683px, (min-width: 700px) 68vw, min(375px, 150vw)'
     if crop.startswith('story-'):
         return '(min-width: 1200px) 455px, (min-width: 700px) 45vw, 100vw'
+    if crop == 'pet-dymok':
+        # Mobile image spans 131.6083% of the card inside its gutters and padding.
+        return '(min-width: 1000px) 700px, (min-width: 700px) 60vw, calc(131.61vw - 82.84px)'
     if crop.startswith('pet-'):
         return '(min-width: 1000px) 700px, (min-width: 700px) 60vw, 100vw'
     return '(min-width: 1000px) 510px, (min-width: 700px) 60vw, 100vw'
@@ -77,7 +83,8 @@ def _focus_attr(image):
 
 @register.simple_tag
 def picture(image, preset="card", alt=None, loading="lazy", css_class="", sizes=None,
-            mobile_original=False, mobile_preset=None, mobile_image=None, picture_class=""):
+            mobile_original=False, mobile_preset=None, mobile_image=None, picture_class="",
+            high_priority=False):
     """Отдаёт <picture> с WebP-источником и JPEG-фолбэком.
 
     loading="eager" ставить только для картинки первого экрана — она
@@ -88,6 +95,7 @@ def picture(image, preset="card", alt=None, loading="lazy", css_class="", sizes=
 
     ratio, widths, default_sizes = PRESETS.get(preset, PRESETS["card"])
     picture_attr = f' class="{escape(picture_class)}"' if picture_class else ''
+    priority_attr = ' fetchpriority="high"' if high_priority else ''
     sizes = sizes or default_sizes
     mobile_source = _mobile_sources(mobile_image or image, mobile_preset) if mobile_preset else ""
 
@@ -98,7 +106,7 @@ def picture(image, preset="card", alt=None, loading="lazy", css_class="", sizes=
         class_attr = f' class="{escape(css_class)}"' if css_class else ""
         return mark_safe(
             f"<picture{picture_attr}>{mobile_source}"
-            f'<img src="{escape(image.file.url)}"'
+            f'<img src="{escape(image.file.url)}"{priority_attr}'
             f' width="{image.width}" height="{image.height}"'
             f' alt="{alt_text}" loading="{escape(loading)}" decoding="async"{class_attr}{_focus_attr(image)}>'
             "</picture>"
@@ -147,7 +155,7 @@ def picture(image, preset="card", alt=None, loading="lazy", css_class="", sizes=
         f"<picture{picture_attr}>"
         f'{mobile_source}'
         f'<source type="image/webp" srcset="{", ".join(webp_srcset)}" sizes="{sizes}">'
-        f'<img src="{fallback.url}" srcset="{", ".join(jpeg_srcset)}" sizes="{sizes}"'
+        f'<img src="{fallback.url}" srcset="{", ".join(jpeg_srcset)}" sizes="{sizes}"{priority_attr}'
         f' width="{fallback.width}" height="{fallback.height}"'
         f' alt="{alt_text}" loading="{loading}" decoding="async"{class_attr}{_focus_attr(image)}>'
         "</picture>"

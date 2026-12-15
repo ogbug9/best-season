@@ -49,6 +49,13 @@ ARCHIVE_COPY = {
 }
 
 
+ARCHIVE_IMAGES = {
+    "birthday": ("reference-pages/gazebo-birthday.webp", "reference-pages/gazebo-meal.webp", "reference-pages/gazebo-dinner.webp"),
+    "creative": ("reference-pages/gazebo-workshop.webp", "partners/partners-community.jpg", "things/events-2.webp"),
+    "sport": ("reference-pages/gazebo-team.webp", "things/active-4.webp", "things/events-4.webp"),
+}
+
+
 def archive_panels(archive, *, include_all=False):
     from core.models import EventArchive
 
@@ -82,6 +89,8 @@ def archive_panels(archive, *, include_all=False):
         else:
             fallback = by_category.get(key)
             photos = [fallback] if fallback and fallback["image"] else []
+            photos.extend({"static_image": f"img/{name}"} for name in ARCHIVE_IMAGES.get(key, ()))
+            photos = photos[:3]
         photos += [None] * max(0, 3 - len(photos))
         if album:
             for index, photo in enumerate((album.photo_1, album.photo_2, album.photo_3)):
