@@ -155,6 +155,24 @@ class WidgetErrorTests(TestCase):
         self.assertIn("script_load_failed", mocked.call_args[0][0])
 
     @patch("forms.notifications.send_service_message")
+    def test_widget_alert_filters_private_data(self, mocked):
+        self.client.post(reverse("forms:widget_error"), {
+            "reason": "widget_error", "phase": "active", "status": "503",
+            "source": "home-search", "page": "/?email=private", "entry_point": "private",
+        })
+        msg = mocked.call_args.args[0]
+        self.assertIn("503", msg)
+        self.assertIn("после открытия", msg)
+        self.assertNotIn("private", msg)
+
+    @patch("forms.notifications.send_service_message")
+    def test_widget_alert_does_not_forward_unknown_paths(self, mocked):
+        self.client.post(reverse("forms:widget_error"), {
+            "reason": "timeout_5s", "page": "/private/79991112233/",
+        })
+        self.assertNotIn("79991112233", mocked.call_args.args[0])
+
+    @patch("forms.notifications.send_service_message")
     def test_owner_is_not_spammed(self, mocked):
         """Если Контур лежит, о сбое сообщит каждый посетитель. Владельцу
         нужно одно сообщение, а не сотня одинаковых."""

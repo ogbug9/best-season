@@ -76,13 +76,17 @@
      не чаще одного раза на страницу: если гость несколько раз нажмёт
      кнопку при лежащем Контуре, владельцу не нужен поток одинаковых
      сообщений. */
-  function reportFailure(reason) {
+  function reportFailure(reason, status) {
     if (state.reported || !config.errorUrl) return;
     state.reported = true;
 
     try {
       var body = new FormData();
       body.append("reason", reason);
+      body.append("source", state.opener && state.opener.getAttribute("data-booking-source") || "");
+      body.append("phase", state.ready ? "active" : state.registered ? "render" :
+        state.initialized ? "init" : "loading");
+      if (status) body.append("status", status);
       body.append("page", window.location.pathname);
       body.append("entry_point", state.entryPoint || "");
       body.append("csrfmiddlewaretoken", config.csrfToken || "");
@@ -94,7 +98,7 @@
   }
 
   /* ---------- Резервный сценарий (п. 5.6) ---------- */
-  function showFallback(reason) {
+  function showFallback(reason, status) {
     if (state.failed) return;
     state.failed = true;
     clearTimeout(state.timer);
@@ -125,7 +129,7 @@
     if (errorNote) errorNote.hidden = !broken;
 
     track("booking_fallback_shown", { reason: reason });
-    reportFailure(reason);
+    reportFailure(reason, status);
   }
 
   function showWidget() {
@@ -160,7 +164,8 @@
       onError: function (error) {
         if (attempt !== state.attempt) return;
         // Vendor errors may include guest details; send only a fixed code.
-        showFallback("widget_error");
+        var status = error && (error.status || error.statusCode);
+        showFallback("widget_error", /^[45]\d{2}$/.test(status) ? String(status) : "");
       },
       onBooking: function (bookings) {
         sendBookingGoal(bookings, "booking_completed");
@@ -180,30 +185,12 @@
       sum += Number(item.price) || 0;
       if (item.id) ids.push(item.id);
     });
-    // order_price — доход цели в отчётах Метрики; price оставлен для совместимости.
+    // onBooking подтверждает создание брони. Поступление денег проверяет платёжная система.
     track(goal, {
       price: sum,
-      order_price: sum,
       currency: "RUB",
       bookings: ids.join(","),
       entry_point: state.entryPoint,
-    });
-    // Электронная коммерция Метрики (init с ecommerce: "dataLayer"): только id и суммы.
-    var products = list.filter(Boolean).map(function (item, index) {
-      return {
-        id: String(item.id || index + 1),
-        name: goal === "hourly_booking_completed" ? "Почасовая услуга" : "Проживание",
-        price: Number(item.price) || 0,
-        quantity: 1,
-      };
-    });
-    if (!products.length) return;
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      ecommerce: {
-        currencyCode: "RUB",
-        purchase: { actionField: { id: ids.join(",") || "booking-" + Date.now(), revenue: sum }, products: products },
-      },
     });
   }
 
@@ -460,6 +447,9 @@
     }
     if (layers) layers.open();
 
+    // На телефоне при повторном открытии сохраняется прокрутка каталога.
+    // Начинаем с поиска, затем переходим к дому, если его выбрал гость.
+    modal.scrollTop = 0;
     if (state.failed || state.ready) return;
 
     if (!config.hotelId) {

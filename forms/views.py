@@ -7,8 +7,10 @@
 
 import hashlib
 import logging
+import re
 
 from django.core.cache import cache
+from django.utils import timezone
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -157,28 +159,44 @@ def widget_error(request):
     здесь не должна отражаться на госте — он в этот момент уже видит
     резервную форму заявки.
     """
-    reason = request.POST.get("reason", "")[:200]
-    page = request.POST.get("page", "")[:200]
-    entry_point = request.POST.get("entry_point", "")[:8]
+    reason = request.POST.get("reason")
+    if reason not in {"script_load_failed", "widget_error", "hotelwidget_undefined",
+                      "container_not_visible", "init_exception", "hotel_id_missing", "timeout_5s"}:
+        reason = "unknown"
+    page = request.POST.get("page", "")
+    if page != "/":
+        from wagtail.models import Site
 
-    logger.error(
-        "Виджет Контура недоступен: %s (страница %s, точка входа %s)",
-        reason,
-        page,
-        entry_point,
-    )
+        # Принимаем только опубликованный путь. В произвольном slug могут
+        # оказаться имя или номер телефона даже без строки запроса.
+        site = Site.find_for_request(request) if re.fullmatch(r"/[a-z0-9/_-]{1,198}/", page) else None
+        if not site or not site.root_page.get_descendants().live().public().filter(
+            url_path=site.root_page.url_path + page[1:]
+        ).exists():
+            page = "—"
+    entry_point = request.POST.get("entry_point", "")
+    if entry_point not in {"1", "2", "3", "4", "5", "6", "7", "8", "events"}:
+        entry_point = "—"
+    source = {"home-search": "поиск на главной", "home-cta": "кнопка под блоком на главной"}.get(
+        request.POST.get("source"), "")
+    phase = {"loading": "загрузка", "init": "запуск", "render": "отрисовка",
+             "active": "после открытия"}.get(request.POST.get("phase"), "неизвестно")
+    status = request.POST.get("status", "")
+    if reason != "widget_error" or not re.fullmatch(r"[45][0-9]{2}", status):
+        status = "—"
+    logger.error("Контур: %s page=%s entry=%s source=%s phase=%s status=%s",
+                 reason, page, entry_point, source, phase, status)
 
     if cache.add("kontur-widget-error-notified", True, WIDGET_ERROR_NOTIFY_WINDOW):
         from .notifications import send_service_message
 
         sent = send_service_message(
-            "⚠️ Виджет бронирования недоступен\n"
-            f"Причина: {reason}\n"
-            f"Страница: {page}\n"
-            f"Точка входа: {entry_point or '—'}\n\n"
-            "Гостям показывается резервная форма заявки — сайт работает. "
-            "Проверьте подписку на модуль бронирования и список разрешённых "
-            "доменов в Контур.Отеле."
+            "⚠️ Сбой виджета бронирования\n"
+            f"Время сигнала: {timezone.localtime():%d.%m.%Y %H:%M:%S %Z}\n"
+            f"Причина: {reason}\nЭтап: {phase}\nСтатус виджета: {status}\n"
+            f"Страница: {page}\nТочка входа: {entry_point} {source}\n\n"
+            "Открыта резервная форма заявки. Если сбой произошёл при оформлении, "
+            "проверьте наличие брони в Контуре до повторного создания."
         )
         cache.set("kontur-widget-error-notified", True,
                   WIDGET_ERROR_NOTIFY_WINDOW if sent else WIDGET_ERROR_RETRY_WINDOW)

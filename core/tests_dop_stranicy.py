@@ -1,3 +1,4 @@
+import json
 import shutil
 import tempfile
 from importlib import import_module
@@ -45,6 +46,16 @@ class InProgressNoteTests(TestCase):
 
 
 class DopContentTests(SimpleTestCase):
+    def test_partner_editor_opens_legacy_breaks_without_changing_original(self):
+        from core.guest_blocks import PartnerQuestionBlock
+
+        block = PartnerQuestionBlock()
+        answer = '<p>Первая строка<br class="partner-reference-break"> вторая строка</p>'
+        value = block.to_python({"key": "partner-4", "question": "Вопрос", "answer": answer})
+        state = block.get_form_state(value)
+        self.assertEqual(json.loads(state["answer"])["blocks"][0]["text"], "Первая строка\n вторая строка")
+        self.assertEqual(value["answer"].source, answer)
+
     def test_planner_prefers_editor_photo_then_linked_place_then_static(self):
         from core.nearby_content import editorial_guide_rows
 

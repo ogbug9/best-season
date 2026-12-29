@@ -6424,3 +6424,43 @@ html:has(.lightbox[open]) { overflow: hidden; }
 .site .lightbox { user-select: none; -webkit-tap-highlight-color: transparent; }
 .site .lightbox__caption { user-select: text; }
 .site .lightbox .lightbox__nav:focus-visible { outline: 2px solid #847f57; outline-offset: 4px; }
+
+/* Рисунок уже затухает по горизонтали внутри исходного файла.
+   Вертикальную маску накладываем только на декоративный слой. */
+.home-bg__layer,
+.home-background__image,
+.page-with-section-backgrounds .t-food__pattern,
+.section-faq-art::before,
+.faq-reference :is(.faq, .faq-reference__questions)::before,
+.faq-reference--tail :is(.faq, .faq-reference__questions)::after {
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent);
+}
+.page-with-section-backgrounds #main::before {
+  -webkit-mask-image: linear-gradient(#000 58%, transparent);
+  mask-image: linear-gradient(#000 58%, transparent);
+}
+
+.site.page-home .hero__title { font-weight: 500; }
+.site.page-home #main :is(.section__title, .section--deep h2) { font-weight: 400; }
+.booking-notice { margin: 0 0 12px; font-size: 14px; line-height: 1.4; }
+
+.site :is(.faq-reference, .section-faq-art, .page-home .faq) .faq__answer {
+  position: relative;
+  isolation: isolate;
+}
+.site :is(.faq-reference, .section-faq-art, .page-home .faq) .faq__answer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--c-cream) 24px, var(--c-cream) 70%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+@media (max-width: 899px) {
+  .site :is(.faq-reference, .section-faq-art, .page-home .faq) .faq__answer::before {
+    background: linear-gradient(90deg, transparent, var(--c-cream) 12px, var(--c-cream) calc(100% - 12px), transparent);
+  }
+}

@@ -73,7 +73,7 @@
       ловушкой — гость заполнил бы их, а в окно бронирования они бы
       не попали, и он вводил бы даты второй раз.
     {% endcomment %}
-    <button type="button" class="searchbar{% if not settings.core.SiteSettings.booking_show_search_fields %} searchbar--cta-only{% endif %}" data-booking-open data-entry-point="2">
+    <button type="button" class="searchbar{% if not settings.core.SiteSettings.booking_show_search_fields %} searchbar--cta-only{% endif %}" data-booking-open data-entry-point="2" data-booking-source="home-search">
       {% comment %}
         Иконки календаря и гостя — файлы дизайнера, те же, что в каталоге:
         рисуются маской и берут цвет подписи.
@@ -128,7 +128,7 @@
       {% if page.about_title %}<h2 class="section__title">{{ page.about_title }}</h2>{% endif %}
       {{ page.about_text|richtext|layout_richtext:"about" }}
       <p class="split__actions">
-        <button type="button" class="btn btn--primary" data-booking-open data-entry-point="2">{% cms_text "home_page-aa5b7a42a613" %}</button>
+        <button type="button" class="btn btn--primary" data-booking-open data-entry-point="2" data-booking-source="home-cta">{% cms_text "home_page-aa5b7a42a613" %}</button>
         {% if page.about_page %}
           <a class="btn btn--outline home-about-more" href="{% pageurl page.about_page %}">{% cms_text "home_page-59589fe2a549" %}</a>
         {% endif %}

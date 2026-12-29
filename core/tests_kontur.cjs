@@ -98,7 +98,7 @@ function fixture(options = {}) {
     },
   };
   vm.runInNewContext(source, {
-    fetch: options.fetch, FormData: class { append() {} },
+    fetch: options.fetch, FormData: class { append(k, v) { this[k] = v; } },
     CustomEvent: class { constructor(type, options) { this.type = type; Object.assign(this, options); } },
     document, window, requestAnimationFrame(fn) { frames.push(fn); },
     // Отложенная на нулевой задержке работа (загрузка скрипта) раньше висела
@@ -219,8 +219,10 @@ test('card house transfers and generic entry clears previous card context', () =
   const f = fixture({fields});
   f.click('[data-booking-open]', '28');
   assert.equal(fields.house.value, '28'); assert.equal(fields.date_to.value, '');
+  f.modal.scrollTop = 1200;
   f.close(); f.open();
   assert.equal(fields.house.value, '');
+  assert.equal(f.modal.scrollTop, 0);
 });
 
 test('manual request closes with the booking shell and stays hidden on reopening', () => {
@@ -250,13 +252,23 @@ test('booking hooks forward only totals and ids to shared analytics', () => {
   f.hooks.onBooking([booking]); f.hooks.onHourlyBooking([booking]);
   for(const name of ['booking_completed','hourly_booking_completed']) {
     const goal = f.goals.find(e => e.goal === name);
-    assert.deepEqual(JSON.parse(JSON.stringify(goal.params)), {price:12300,order_price:12300,currency:'RUB',bookings:'b-1',entry_point:''});
+    assert.deepEqual(JSON.parse(JSON.stringify(goal.params)), {price:12300,currency:'RUB',bookings:'b-1',entry_point:''});
     assert.equal(JSON.stringify(goal).includes('Private'),false);
   }
   const purchases = (f.window.dataLayer || []).filter(e => e.ecommerce);
-  assert.equal(purchases.length, 2);
-  assert.deepEqual(JSON.parse(JSON.stringify(purchases[0].ecommerce)), {currencyCode:'RUB',purchase:{actionField:{id:'b-1',revenue:12300},products:[{id:'b-1',name:'Проживание',price:12300,quantity:1}]}});
-  assert.equal(JSON.stringify(purchases).includes('Private'),false);
+  assert.equal(purchases.length, 0, 'a reservation is not a payment');
+});
+
+test('diagnostic separates runtime errors and strips guest details', () => {
+  let signal;
+  const f = fixture({ fetch: async (_, req) => { signal = req.body; } });
+  f.click('[data-booking-open]', undefined, {'data-booking-source':'home-search'});
+  f.frame(); f.load();
+  f.hooks.onError({status:503, message:'Private'});
+  assert.equal(signal.phase, 'active');
+  assert.equal(signal.source, 'home-search');
+  assert.equal(signal.status, '503');
+  assert.ok(!JSON.stringify(signal).includes('Private'));
 });
 
 test('selection reminder uses prepared request values and never passes them to the SDK', () => {

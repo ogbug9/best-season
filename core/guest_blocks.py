@@ -1,4 +1,5 @@
 from wagtail import blocks
+from wagtail.rich_text import RichText
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.snippets.blocks import SnippetChooserBlock
 
@@ -44,6 +45,17 @@ class PartnerQuestionBlock(blocks.StructBlock):
     question = blocks.CharBlock(label="Вопрос")
     answer = blocks.RichTextBlock(features=["bold", "italic", "link", "ul", "ol"], label="Ответ")
     key = blocks.RegexBlock(r"\A[a-z0-9-]+\Z", label="Ключ вопроса")
+
+    def get_form_state(self, value):
+        # Старые версии страницы содержат декоративный HTML-перенос без
+        # закрывающего слеша. Draftail принимает здесь только XHTML.
+        answer = value.get("answer")
+        if answer:
+            source = answer.source.replace(
+                '<br class="partner-reference-break">', '<br class="partner-reference-break"/>'
+            )
+            value = {**value, "answer": RichText(source)}
+        return super().get_form_state(value)
 
 
 class PartnerEditorialBlock(blocks.StructBlock):
