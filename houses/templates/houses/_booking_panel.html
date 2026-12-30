@@ -72,7 +72,7 @@
           итоговой суммой до выбора дат нельзя: гость запомнит её.
         {% endcomment %}
         <p class="booking-total">
-          <span data-total>{% if quote.total %}{{ quote.total|price_ru }} ₽{% else %}{% cms_text "_booking_panel-5f201355756a" %} {{ quote.price_from|price_ru }} ₽{% endif %}</span>
+          <span data-total>{% if quote.total %}{{ quote.total|price_ru }} ₽{% elif quote.notice or not quote.price_from %}По запросу{% else %}{% cms_text "_booking_panel-5f201355756a" %} {{ quote.price_from|price_ru }} ₽{% endif %}</span>
           {% comment %}
             Пояснение к расчёту — подсказкой у цены, а не абзацем: в макете
             абзаца нет, а без него гость может принять календарь за

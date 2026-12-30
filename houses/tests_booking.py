@@ -113,6 +113,18 @@ class QuoteTests(TestCase):
             self.assertFalse(result["error"])
         self.assertEqual(quote(self.house, "2027-01-17", "2027-01-18")["notice"], "")
 
+    def test_missing_nightly_rate_does_not_show_partial_total(self):
+        for missing in (None, 0, -1):
+            with patch("houses.booking.LocalProvider.nightly_price", side_effect=[8000, missing]):
+                result = self._quote(adults=3, pets=1)
+                self.assertIsNone(result["total"])
+                self.assertIn("у администратора", result["notice"])
+
+    def test_pet_notice_does_not_promise_a_billing_period(self):
+        result = self._quote(pets=1)
+        self.assertIn("питомца", result["notice"])
+        self.assertNotRegex(result["notice"], r"разово|один раз|за ночь|₽")
+
     def test_total_is_price_times_nights(self):
         result = self._quote(nights=2)
         self.assertEqual(result["nights"], 2)

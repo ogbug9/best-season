@@ -281,7 +281,7 @@ def quote(
     if nights == 1 and (date_from.weekday() in (4, 5) or house.holiday_rate(date_from)):
         result["notice"] = "Одна ночь возможна, если между бронями осталось окно. Обычно заезд от двух ночей."
     if pets:
-        result["notice"] += (" " if result["notice"] else "") + "Доплата за питомца учтена один раз. Уточните итог у администратора."
+        result["notice"] += (" " if result["notice"] else "") + "Доплату за питомца уточните у администратора до бронирования."
 
     provider = get_provider(house)
     # Дополнительные гости оплачиваются за ночь, питомцы — разово за проживание.
@@ -295,7 +295,11 @@ def quote(
         if not provider.is_available(house, day):
             result["error"] = "Часть выбранных дат занята."
             return result
-        total += provider.nightly_price(house, day) + surcharge
+        nightly = provider.nightly_price(house, day)
+        if not nightly or nightly < 0:
+            result["notice"] = "Стоимость выбранных дат уточните у администратора."
+            return result
+        total += nightly + surcharge
 
     result["nights"] = nights
     result["total"] = total + pet_surcharge

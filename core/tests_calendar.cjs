@@ -80,6 +80,14 @@ test('new selection invalidates a quote during debounce',async()=>{
   f.requests.find(r=>r.url.startsWith('/price')).resolve({json:async()=>({total:100})});
   await flush();assert.equal(f.nodes['[data-total]'].textContent,'Уточняем расчёт…');
 });
+test('missing price never displays a zero or the base rate for selected dates',async()=>{
+  for(const payload of [{total:null,price_from:8000,notice:'Уточните стоимость'}, {total:0,price_from:0}]){
+    const f=fixture();f.pick('2099-09-28');f.pick('2099-09-30');f.tick();
+    f.requests.find(r=>r.url.startsWith('/price')).resolve({json:async()=>payload});
+    await flush();
+    assert.equal(f.nodes['[data-total]'].textContent,'По запросу');
+  }
+});
 test('a stay longer than 60 nights passes both dates to the booking request',()=>{
   const f=fixture();f.pick('2099-01-01');f.pick('2099-04-01');
   assert.equal(f.book.disabled,false);assert.equal(f.open(),true);

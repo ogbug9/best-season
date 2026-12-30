@@ -267,9 +267,10 @@
 
     var total = panel.querySelector("[data-total]");
     if (total) {
-      total.textContent = data.total
+      total.textContent = data.total > 0
         ? money(data.total) + " ₽"
-        : data.notice ? "По запросу" : "от " + money(data.price_from) + " ₽";
+        : data.notice || !(data.price_from > 0) || (data.date_from && data.date_to)
+          ? "По запросу" : "от " + money(data.price_from) + " ₽";
     }
 
     var notice = panel.querySelector("[data-quote-notice]");

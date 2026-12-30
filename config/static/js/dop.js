@@ -89,7 +89,7 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (current !== revision) return;
-            if (data.error || data.total == null) {
+            if (data.error || !Number.isFinite(data.total) || data.total <= 0) {
               out.textContent = data.error || data.notice || "Уточните стоимость у администратора.";
               return;
             }
@@ -148,8 +148,9 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-pet-calc]"), function (form) {
     var out = form.querySelector("[data-pet-out]");
     function render() {
-      var fee = parseInt(form.elements.size.value, 10) || 0;
-      out.textContent = "Доплата за питомца — " + money(fee) + ". Уточните итоговую сумму до бронирования.";
+      var size = form.elements.size;
+      out.textContent = "Доплату за питомца (" + size.options[size.selectedIndex].text +
+        ") уточните у администратора до бронирования.";
     }
     form.addEventListener("input", render);
     render();

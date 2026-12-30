@@ -311,6 +311,15 @@ test('selection reminder uses prepared request values and never passes them to t
   f.close();
 });
 
+test('standalone service calculator passes hours and estimate to fallback', () => {
+  const fields = {calculation: {value: ''}};
+  const f = fixture({fields, parents: {'.t-calc': {
+    querySelector: key => ({textContent: key === '[data-hours-value]' ? '4 ч' : '8 000 ₽'}),
+  }}});
+  f.click('[data-booking-open]', undefined, {'data-hourly-service': 'Русская баня'});
+  assert.match(fields.calculation.value, /Русская баня.*4 ч.*8 000 ₽/);
+});
+
 test('hourly reminder keeps the calculator estimate only for the current opening', () => {
   const fields = {calculation: {value: ''}, message: {value: 'Перезвоните'}};
   const f = fixture({fields, parents: {'.ref-calculator, .service-card': {
