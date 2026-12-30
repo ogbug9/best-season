@@ -459,6 +459,24 @@ class SubmissionAdminTests(FormTestCase):
             res = self.client.get(url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
             self.assertEqual(res.status_code, 403)
 
+    def test_notification_evidence_is_consistent_for_both_roles(self):
+        self.login_with("view_formsubmission", "change_formsubmission")
+        inspect_url = reverse("wagtailsnippets_forms_formsubmission:inspect", args=[self.submission.pk])
+        for url in (self.edit_url, inspect_url):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, "Нет отметки об отправке", count=3)
+                self.assertContains(response, "Telegram принял сообщение")
+                self.assertNotContains(response, "Доставлено в Telegram")
+                self.assertNotRegex(response.content.decode(), r">\s*None\s*<")
+
+        FormSubmission.objects.filter(pk=self.submission.pk).update(
+            notified_at=self.submission.created_at, telegram_notified_at=self.submission.created_at,
+        )
+        for url in (self.edit_url, inspect_url):
+            with self.subTest(url=url, telegram=True):
+                self.assertContains(self.client.get(url), "Нет отметки об отправке", count=1)
+
 
 class CsvExportTests(FormTestCase):
     """П. 7.5 ТЗ: заявки выгружаются в CSV."""

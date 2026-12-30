@@ -26,8 +26,35 @@ class SubmissionIndexView(IndexView):
     any_permission_required = ("view", "change")
 
 
+NOTIFICATION_LABELS = {
+    "notified_at": "Уведомление отправлено",
+    "telegram_notified_at": "Telegram принял сообщение",
+    "email_notified_at": "Письмо отправлено",
+}
+
+
+def missing_value(field_name):
+    # В старых заявках отметка может отсутствовать даже после отправки.
+    return "Нет отметки об отправке" if field_name in NOTIFICATION_LABELS else "—"
+
+
+class SubmissionReadOnlyPanel(FieldPanel):
+    def format_value_for_display(self, value):
+        if value is None:
+            return missing_value(self.field_name)
+        return super().format_value_for_display(value)
+
+
 class SubmissionInspectView(InspectView):
     any_permission_required = ("view", "change")
+
+    def get_field_label(self, field_name, field):
+        return NOTIFICATION_LABELS.get(field_name) or super().get_field_label(field_name, field)
+
+    def get_field_display_value(self, field_name, field):
+        if field is not None and field.null and field.value_from_object(self.object) is None:
+            return missing_value(field_name)
+        return super().get_field_display_value(field_name, field)
 
 
 class FormSubmissionViewSet(SnippetViewSet):
@@ -71,9 +98,10 @@ class FormSubmissionViewSet(SnippetViewSet):
                 FieldPanel("status"),
                 FieldPanel("form_type", read_only=True),
                 FieldPanel("created_at", read_only=True),
-                FieldPanel("notified_at", read_only=True),
-                FieldPanel("telegram_notified_at", read_only=True, heading="Telegram принял сообщение"),
-                FieldPanel("email_notified_at", read_only=True, heading="Письмо отправлено"),
+                *(
+                    SubmissionReadOnlyPanel(name, read_only=True, heading=label)
+                    for name, label in NOTIFICATION_LABELS.items()
+                ),
             ],
             heading="Обработка",
         ),
@@ -89,11 +117,11 @@ class FormSubmissionViewSet(SnippetViewSet):
         ),
         MultiFieldPanel(
             [
-                FieldPanel("house", read_only=True),
-                FieldPanel("event", read_only=True),
-                FieldPanel("date_from", read_only=True),
-                FieldPanel("date_to", read_only=True),
-                FieldPanel("guests", read_only=True),
+                SubmissionReadOnlyPanel("house", read_only=True),
+                SubmissionReadOnlyPanel("event", read_only=True),
+                SubmissionReadOnlyPanel("date_from", read_only=True),
+                SubmissionReadOnlyPanel("date_to", read_only=True),
+                SubmissionReadOnlyPanel("guests", read_only=True),
             ],
             heading="Детали заявки",
         ),
@@ -110,7 +138,7 @@ class FormSubmissionViewSet(SnippetViewSet):
             [
                 FieldPanel("consent_given", read_only=True),
                 FieldPanel("consent_version", read_only=True),
-                FieldPanel("consent_at", read_only=True),
+                SubmissionReadOnlyPanel("consent_at", read_only=True),
             ],
             heading="Согласие на обработку ПД",
         ),
