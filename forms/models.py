@@ -35,6 +35,10 @@ class FormSubmission(models.Model):
 
     HOURLY_TOPIC = "Почасовая аренда"
 
+    # Только для повтора одной и той же резервной формы. Новая форма у
+    # гостя получает другой ключ, даже если он запрашивает те же даты.
+    request_key = models.CharField(max_length=64, unique=True, null=True, editable=False)
+
     form_type = models.CharField(
         "Тип формы", max_length=24, choices=FormType.choices, db_index=True
     )

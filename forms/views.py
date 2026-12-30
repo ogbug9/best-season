@@ -124,14 +124,21 @@ def submit(request, form_type):
             return JsonResponse({"ok": False, "errors": form.errors}, status=400)
         return fallback_response(form, 400)
 
-    submission = form.save(request=request, consent_version=_consent_version(request))
-    _count_submission(request)
-    notify(submission)
+    save = form.save_once if form_type == FormType.FALLBACK else form.save
+    submission = save(request=request, consent_version=_consent_version(request))
+    repeated = submission is None
+    if not repeated:
+        _count_submission(request)
+        notify(submission)
 
     if not wants_json or form_type != FormType.FALLBACK:
-        request.session['bs_form_success'] = {'type': form_type, 'path': urlsplit(back_to).path or '/'}
+        request.session['bs_form_success'] = {
+            'type': form_type, 'path': urlsplit(back_to).path or '/', 'repeated': repeated,
+        }
     if wants_json:
         result = {"ok": True}
+        if repeated:
+            result["repeated"] = True
         if form_type != FormType.FALLBACK:
             result["redirect"] = outcome_url("ok")
         return JsonResponse(result)

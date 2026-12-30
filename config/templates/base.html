@@ -56,7 +56,7 @@
     {% block structured_data %}{% endblock %}
 </head>
 
-<body class="site {% block body_class %}{% endblock %}" {% block body_attributes %}{% endblock %}{% if form_success_type %} data-form-success="{{ form_success_type }}"{% endif %}>
+<body class="site {% block body_class %}{% endblock %}" {% block body_attributes %}{% endblock %}{% if form_success_type and not request.bs_form_repeated %} data-form-success="{{ form_success_type }}"{% endif %}>
     {% block page_background %}{% endblock %}
     {% wagtailuserbar %}
 
@@ -75,7 +75,7 @@
     {% block page_overlays %}{% endblock %}
     {% if form_success_type %}
       <div class="form__note form__note--ok form-success-notice" data-form-success-notice>
-        <p role="status">{% if form_success_type == "fallback" %}Заявка отправлена. Бронь пока не подтверждена.{% elif form_success_type == "certificate" %}Заявка на сертификат отправлена.{% else %}{% cms_text "base-0cd618b74e9c" %}{% endif %} {% if settings.core.SiteSettings.form_reply_time %}{% cms_text "base-b3462448b4a0" %} {{ settings.core.SiteSettings.form_reply_time }}.{% else %}{% cms_text "base-0e5ac608bbfd" %}{% endif %}</p>
+        <p role="status">{% if request.bs_form_repeated %}Эту заявку уже получили. Бронь пока не подтверждена.{% elif form_success_type == "fallback" %}Заявка отправлена. Бронь пока не подтверждена.{% elif form_success_type == "certificate" %}Заявка на сертификат отправлена.{% else %}{% cms_text "base-0cd618b74e9c" %}{% endif %} {% if settings.core.SiteSettings.form_reply_time %}{% cms_text "base-b3462448b4a0" %} {{ settings.core.SiteSettings.form_reply_time }}.{% else %}{% cms_text "base-0e5ac608bbfd" %}{% endif %}</p>
         <button type="button" data-form-success-dismiss hidden aria-label="Закрыть подтверждение">×</button>
       </div>
     {% endif %}
@@ -131,7 +131,7 @@
        остальных скрипт выходит сразу, ничего не найдя. {% endcomment %}
     <script src="{% static 'js/calendar.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/booking-layers.js' %}?v=20261213-popup" defer></script>
-    <script src="{% static 'js/kontur.js' %}?v=20261229-acceptance" defer></script>
+    <script src="{% static 'js/kontur.js' %}?v=20261230-goals" defer></script>
     <script src="{% static 'js/kontur-style.js' %}?v=20261112-cards-faq-fixes" defer></script>
     <script src="{% static 'js/home-mobile.js' %}?v=20261215-disclosure" defer></script>
     {% block extra_js %}{% endblock %}

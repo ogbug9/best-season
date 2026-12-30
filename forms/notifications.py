@@ -32,6 +32,8 @@ def _lines(submission):
         f"Заявка: {submission.get_form_type_display()}",
         f"Имя: {submission.name}",
     ]
+    if submission.form_type == FormType.FALLBACK and submission.pk:
+        rows.insert(1, f"№{submission.pk}. До подтверждения проверьте бронь и оплату в Контуре.")
     if submission.created_at:
         created = timezone.localtime(submission.created_at)
         rows.append(f"Получена: {created:%d.%m.%Y %H:%M:%S %Z}")

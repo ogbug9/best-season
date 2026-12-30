@@ -11,6 +11,7 @@ from wagtail.snippets.views.snippets import SnippetViewSet
 from .admin_views import download_attachment, export_csv
 
 from .models import FormSubmission, PartnerAttachment
+from .reconciliation import can_view_submissions, review_hint, with_related_request
 
 
 def attachment_links(submission):
@@ -36,7 +37,9 @@ class FormSubmissionViewSet(SnippetViewSet):
     add_to_admin_menu = True
 
     list_display = [
-        "created_at", "form_type", "topic", "name", "phone", "status",
+        Column("pk", label="№"), "created_at", "form_type",
+        Column("review", label="Сверка дат", accessor=review_hint),
+        "topic", "name", "phone", "status",
         Column("attachments", label="Файлы", accessor=attachment_links),
     ]
     list_filter = ["form_type", "status", "created_at"]
@@ -44,7 +47,7 @@ class FormSubmissionViewSet(SnippetViewSet):
     ordering = ["-created_at"]
 
     def get_queryset(self, request):
-        return FormSubmission.objects.prefetch_related(
+        return with_related_request(FormSubmission.objects.all()).prefetch_related(
             Prefetch("attachments", queryset=PartnerAttachment.objects.only("submission_id", "name")),
         )
 
@@ -55,6 +58,8 @@ class FormSubmissionViewSet(SnippetViewSet):
                 FieldPanel("form_type", read_only=True),
                 FieldPanel("created_at", read_only=True),
                 FieldPanel("notified_at", read_only=True),
+                FieldPanel("telegram_notified_at", read_only=True, heading="Telegram принял сообщение"),
+                FieldPanel("email_notified_at", read_only=True, heading="Письмо отправлено"),
             ],
             heading="Обработка",
         ),
@@ -109,10 +114,15 @@ def forms_admin_urls():
     ]
 
 
+class SubmissionExportMenuItem(MenuItem):
+    def is_shown(self, request):
+        return can_view_submissions(request.user)
+
+
 @hooks.register("register_admin_menu_item")
 def forms_export_menu():
     """Отдельный пункт меню: выгрузка заявок в CSV — требование п. 7.5 ТЗ."""
-    return MenuItem(
+    return SubmissionExportMenuItem(
         "Выгрузить заявки",
         reverse("forms_export_csv"),
         icon_name="download",

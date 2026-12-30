@@ -5,6 +5,9 @@
 уведомления, выгрузка в CSV, минимальный состав персональных данных.
 """
 
+import csv
+import io
+import uuid
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
@@ -43,6 +46,37 @@ def payload(**extra):
 
 
 class BookingRegressionTests(FormTestCase):
+    @patch("forms.views.notify")
+    def test_retry_preserves_one_receipt_but_changed_or_new_request_is_saved(self, notify):
+        url = reverse("forms:submit", args=["fallback"])
+        data = payload(request_token=str(uuid.uuid4()), date_from="2099-01-01",
+                       date_to="2099-01-04", source_url="/")
+        first = self.client.post(url, data, follow=True)
+        self.assertContains(first, 'data-form-success="fallback"')
+        retry = self.client.post(url, data, follow=True)
+        self.assertContains(retry, "Эту заявку уже получили")
+        self.assertNotContains(retry, 'data-form-success="fallback"')
+        for _ in range(5):
+            retry = self.client.post(url, data, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+            self.assertEqual(retry.json(), {"ok": True, "repeated": True})
+        self.assertEqual(FormSubmission.objects.count(), 1)
+        notify.assert_called_once()
+        self.client.post(url, dict(data, date_to="2099-01-05"))
+        self.client.post(url, dict(data, request_token=str(uuid.uuid4())))
+        self.assertEqual(FormSubmission.objects.count(), 3)
+        self.assertEqual(notify.call_count, 3)
+
+    @patch("forms.views.notify")
+    def test_form_token_is_rendered_and_survives_validation(self, notify):
+        token = str(FallbackBookingForm()["request_token"].value())
+        self.assertContains(self.client.get("/"), 'name="request_token"')
+        url = reverse("forms:submit", args=["fallback"])
+        bad = self.client.post(url, payload(request_token=token, phone="ошибка"))
+        self.assertContains(bad, token, status_code=400)
+        self.client.post(url, payload(request_token=token))
+        notify.assert_called_once()
+        self.assertTrue(FormSubmission.objects.get().request_key)
+
     def test_edited_weekend_uses_submitted_details_and_keeps_extras(self):
         from houses.models import HousePage
         from forms.notifications import _lines
@@ -391,9 +425,78 @@ class CsvExportTests(FormTestCase):
         self.assertIn("Пётр", body)
         self.assertIn("Версия согласия", body)
 
+    def test_spreadsheet_treats_guest_input_as_text(self):
+        row = FormSubmission.objects.create(
+            form_type=FormType.FALLBACK, name="  =1+2", phone="+79990001122",
+            message="\t@note;\nстрока", utm_source="-2+5",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("forms_export_csv"))
+        rows = list(csv.DictReader(io.StringIO(response.content.decode("utf-8-sig")), delimiter=";"))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["Имя"], "'" + row.name)
+        self.assertEqual(rows[0]["Телефон"], "'" + row.phone)
+        self.assertEqual(rows[0]["Сообщение"], "'" + row.message)
+        self.assertEqual(rows[0]["utm_source"], "'" + row.utm_source)
+        self.assertEqual(FormSubmission.objects.get().name, row.name)
+
     def test_export_requires_login(self):
         response = self.client.get(reverse("forms_export_csv"))
         self.assertNotEqual(response.status_code, 200)
+
+    def test_staff_without_submission_access_cannot_export_or_see_menu(self):
+        from django.contrib.auth.models import Permission
+        from django.test import RequestFactory
+        from forms.wagtail_hooks import forms_export_menu
+        staff = get_user_model().objects.create_user("restricted", is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename="access_admin"))
+        self.client.force_login(staff)
+        request = RequestFactory().get("/admin/")
+        request.user = staff
+        self.assertFalse(forms_export_menu().is_shown(request))
+        url = reverse("forms_export_csv")
+        self.assertRedirects(self.client.get(url), reverse("wagtailadmin_home"), fetch_redirect_response=False)
+        self.assertEqual(self.client.get(url, HTTP_X_REQUESTED_WITH="XMLHttpRequest").status_code, 403)
+
+    def test_date_review_is_limited_to_stays_in_the_same_house(self):
+        from houses.models import HousePage
+        from forms.reconciliation import with_related_request, review_hint
+        from django.utils import timezone
+        house = HousePage(title="Дом", slug="reconcile")
+        other = HousePage(title="Другой дом", slug="other")
+        for obj in (house, other):
+            Page.get_first_root_node().add_child(instance=obj)
+
+        def stay(**values):
+            fields = dict(form_type=FormType.FALLBACK, name="Гость", house=house,
+                          date_from="2099-01-04", date_to="2099-01-06")
+            return FormSubmission.objects.create(**{**fields, **values})
+
+        a = stay(telegram_notified_at=timezone.now())
+        b = stay(date_from="2099-01-05")
+        c = stay(date_from="2099-01-06", date_to="2099-01-07")
+        stay(house=other)
+        stay(status="spam")
+        hourly = stay(topic=FormSubmission.HOURLY_TOPIC)
+        incomplete = stay(date_to=None)
+        stay(form_type=FormType.TRANSFER)
+        with self.assertNumQueries(1):
+            hints = {s.pk: review_hint(s) for s in with_related_request(FormSubmission.objects.all())}
+        self.assertIn(f"№{b.pk}", hints[a.pk])
+        self.assertIn(f"№{a.pk}", hints[b.pk])
+        self.assertEqual(hints[c.pk], "Сверить с Контуром")
+        self.assertEqual(hints[hourly.pk], "Сверить время")
+        self.assertEqual(hints[incomplete.pk], "Уточнить дом и даты")
+        self.client.force_login(self.admin)
+        res = self.client.get(reverse("forms_export_csv"))
+        self.assertIn("no-store", res["Cache-Control"])
+        rows = csv.DictReader(io.StringIO(res.content.decode("utf-8-sig")), delimiter=";")
+        row = next(r for r in rows if r["№ заявки"] == str(a.pk))
+        self.assertEqual(row["Сверка дат"], hints[a.pk])
+        self.assertTrue(row["Telegram принял сообщение"])
+        self.assertEqual(row["Письмо отправлено"], "")
+        index = self.client.get(reverse("wagtailsnippets_forms_formsubmission:list"))
+        self.assertContains(index, hints[a.pk])
 
 
 class FormTypesTests(FormTestCase):

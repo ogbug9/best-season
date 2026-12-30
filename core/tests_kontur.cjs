@@ -259,6 +259,25 @@ test('booking hooks forward only totals and ids to shared analytics', () => {
   assert.equal(purchases.length, 0, 'a reservation is not a payment');
 });
 
+test('booking goals ignore invalid callbacks and count each new reservation once', () => {
+  const f = fixture(); f.open(); f.load();
+  const a = {id:'a', price:123.1, prepayment:60, comment:'Private'};
+  const b = {id:'b', price:0.2};
+  for (const input of [null, [], {}, [null, {id:' ',price:80}, {price:2},
+    {id:'a', price:Infinity}, {id:'b', price:-1}, {id:'c', price:'8'}]]) f.hooks.onBooking(input);
+  f.hooks.onBooking([a, a, b]);
+  f.hooks.onBooking([b, a]);
+  f.hooks.onBooking([a, {id:'c',price:0}]);
+  f.hooks.onHourlyBooking([b, b]);
+  f.hooks.onHourlyBooking([b]);
+  const events = f.goals.filter(e => e.goal.endsWith('booking_completed'));
+  assert.deepEqual(events.map(e => [e.goal, e.params.bookings, e.params.price]), [
+    ['booking_completed','a,b',123.3], ['booking_completed','c',0],
+    ['hourly_booking_completed','b',0.2],
+  ]);
+  assert.doesNotMatch(JSON.stringify(f.goals), /Private|prepayment|booking_paid/);
+});
+
 test('diagnostic separates runtime errors and strips guest details', () => {
   let signal;
   const f = fixture({ fetch: async (_, req) => { signal = req.body; } });

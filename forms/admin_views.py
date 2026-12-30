@@ -15,10 +15,11 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from .models import FormSubmission, PartnerAttachment
+from .reconciliation import can_view_submissions, review_hint, with_related_request
 
 
 def download_attachment(request, pk):
-    if not any(request.user.has_perm(f"forms.{action}_formsubmission") for action in ("view", "change")):
+    if not can_view_submissions(request.user):
         raise PermissionDenied
     attachment = get_object_or_404(PartnerAttachment, pk=pk)
     response = FileResponse(BytesIO(attachment.content), as_attachment=True, filename=attachment.name,
@@ -47,11 +48,25 @@ COLUMNS = [
     ("consent_version", "Версия согласия"),
     ("consent_at", "Дата согласия"),
     ("notified_at", "Уведомление отправлено"),
+    ("pk", "№ заявки"),
+    ("review", "Сверка дат"),
+    ("telegram_notified_at", "Telegram принял сообщение"),
+    ("email_notified_at", "Письмо отправлено"),
 ]
 
 
+def _csv_cell(value):
+    # Табличные редакторы могут выполнить текст гостя как формулу.
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value if value is not None else ""
+
+
 def export_csv(request):
+    if not can_view_submissions(request.user):
+        raise PermissionDenied
     response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Cache-Control"] = "private, no-store"
     stamp = timezone.localtime().strftime("%Y-%m-%d")
     response["Content-Disposition"] = f'attachment; filename="zayavki-{stamp}.csv"'
     response.write("﻿")  # BOM для Excel
@@ -59,7 +74,7 @@ def export_csv(request):
     writer = csv.writer(response, delimiter=";")
     writer.writerow([title for _, title in COLUMNS])
 
-    queryset = FormSubmission.objects.select_related("house").order_by("-created_at")
+    queryset = with_related_request(FormSubmission.objects.select_related("house")).order_by("-created_at")
     for item in queryset:
         row = []
         for field, _ in COLUMNS:
@@ -70,11 +85,13 @@ def export_csv(request):
                 value = item.get_status_display()
             elif field == "house":
                 value = item.house.title if item.house else ""
+            elif field == "review":
+                value = review_hint(item)
             elif field == "consent_given":
                 value = "да" if item.consent_given else "нет"
             elif hasattr(value, "strftime"):
                 value = timezone.localtime(value).strftime("%d.%m.%Y %H:%M") if field.endswith("_at") else value.strftime("%d.%m.%Y")
-            row.append(value if value is not None else "")
+            row.append(_csv_cell(value))
         writer.writerow(row)
 
     return response

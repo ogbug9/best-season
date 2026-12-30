@@ -9,10 +9,13 @@
 здесь нужно с примитивными ботами, которые заполняют все поля подряд.
 """
 
+import hashlib
+import json
 import re
+import uuid
 
 from django import forms
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from core.dop_pages import PARTNER_DIRECTIONS
@@ -173,6 +176,8 @@ class FallbackBookingForm(BaseRequestForm):
     """
 
     form_type = FormType.FALLBACK
+    # Старые страницы без идентификатора продолжают принимать заявки.
+    request_token = forms.UUIDField(required=False, initial=uuid.uuid4, widget=forms.HiddenInput)
     hourly = forms.BooleanField(required=False, widget=forms.HiddenInput)
 
     def __init__(self, *args, **kwargs):
@@ -186,6 +191,31 @@ class FallbackBookingForm(BaseRequestForm):
     guests = forms.IntegerField(label="Гостей", min_value=1, max_value=20, required=False)
     children = forms.IntegerField(label="Детей (входят в число гостей)", min_value=0, max_value=20, required=False)
     pets = forms.IntegerField(label="Питомцев", min_value=0, max_value=20, required=False)
+
+    def save_once(self, **kwargs):
+        """Повтор POST после потери ответа не создаёт ещё одну заявку."""
+        submission = self.save(commit=False, **kwargs)
+        token = self.cleaned_data.get("request_token")
+        if token:
+            # При возврате назад и изменении дат или пожеланий это новая заявка.
+            identity = [
+                token, submission.name, submission.phone, submission.email,
+                submission.house_id, submission.date_from, submission.date_to,
+                submission.guests, submission.topic, submission.message,
+            ]
+            data = json.dumps(identity, default=str).encode()
+            submission.request_key = hashlib.sha256(data).hexdigest()
+        try:
+            # Уникальность обеспечивает БД, в том числе у разных процессов.
+            with transaction.atomic():
+                submission.save(force_insert=True)
+        except IntegrityError:
+            if not submission.request_key or not FormSubmission.objects.filter(
+                request_key=submission.request_key
+            ).exists():
+                raise
+            return None
+        return submission
 
     def save(self, commit=True, **kwargs):
         submission = super().save(commit=False, **kwargs)

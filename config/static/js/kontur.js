@@ -176,18 +176,27 @@
     };
   }
 
+  // Повторный вызов хука в том же окне не увеличивает число оформленных броней.
+  var reportedBookings = new Set();
   function sendBookingGoal(bookings, goal) {
-    var list = [].concat(bookings || []);
-    var sum = 0;
+    if (!Array.isArray(bookings)) return;
+    var kopecks = 0;
     var ids = [];
-    list.forEach(function (item) {
-      if (!item) return;
-      sum += Number(item.price) || 0;
-      if (item.id) ids.push(item.id);
+    bookings.forEach(function (item) {
+      if (!item || typeof item.id !== "string" || !Number.isFinite(item.price) || item.price < 0) return;
+      var id = item.id.trim();
+      var key = goal + ":" + id;
+      if (!id || reportedBookings.has(key)) return;
+      var amount = Math.round(item.price * 100);
+      if (!Number.isSafeInteger(kopecks + amount)) return;
+      reportedBookings.add(key);
+      kopecks += amount;
+      ids.push(id);
     });
-    // onBooking подтверждает создание брони. Поступление денег проверяет платёжная система.
+    if (!ids.length) return;
+    // Оба хука вызываются до оплаты. prepayment — требование тарифа.
     track(goal, {
-      price: sum,
+      price: kopecks / 100,
       currency: "RUB",
       bookings: ids.join(","),
       entry_point: state.entryPoint,
