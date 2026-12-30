@@ -403,6 +403,63 @@ class UtmTests(FormTestCase):
         self.assertEqual(submission.source_url, "/kak-dobratsya/")
 
 
+class SubmissionAdminTests(FormTestCase):
+    def setUp(self):
+        super().setUp()
+        self.submission = FormSubmission.objects.create(
+            form_type=FormType.FALLBACK, name="Гость", message="Заезд вечером",
+            request_key="a" * 64, date_from="2099-01-10", date_to="2099-01-12",
+        )
+        self.index_url = reverse("wagtailsnippets_forms_formsubmission:list")
+        self.edit_url = reverse("wagtailsnippets_forms_formsubmission:edit", args=[self.submission.pk])
+
+    def login_with(self, *permissions):
+        from django.contrib.auth.models import Permission
+        user = get_user_model().objects.create_user("staff", is_staff=True)
+        user.user_permissions.add(*Permission.objects.filter(codename__in=["access_admin", *permissions]))
+        self.client.force_login(user)
+
+    def test_editor_can_open_from_list_and_process_only_the_status(self):
+        self.login_with("view_formsubmission", "change_formsubmission")
+        for query in ({}, {"q": "Заезд"}):
+            index = self.client.get(self.index_url, query)
+            self.assertContains(index, f'href="{self.edit_url}"')
+        response = self.client.get(self.edit_url)
+        self.assertContains(response, "Заезд вечером")
+        self.assertContains(response, 'name="status"')
+        self.assertNotContains(response, 'name="message"')
+        self.assertNotContains(response, self.submission.request_key)
+        saved = self.client.post(self.edit_url, {
+            "status": "in_progress", "message": "Подмена", "name": "Чужое имя",
+        })
+        self.assertEqual(saved.status_code, 302)
+        self.submission.refresh_from_db()
+        self.assertEqual(self.submission.status, "in_progress")
+        self.assertEqual(self.submission.name, "Гость")
+        self.assertEqual(self.submission.message, "Заезд вечером")
+
+    def test_viewer_can_open_without_editing_or_seeing_the_request_key(self):
+        self.login_with("view_formsubmission")
+        inspect_url = reverse("wagtailsnippets_forms_formsubmission:inspect", args=[self.submission.pk])
+        index = self.client.get(self.index_url)
+        self.assertContains(index, f'href="{inspect_url}"')
+        self.assertNotContains(index, f'href="{self.edit_url}"')
+        detail = self.client.get(inspect_url)
+        self.assertContains(detail, "Заезд вечером")
+        self.assertNotContains(detail, self.submission.request_key)
+        self.assertNotContains(detail, 'name="status"')
+        self.client.post(self.edit_url, {"status": "done"})
+        self.submission.refresh_from_db()
+        self.assertEqual(self.submission.status, "new")
+
+    def test_no_guest_details_with_only_an_unrelated_permission(self):
+        self.login_with("add_formsubmission")
+        inspect_url = reverse("wagtailsnippets_forms_formsubmission:inspect", args=[self.submission.pk])
+        for url in (self.index_url, inspect_url, self.edit_url):
+            res = self.client.get(url, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+            self.assertEqual(res.status_code, 403)
+
+
 class CsvExportTests(FormTestCase):
     """П. 7.5 ТЗ: заявки выгружаются в CSV."""
 

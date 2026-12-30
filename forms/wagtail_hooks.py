@@ -6,7 +6,7 @@ from wagtail.admin.menu import MenuItem
 from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.admin.ui.tables import Column
 from wagtail.snippets.models import register_snippet
-from wagtail.snippets.views.snippets import SnippetViewSet
+from wagtail.snippets.views.snippets import IndexView, InspectView, SnippetViewSet
 
 from .admin_views import download_attachment, export_csv
 
@@ -22,6 +22,14 @@ def attachment_links(submission):
     )
 
 
+class SubmissionIndexView(IndexView):
+    any_permission_required = ("view", "change")
+
+
+class SubmissionInspectView(InspectView):
+    any_permission_required = ("view", "change")
+
+
 class FormSubmissionViewSet(SnippetViewSet):
     """Список заявок в админке — п. 7.5 ТЗ.
 
@@ -35,9 +43,15 @@ class FormSubmissionViewSet(SnippetViewSet):
     menu_label = "Заявки"
     menu_order = 200
     add_to_admin_menu = True
+    index_view_class = SubmissionIndexView
+    inspect_view_class = SubmissionInspectView
+    inspect_view_enabled = True
+    inspect_view_fields_exclude = ["request_key"]
+    copy_view_enabled = False
 
     list_display = [
-        Column("pk", label="№"), "created_at", "form_type",
+        # Wagtail строит ссылку с учётом прав только для имени поля в первой колонке.
+        "id", "created_at", "form_type",
         Column("review", label="Сверка дат", accessor=review_hint),
         "topic", "name", "phone", "status",
         Column("attachments", label="Файлы", accessor=attachment_links),

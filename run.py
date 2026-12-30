@@ -56,8 +56,8 @@ run("manage.py", "bootstrap_site_content")
 run("manage.py", "fetch_telegram_preview", required=False)
 # Исходники архива используются командой импорта, но не отдаются как static.
 # Не дублируем 1.36 GiB фотографий в STATIC_ROOT на каждом старте контейнера.
-# collectstatic uses the persistent /data/static volume in production.
-run("manage.py", "collectstatic", "--noinput", "--ignore=*originals*")
+# Сверяем манифест до повторной записи файлов на постоянный том.
+run("manage.py", "prepare_site_static")
 # Do not render thousands of image variants during every container start.
 # The image tag serves the original when an optional rendition is absent;
 # prepare_site_images remains available as an explicit maintenance command.
