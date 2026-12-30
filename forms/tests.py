@@ -50,7 +50,7 @@ class BookingRegressionTests(FormTestCase):
     def test_retry_preserves_one_receipt_but_changed_or_new_request_is_saved(self, notify):
         url = reverse("forms:submit", args=["fallback"])
         data = payload(request_token=str(uuid.uuid4()), date_from="2099-01-01",
-                       date_to="2099-01-04", source_url="/")
+                       date_to="2099-04-01", source_url="/")
         first = self.client.post(url, data, follow=True)
         self.assertContains(first, 'data-form-success="fallback"')
         retry = self.client.post(url, data, follow=True)
@@ -61,7 +61,7 @@ class BookingRegressionTests(FormTestCase):
             self.assertEqual(retry.json(), {"ok": True, "repeated": True})
         self.assertEqual(FormSubmission.objects.count(), 1)
         notify.assert_called_once()
-        self.client.post(url, dict(data, date_to="2099-01-05"))
+        self.client.post(url, dict(data, date_to="2099-04-02"))
         self.client.post(url, dict(data, request_token=str(uuid.uuid4())))
         self.assertEqual(FormSubmission.objects.count(), 3)
         self.assertEqual(notify.call_count, 3)

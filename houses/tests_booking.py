@@ -5,6 +5,7 @@
 """
 
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from django.test import TestCase
 from wagtail.models import Site
@@ -80,6 +81,38 @@ class QuoteTests(TestCase):
             **kwargs,
         )
 
+    def test_seasonal_prices_at_boundaries(self):
+        for plan, base, expected in [
+            ("sauna", 8000, [9000, 10000, 9000, 8000, 25000, 25000, 20000, 20000, 8000, 17000, 12000]),
+            ("fireplace", 7000, [8000, 9000, 8000, 7000, 23000, 23000, 17000, 17000, 7000, 15000, 10500]),
+        ]:
+            self.house.seasonal_plan = plan
+            self.house.price_per_night = base
+            dates = ["2026-12-25", "2026-12-26", "2026-12-27", "2026-12-29", "2026-12-30",
+                     "2027-01-02", "2027-01-03", "2027-01-10", "2027-01-11", "2027-02-23", "2027-07-03"]
+            self.assertEqual([self.house.nightly_price(date.fromisoformat(d)) for d in dates], expected)
+
+    @patch("houses.booking._today", return_value=date(2026, 12, 31))
+    def test_calendar_horizon_is_not_a_stay_limit(self, _today):
+        data = calendar_months(self.house, start="2027-04-01")
+        self.assertEqual(len(data["months"]), 1)
+        self.assertEqual(data["next_mobile"], "")
+        long_stay = quote(self.house, "2027-01-20", "2027-04-30")
+        self.assertEqual(long_stay["total"], 800000)
+        later = quote(self.house, "2027-01-20", "2027-05-01")
+        self.assertIsNone(later["total"])
+        self.assertIn("четыре месяца", later["notice"])
+        self.assertFalse(later["error"])
+
+    @patch("houses.booking._today", return_value=date(2026, 12, 29))
+    def test_one_night_window_is_possible_but_needs_confirmation(self, _today):
+        for day in ("2027-01-05", "2027-01-15", "2027-01-16", "2027-02-23"):
+            start = date.fromisoformat(day)
+            result = quote(self.house, start, start + timedelta(days=1))
+            self.assertIn("окно", result["notice"])
+            self.assertFalse(result["error"])
+        self.assertEqual(quote(self.house, "2027-01-17", "2027-01-18")["notice"], "")
+
     def test_total_is_price_times_nights(self):
         result = self._quote(nights=2)
         self.assertEqual(result["nights"], 2)
@@ -108,7 +141,7 @@ class QuoteTests(TestCase):
         self.assertEqual(self._quote(nights=2, adults=4)["total"], 20000)
 
     def test_free_children_do_not_change_the_total(self):
-        """Дети до 7 лет включительно место занимают, но не оплачиваются."""
+        """Дети младше 7 лет место занимают, но не оплачиваются."""
         self.assertEqual(self._quote(adults=2, children=2)["total"], 16000)
         self.assertEqual(self._quote(adults=2, children=2)["guests"], 4)
 

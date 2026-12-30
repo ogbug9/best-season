@@ -85,6 +85,7 @@
           </span>
         </p>
 
+        <p class="booking-notice" data-quote-notice role="status"{% if not quote.notice %} hidden{% endif %}>{{ quote.notice }}</p>
         <p class="booking-error" data-error{% if not quote.error %} hidden{% endif %}>{{ quote.error }}</p>
 
         <button type="button" class="btn btn--primary booking-submit"

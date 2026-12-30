@@ -2,7 +2,7 @@
 {% load static wagtailcore_tags media_tags reference_pages %}
 {% block body_class %}ref-page ref-page--photo ref-service ref-service--{{ page.slug }}{% endblock %}
 {% block extra_js %}
-<script src="{% static 'js/services.js' %}?v=20261206-rates" defer></script>
+<script src="{% static 'js/services.js' %}?v=20261229-acceptance" defer></script>
 <script src="{% static 'js/temp-pages.js' %}?v=20261206" defer></script>
 {% endblock %}
 {% block content %}
@@ -34,8 +34,8 @@
 
 {% if not design.banya %}
 <dl class="ref-width ref-fact-row" style="--width: 1078px">
-  {% if service.price %}<div><dt>от {{ service.price_display }} ₽</dt><dd>{{ service.price_note|default:"*цена за час от 3-х часов" }}</dd></div>{% endif %}
-  <div><dt>до 100</dt><dd>гостей помещаются внутри</dd></div>
+  {% if service.price %}<div><dt>от {{ service.price_display }} ₽</dt><dd>{% if service.short_booking_rate %}*цена за час от {{ service.hourly_threshold }} часов{% else %}{{ service.price_note }}{% endif %}</dd></div>{% endif %}
+  <div><dt>до 80</dt><dd>гостей помещаются внутри</dd></div>
   <div><dt>2</dt><dd>летних кухни</dd></div>
   <div><dt>Печь</dt><dd>русская каменная печь</dd></div>
   <div><dt>Круглый год</dt><dd>беседка доступна для аренды</dd></div>

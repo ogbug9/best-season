@@ -59,7 +59,7 @@
     <p class="center">{% cms_label "copy-services-page-c3db0f6f5bbf" %}</p>
     <form class="weekend-calc" data-weekend-calc
       data-banya="{{ calc_banya.price|default:0|stringformat:'d' }}" data-banya-short-rate="{{ calc_banya.short_booking_rate|default:0|stringformat:'d' }}"
-      data-besedka="{{ calc_besedka.price|default:0|stringformat:'d' }}" data-besedka-short-rate="{{ calc_besedka.short_booking_rate|default:0|stringformat:'d' }}">
+      data-besedka-threshold="{{ calc_besedka.hourly_threshold }}" data-besedka="{{ calc_besedka.price|default:0|stringformat:'d' }}" data-besedka-short-rate="{{ calc_besedka.short_booking_rate|default:0|stringformat:'d' }}">
       <label>Домик<select name="house">{% for house in calc_houses %}<option value="{{ house.slug }}" data-house-id="{{ house.pk }}">{{ house.title }} — от {{ house.price_display }} ₽</option>{% endfor %}</select></label>
       <label>Заезд<input type="date" name="date_from"></label>
       <label>Ночей<select name="nights"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>7</option></select></label>
@@ -90,4 +90,4 @@
 
 {% endblock %}
 
-{% block extra_js %}<script src="{% static 'js/services.js' %}?v=20261206-rates" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/services.js' %}?v=20261229-acceptance" defer></script>{% endblock %}

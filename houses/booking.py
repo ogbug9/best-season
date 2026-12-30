@@ -15,17 +15,14 @@ from datetime import date, timedelta
 from django.utils.dates import MONTHS
 from django.utils.timezone import localdate
 
-# Пределы диапазона. Минимум — ночь: бронь «заезд и выезд в один день»
-# в PMS не существует. Максимум держим человеческим, длинные брони
-# заводятся вручную через заявку.
+# Ограничиваем только горизонт предварительного расчёта.
 MIN_NIGHTS = 1
-MAX_NIGHTS = 60
 
 # Сколько месяцев показывает панель. В макете их два, рядом.
 MONTHS_SHOWN = 2
 
 # Насколько далеко вперёд можно листать календарь.
-MAX_MONTHS_AHEAD = 12
+MAX_MONTHS_AHEAD = 4
 
 
 class NotConfigured(Exception):
@@ -91,6 +88,11 @@ def _shift_month(first, delta):
     return date(first.year + month // 12, month % 12 + 1, 1)
 
 
+def last_priced_day(today):
+    month = _shift_month(today, MAX_MONTHS_AHEAD)
+    return month.replace(day=min(today.day, calendar.monthrange(month.year, month.month)[1]))
+
+
 def calendar_months(house, start=None, months=MONTHS_SHOWN, selection=None):
     """Сетка календаря на несколько месяцев.
 
@@ -103,16 +105,19 @@ def calendar_months(house, start=None, months=MONTHS_SHOWN, selection=None):
     today = _today()
     date_from, date_to = _range(selection)
 
+    end = last_priced_day(today)
     result = []
     for offset in range(months):
         current = _shift_month(first, offset)
+        if current > end:
+            break
         result.append(
             {
                 "year": current.year,
                 "month": current.month,
                 "title": f"{MONTHS[current.month]} {current.year}",
                 "iso": current.isoformat(),
-                "weeks": _weeks(house, provider, current, today, date_from, date_to),
+                "weeks": _weeks(house, provider, current, today, date_from, date_to, end),
             }
         )
 
@@ -135,7 +140,7 @@ def calendar_months(house, start=None, months=MONTHS_SHOWN, selection=None):
     }
 
 
-def _weeks(house, provider, first, today, date_from, date_to):
+def _weeks(house, provider, first, today, date_from, date_to, end):
     weeks = []
     # Календарь Python по умолчанию начинает неделю с понедельника —
     # это же и в макете («Пн Вт Ср Чт Пт Сб Вс»).
@@ -150,8 +155,8 @@ def _weeks(house, provider, first, today, date_from, date_to):
                     "outside": day.month != first.month,
                     "past": day < today,
                     "today": day == today,
-                    "available": day >= today and provider.is_available(house, day),
-                    "price": provider.nightly_price(house, day),
+                    "available": today <= day <= end and provider.is_available(house, day),
+                    "price": provider.nightly_price(house, day) if day <= end else None,
                     "selected": day in (date_from, date_to),
                     "in_range": bool(
                         date_from and date_to and date_from < day < date_to
@@ -184,7 +189,7 @@ class Rates:
     extra_guest_fee = 1000
     pet_small_fee = 1000
     pet_large_fee = 1500
-    child_free_max_age = 7
+    child_free_max_age = 6
 
 
 def rates():
@@ -213,7 +218,7 @@ def quote(
 
     Что считается платным гостем: взрослые и дети старше бесплатного
     возраста (`paid_children`). Счётчик «Дети» на странице дома — это
-    дети до 7 лет включительно, они занимают место, но не оплачиваются;
+    дети младше 7 лет, они занимают место, но не оплачиваются;
     ребёнок постарше вводится взрослым. Отдельный `paid_children`
     оставлен для будущего ввода возраста — расчёт к нему уже готов.
 
@@ -252,6 +257,7 @@ def quote(
         "total": None,
         "price_from": house.price_per_night or house.price_from or 0,
         "error": "",
+        "notice": "",
     }
 
     if adults + children > house.capacity:
@@ -265,12 +271,17 @@ def quote(
     if nights < MIN_NIGHTS:
         result["error"] = "Дата выезда должна быть позже даты заезда."
         return result
-    if nights > MAX_NIGHTS:
-        result["error"] = f"Максимальный срок — {MAX_NIGHTS} ночей."
-        return result
-    if date_from < _today():
+    today = _today()
+    if date_from < today:
         result["error"] = "Заезд не может быть в прошлом."
         return result
+    if date_to > last_priced_day(today):
+        result["notice"] = "Расчёт доступен на четыре месяца вперёд. Другие даты уточните у администратора."
+        return result
+    if nights == 1 and (date_from.weekday() in (4, 5) or house.holiday_rate(date_from)):
+        result["notice"] = "Одна ночь возможна, если между бронями осталось окно. Обычно заезд от двух ночей."
+    if pets:
+        result["notice"] += (" " if result["notice"] else "") + "Доплата за питомца учтена один раз. Уточните итог у администратора."
 
     provider = get_provider(house)
     # Дополнительные гости оплачиваются за ночь, питомцы — разово за проживание.

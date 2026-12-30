@@ -239,6 +239,8 @@
     // Небольшая задержка: гость может нажать «плюс» несколько раз
     // подряд, и каждый клик не должен уходить отдельным запросом.
     var revision = ++priceRevision;
+    var previousNotice = panel.querySelector("[data-quote-notice]");
+    if (previousNotice) previousNotice.hidden = true;
     quoteError = "";
     validateSelection();
     label("[data-label-date-from]", state.dateFrom, "Дата заезда");
@@ -267,9 +269,14 @@
     if (total) {
       total.textContent = data.total
         ? money(data.total) + " ₽"
-        : "от " + money(data.price_from) + " ₽";
+        : data.notice ? "По запросу" : "от " + money(data.price_from) + " ₽";
     }
 
+    var notice = panel.querySelector("[data-quote-notice]");
+    if (notice) {
+      notice.textContent = data.notice || "";
+      notice.hidden = !data.notice;
+    }
     quoteError = data.error || "";
     validateSelection();
 
@@ -319,7 +326,6 @@
     if (state.adults + state.children > Number(panel.dataset.capacity)) error = "Превышена вместимость дома. Уменьшите число гостей.";
     if (state.dateFrom && state.dateFrom < todayISO()) error = "Заезд не может быть в прошлом.";
     if (state.dateTo && (!state.dateFrom || state.dateTo <= state.dateFrom)) error = "Дата выезда должна быть позже заезда.";
-    if (state.dateFrom && state.dateTo && (Date.parse(state.dateTo) - Date.parse(state.dateFrom)) / 86400000 > 60) error = "Максимальный срок — 60 ночей.";
     panel.querySelectorAll("[data-booking-open]").forEach(function (button) { button.disabled = Boolean(error); });
     var note = panel.querySelector("[data-error]");
     if (note) { note.textContent = error; note.hidden = !error; }

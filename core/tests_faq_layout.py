@@ -19,9 +19,9 @@ class FaqLayoutTests(SimpleTestCase):
         self.assertEqual(str(layout_richtext(custom, 'about')), custom)
 
     def test_inline_link_and_entities_survive_reference_break(self):
-        source = ('<p>Все скидки действуют при бронировании напрямую — на сайте или '
-                  'через <a href="/route/?x=1&amp;y=2">нас.</a> '
-                  '<em>У сторонних площадок свои цены и свои условия.</em></p>')
+        source = ('<p>Наши скидки действуют только при бронировании '
+                  '<a href="/route/?x=1&amp;y=2">на этом сайте.</a> У других площадок свои '
+                  '<em>цены и условия.</em></p>')
         output = format_answer(source, 'Действуют ли акции при бронировании через другие сайты?')
         self.assertIn('href="/route/?x=1&amp;y=2"', output)
         self.assertIn('<em><br class="faq__reference-break">', output)

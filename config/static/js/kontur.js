@@ -36,6 +36,42 @@
   var help = modal.querySelector("[data-booking-help]");
   var catalog = modal.querySelector("[data-booking-catalog]");
   var selection = modal.querySelector("[data-booking-selection]");
+  var rooms = modal.querySelector("#BookingRoomsWidget");
+  var roomObserver;
+
+  function stopRoomSearch() {
+    if (roomObserver) roomObserver.disconnect();
+    roomObserver = null;
+  }
+
+  // SDK v2 не принимает идентификатор дома. В уже открытом каталоге
+  // ищем только точное название из CMS. Даты и бронь не выбираем за гостя.
+  function revealRoom(name) {
+    stopRoomSearch();
+    if (!rooms || !name || state.failed) return;
+    function findTitle() {
+      if (!modal.open || state.failed) return stopRoomSearch();
+      var titles = Array.from(rooms.querySelectorAll("div, span, h2, h3, h4")).filter(function (el) {
+        return !el.childElementCount && el.textContent.trim() === name && el.getClientRects().length;
+      });
+      if (titles.length !== 1) return;
+      stopRoomSearch();
+      var title = titles[0];
+      title.setAttribute("tabindex", "-1");
+      title.scrollIntoView({ block: "start", behavior: "instant" });
+      title.focus({ preventScroll: true });
+    }
+    if (typeof MutationObserver !== "undefined") {
+      roomObserver = new MutationObserver(findTitle);
+      roomObserver.observe(rooms, {childList: true, subtree: true});
+    }
+    findTitle();
+  }
+
+  // Не сдвигать окно, если гость уже начал заполнять форму.
+  modal.addEventListener("pointerdown", stopRoomSearch);
+  modal.addEventListener("keydown", stopRoomSearch);
+  modal.addEventListener("wheel", stopRoomSearch);
   var hourlyShortcut = modal.querySelector("[data-hourly-shortcut]");
   var hourlyRequested = false;
   if (hourlyShortcut) hourlyShortcut.querySelector("button").addEventListener("click", function () {
@@ -100,6 +136,7 @@
   /* ---------- Резервный сценарий (п. 5.6) ---------- */
   function showFallback(reason, status) {
     if (state.failed) return;
+    stopRoomSearch();
     state.failed = true;
     clearTimeout(state.timer);
     if (state.renderObserver) state.renderObserver.disconnect();
@@ -299,7 +336,7 @@
     hourlyRequested = Boolean(service);
     if (service) {
       parts.push(service);
-      var box = button.closest(".ref-calculator, .service-card");
+      var box = button.closest(".ref-calculator, .service-card") || button.closest(".t-calc");
       var hours = box && box.querySelector("[data-hours-value]");
       var total = box && box.querySelector("[data-hours-total]");
       if (hours) parts.push(hours.textContent.trim());
@@ -459,6 +496,9 @@
     // На телефоне при повторном открытии сохраняется прокрутка каталога.
     // Начинаем с поиска, затем переходим к дому, если его выбрал гость.
     modal.scrollTop = 0;
+    var roomSource = button.hasAttribute("data-pms-name") ? button : panel;
+    state.roomName = houseId && roomSource && roomSource.getAttribute("data-pms-name");
+    if (state.ready) revealRoom(state.roomName);
     if (state.failed || state.ready) return;
 
     if (!config.hotelId) {
@@ -476,6 +516,7 @@
     if (spinner) spinner.hidden = false;
     if (host) host.hidden = false;
     modal.setAttribute("aria-busy", "true");
+    revealRoom(state.roomName);
     var attempt = state.attempt;
     state.timer = setTimeout(function countdown() {
       if (attempt !== state.attempt || state.failed || state.ready) return;
@@ -529,6 +570,7 @@
 
   function closeModal() {
     if (layers && !layers.close()) return;
+    stopRoomSearch();
     if (state.opener && state.opener.getAttribute("data-booking-date-from")) {
       var eventForm = modal.querySelector("[data-fallback-form] form");
       if (eventForm) {

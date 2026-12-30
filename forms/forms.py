@@ -271,8 +271,6 @@ class FallbackBookingForm(BaseRequestForm):
                 self.add_error(field, "Дата не может быть в прошлом.")
         if end and not start:
             self.add_error("date_from", "Укажите дату заезда.")
-        if start and end and (end - start).days > 60:
-            self.add_error("date_to", "Максимальный срок — 60 ночей.")
         if children and (not guests or children >= guests):
             self.add_error("children", "В числе гостей должен быть хотя бы один взрослый.")
         if house:

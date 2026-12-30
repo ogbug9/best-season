@@ -2,7 +2,7 @@
 {% load static wagtailcore_tags media_tags content_tags %}
 {% block body_class %}page-dop page-temp page-service-temp page-service-temp--{{ page.slug }}{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/temp-pages.css' %}?v=20261207-gazebo-price">{% endblock %}
-{% block extra_js %}<script src="{% static 'js/services.js' %}?v=20261206-rates" defer></script><script src="{% static 'js/temp-pages.js' %}?v=20261009-temp" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/services.js' %}?v=20261229-acceptance" defer></script><script src="{% static 'js/temp-pages.js' %}?v=20261009-temp" defer></script>{% endblock %}
 
 {% block content %}
 {% include "core/temp/_head.html" with kicker=svc.kicker back_url=services_url back_label="Все услуги" %}
@@ -52,14 +52,14 @@
 
 {% page_extras page.slug "top" %}
 
-{% if service.is_hourly and service.price and service.slug != "malaya-besedka" %}
+{% if service.is_hourly and service.price %}
 <section class="section">
   <div class="container container--narrow">
     <div class="t-calc" data-reveal>
       <p class="t-kicker">{% cms_label "copy-service-1ade904f48c8" %}</p>
       <h2>{% cms_label "copy-service-d3d81faaa48b" %}</h2>
       {% include "services/_service_extra.html" %}
-      <button type="button" class="btn btn--primary" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">{% cms_text "booking_cta-5d9d7f118153" %}</button>
+      <button type="button" class="btn btn--primary" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">{% cms_text "booking_cta-5d9d7f118153" %}</button>
     </div>
   </div>
 </section>
@@ -176,7 +176,7 @@
     <h2>{% if service.is_hourly %}Забронируйте время{% else %}Расскажите, что задумали{% endif %}</h2>
     <p>{% if service.is_hourly %}Время бронируется заранее. Окончательную сумму подтвердит администратор.{% else %}Ответим в Telegram, подберём время и назовём цену.{% endif %}</p>
     <p class="split__actions">
-      {% if service.is_hourly %}<button type="button" class="btn btn--primary" data-booking-open data-entry-point="5" data-entry-page="{{ page.slug }}">{% cms_text "booking_cta-5d9d7f118153" %}</button>{% endif %}
+      {% if service.is_hourly %}<button type="button" class="btn btn--primary" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">{% cms_text "booking_cta-5d9d7f118153" %}</button>{% endif %}
       {% if ask_url %}<a class="btn {% if service.is_hourly %}btn--outline{% else %}btn--primary{% endif %}" href="{{ ask_url }}" rel="noopener" target="_blank">{% cms_label "copy-service-115f5f9fca90" %}</a>{% endif %}
     </p>
   </div>

@@ -19,7 +19,7 @@
 
     function render() {
       value.textContent = hours + " ч";
-      total.textContent = money((hours < 3 ? shortRate : price) * hours);
+      total.textContent = money((hours < (Number(box.dataset.threshold) || 3) ? shortRate : price) * hours);
       minus.disabled = hours <= MIN;
       plus.disabled = hours >= MAX;
     }

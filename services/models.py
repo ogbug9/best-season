@@ -83,7 +83,11 @@ class Service(models.Model):
 
     @property
     def short_booking_rate(self):
-        return {"russkaya-banya": 2000, "bolshaya-besedka": 5000}.get(self.slug)
+        return {"russkaya-banya": 2000, "malaya-besedka": 2000, "bolshaya-besedka": 5000}.get(self.slug)
+
+    @property
+    def hourly_threshold(self):
+        return 2 if self.slug == "bolshaya-besedka" else 3
 
     @property
     def short_booking_price_display(self):

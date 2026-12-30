@@ -80,9 +80,10 @@ test('new selection invalidates a quote during debounce',async()=>{
   f.requests.find(r=>r.url.startsWith('/price')).resolve({json:async()=>({total:100})});
   await flush();assert.equal(f.nodes['[data-total]'].textContent,'Уточняем расчёт…');
 });
-test('oversized date range blocks all panel entry requests',()=>{
+test('a stay longer than 60 nights passes both dates to the booking request',()=>{
   const f=fixture();f.pick('2099-01-01');f.pick('2099-04-01');
-  assert.equal(f.book.disabled,true);assert.equal(f.open(),false);
+  assert.equal(f.book.disabled,false);assert.equal(f.open(),true);
+  assert.equal(f.fields.date_from.value,'2099-01-01');assert.equal(f.fields.date_to.value,'2099-04-01');
 });
 
 test('checkout field edits checkout instead of starting a new range',()=>{

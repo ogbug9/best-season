@@ -25,9 +25,11 @@
 <section class="section">
   <div class="container container--narrow">
     <h2>{% cms_label "copy-pravila-6ccc209d395b" %}</h2>
+    <p>В обычные даты сумма возврата зависит от того, сколько дней осталось до заезда.</p>
     <ul class="fact-cards cancel-scale">
       {% for value, label in cancel_scale %}<li class="fact-cards__item cancel-scale__item cancel-scale__item--{{ forloop.counter }}" data-reveal><b class="fact-cards__value">{{ value }}</b><span class="fact-cards__label">{{ label }}</span></li>{% endfor %}
     </ul>
+    <p>На праздники вернём всю предоплату при отмене за 14 дней и раньше. Позже возврата нет. Перенести бронь можно не позднее чем за 3 дня до заезда с пересчётом стоимости.</p>
   </div>
 </section>
 
@@ -37,7 +39,8 @@
       <h3>{% cms_label "copy-pravila-bd3f024c0eb0" %}</h3>
       <label>Дата заезда<input type="date" name="arrival"></label>
       <label>Дата отмены<input type="date" name="cancel_date"></label>
-      <label>Внесённая предоплата, ₽<input type="number" name="paid" min="0" step="100" placeholder="например, 8000"></label>
+      <label>Внесённая предоплата, ₽<input type="number" name="paid" min="0" step="0.01" placeholder="например, 8000"></label>
+      <label><input type="checkbox" name="holiday"> Праздничное бронирование (срок отмены 14 дней)</label>
       <output data-cancel-out aria-live="polite"></output>
     </form>
     <form class="rules-calc" data-pet-calc onsubmit="return false" data-reveal>

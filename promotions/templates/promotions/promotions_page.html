@@ -21,6 +21,7 @@
   </div>
   <div class="container container--wide">
     <h1 class="offers-title">{{ page.title }}</h1>
+    <p class="booking-notice">При прямом бронировании на сайте действует наибольшая из подходящих скидок. К ней может добавиться скидка за раннее бронирование. Общий предел — 25%. Уточните применимые акции и итоговую стоимость до оплаты.</p>
     {% if certificate %}
     <section class="promo-certificate-wide" aria-labelledby="promo-certificate-title">
       {% include "promotions/_certificate_image.html" with certificate=certificate photo_class="promo-certificate-wide__photo" loading="eager" only %}

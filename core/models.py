@@ -341,7 +341,7 @@ class SiteSettings(BaseSiteSetting):
         "Разовая доплата за питомца выше 45 см, ₽", default=1500,
     )
     child_free_max_age = models.PositiveSmallIntegerField(
-        "Дети бесплатно до возраста включительно", default=7,
+        "Дети бесплатно до возраста включительно", default=6,
         help_text="Ребёнок этого возраста и младше не оплачивается. "
                   "Старше — считается обычным гостем.",
     )

@@ -191,6 +191,11 @@ class HousePage(Page):
     # --- Расчёт стоимости в блоке бронирования (п. 4.1.1 макета) ---
     # Считаем на сервере: цену нельзя отдавать на откуп тому, что гость
     # подставит в JS. Сезонные исключения — в HousePriceRule.
+    seasonal_plan = models.CharField(
+        "Сезонный расчёт", max_length=12, blank=True, default="",
+        choices=[("", "Только базовая цена"), ("sauna", "Сауна"), ("fireplace", "Камин")],
+        help_text="Для предварительного расчёта на сайте. Цены на конкретные даты ниже имеют приоритет.",
+    )
     price_per_night = models.PositiveIntegerField(
         "Цена за ночь, ₽", null=True, blank=True,
         help_text="Базовая цена расчёта. Если пусто — берётся «Цена от».",
@@ -246,6 +251,7 @@ class HousePage(Page):
         MultiFieldPanel(
             [
                 FieldPanel("price_per_night"),
+                FieldPanel("seasonal_plan"),
                 FieldPanel("pet_fee"),
                 FieldPanel("max_adults"),
                 FieldPanel("max_children"),
@@ -440,6 +446,13 @@ class HousePage(Page):
 
         return f"За каждого платного гостя сверх {rates().guests_included} включённых в цену, за ночь."
 
+    @staticmethod
+    def holiday_rate(day):
+        md = (day.month, day.day)
+        return md >= (12, 30) or md <= (1, 10) or md in {
+            (2, 23), (3, 8), (5, 1), (5, 9), (6, 12), (11, 4)
+        }
+
     def nightly_price(self, day):
         """Цена ночи, начинающейся в этот день.
 
@@ -455,7 +468,21 @@ class HousePage(Page):
         for rule in rules:
             if rule.date_from <= day <= rule.date_to:
                 return rule.price_per_night
-        return self.price_per_night or self.price_from or 0
+        base = self.price_per_night or self.price_from or 0
+        if not self.seasonal_plan:
+            return base
+        sauna = self.seasonal_plan == "sauna"
+        md = (day.month, day.day)
+        if md >= (12, 30) or md <= (1, 2):
+            return 25000 if sauna else 23000
+        if md <= (1, 10):
+            return 20000 if sauna else 17000
+        # Переносы выходных и особые даты задаются в календаре редактором.
+        if self.holiday_rate(day):
+            return 17000 if sauna else 15000
+        if 5 <= day.month <= 9:
+            base = 10000 if sauna else 8500
+        return base + (0, 0, 0, 0, 1000, 2000, 1000)[day.weekday()]
 
     @property
     def other_houses(self):

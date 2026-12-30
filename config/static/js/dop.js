@@ -5,7 +5,9 @@
   "use strict";
 
   function money(value) {
-    return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+    var parts = value.toFixed(2).split(".");
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") +
+      (parts[1] === "00" ? "" : "," + parts[1]) + " ₽";
   }
   function plural(n, one, few, many) {
     var m10 = n % 10, m100 = n % 100;
@@ -62,7 +64,7 @@
       var hours = Number(form.elements[name].value) || 0;
       var rate = Number(form.getAttribute("data-" + name)) || 0;
       var shortRate = Number(form.getAttribute("data-" + name + "-short-rate")) || rate;
-      return hours * (hours < 3 ? shortRate : rate);
+      return hours * (hours < (Number(form.getAttribute("data-" + name + "-threshold")) || 3) ? shortRate : rate);
     }
 
     function render() {
@@ -87,7 +89,10 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             if (current !== revision) return;
-            if (data.error) { out.textContent = data.error; return; }
+            if (data.error || data.total == null) {
+              out.textContent = data.error || data.notice || "Уточните стоимость у администратора.";
+              return;
+            }
             var banya = serviceTotal("banya");
             var besedka = serviceTotal("besedka");
             var total = data.total + banya + besedka;
@@ -95,6 +100,11 @@
               (banya ? "<span>Баня: " + money(banya) + "</span>" : "") +
               (besedka ? "<span>Беседка: " + money(besedka) + "</span>" : "") +
               "<b>Итого ≈ " + money(total) + "</b><span>Предоплата 50%: " + money(total / 2) + "</span>";
+            if (data.notice) {
+              var note = document.createElement("span");
+              note.textContent = data.notice;
+              out.appendChild(note);
+            }
           })
           .catch(function () {
             if (current === revision) out.textContent = "Не получилось посчитать — откройте окно брони или напишите нам.";
@@ -113,14 +123,23 @@
     function render() {
       var arrival = new Date(form.elements.arrival.value);
       var cancel = new Date(form.elements.cancel_date.value);
-      var paid = parseFloat(form.elements.paid.value) || 0;
-      if (isNaN(arrival) || isNaN(cancel)) { out.textContent = "Укажите дату заезда."; return; }
+      var paid = form.elements.paid;
+      var kopecks = Math.round(Number(paid.value) * 100);
+      if (isNaN(arrival) || isNaN(cancel)) { out.textContent = "Укажите даты заезда и отмены."; return; }
+      if (!paid.validity.valid || !Number.isSafeInteger(kopecks) || kopecks < 0) {
+        out.textContent = "Укажите предоплату в рублях с точностью до копейки.";
+        return;
+      }
       var days = Math.round((arrival - cancel) / 86400000);
       if (days < 0) { out.textContent = "Дата отмены позже заезда — проверьте даты."; return; }
-      if (days === 3) { out.textContent = "Условия отмены за 3 дня до заезда уточните у нас."; return; }
-      var share = days >= 7 ? 1 : days >= 4 ? 0.5 : 0;
-      var text = "До заезда " + days + " " + plural(days, "день", "дня", "дней") + ": вернём " + share * 100 + "% предоплаты";
-      if (paid) text += " — " + money(paid * share);
+      var holiday = form.elements.holiday.checked;
+      var share = holiday ? (days >= 14 ? 1 : 0) : days >= 7 ? 1 : days >= 4 ? 0.5 : 0;
+      var text = "До заезда " + days + " " + plural(days, "день", "дня", "дней") + ": расчётный возврат " + share * 100 + "% предоплаты";
+      if (paid.value !== "") {
+        var refund = kopecks * share;
+        text += Number.isInteger(refund) ? " — " + money(refund / 100) :
+          ". Точную сумму с округлением до копейки уточните у администратора";
+      }
       out.textContent = text + ".";
     }
     form.addEventListener("input", render);
@@ -130,7 +149,7 @@
     var out = form.querySelector("[data-pet-out]");
     function render() {
       var fee = parseInt(form.elements.size.value, 10) || 0;
-      out.textContent = "Разовая доплата за питомца: " + money(fee) + ".";
+      out.textContent = "Доплата за питомца — " + money(fee) + ". Уточните итоговую сумму до бронирования.";
     }
     form.addEventListener("input", render);
     render();
@@ -148,7 +167,7 @@
         text = guests + " " + plural(guests, "гость", "гостя", "гостей") + " — " + houses + " " + plural(houses, "домик", "домика", "домиков") + " на ночь.";
         text += houses === 4 ? " Это весь глэмпинг — тариф «Только свои»." : " Можно занять и весь глэмпинг, чтобы рядом никого не было.";
       } else {
-        text = "На ночь размещаем до 16 гостей (4 домика по 4). Днём в беседке «Корабль» — до 80–100 человек: остальные могут приехать на праздник без ночёвки.";
+        text = "На ночь размещаем до 16 гостей (4 домика по 4). Днём в беседке «Корабль» — до 80 человек: остальные могут приехать на праздник без ночёвки.";
       }
       out.textContent = text;
     }
