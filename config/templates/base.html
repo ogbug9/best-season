@@ -50,6 +50,9 @@
     <link rel="stylesheet" href="{% static 'css/buttons.css' %}?v=20261112-cards-faq-fixes">
     <link rel="stylesheet" href="{% static 'css/mobile-words.css' %}?v=20261215-narrow" media="(max-width: 699px)">
 
+    <link rel="stylesheet" href="{% static 'css/site-mobile.css' %}?v=20261230-layout" media="(max-width: 699px)">
+    {% block layout_css %}{% endblock %}
+
     {# Микроразметка организации — п. 10.5 ТЗ #}
     {% organization_schema %}
     {% breadcrumbs_schema %}

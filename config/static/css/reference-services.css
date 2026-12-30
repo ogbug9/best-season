@@ -1,0 +1,52 @@
+/* Макеты 3976:4028, 3976:5085. */
+@media (min-width: 1200px) {
+  .ref-service #main h2 { font-size: 40px; line-height: 42px; }
+  .ref-service #main .ref-tip h2 { line-height: 1.05; }
+  .ref-service #main .ref-section { margin-top: 80px; }
+  .ref-service #main .ref-tip { margin-top: 94px; }
+  .ref-service #main .ref-section:has(.ref-rounds) { max-width: 940px; }
+  .ref-service #main .ref-rounds li { padding-block: 16px; }
+  .ref-service #main .ref-rounds__note { line-height: 24px; }
+  .ref-service #main .ref-timeline { max-width: 919px; min-height: 102px; }
+  .ref-service #main .ref-timeline li { padding-top: 22px; }
+  .ref-service #main .ref-banya-seasons { min-height: 404px; }
+  .ref-service #main .ref-banya-seasons + .ref-actions { margin-top: 24px; }
+  .ref-service #main .ref-pack { padding-inline: 60px; }
+  .ref-service #main .ref-pack .ref-checklist { margin-block: 32px; min-height: 310px; }
+  .ref-service #main .ref-pack > p { line-height: 23px; }
+  .ref-service #main .ref-fit { min-height: 224px; padding-bottom: 21px; }
+  .ref-service #main .ref-fit h2 { line-height: 34px; }
+  .ref-service #main .ref-occasions + .ref-actions { margin-top: 24px; }
+  .ref-service #main .ref-occasions { row-gap: 20px; min-height: 814px; }
+  .ref-service #main { padding-bottom: 0; }
+}
+@media (max-width: 699px) {
+  .ref-service #main { --ref-space: 40px; --ref-h2: 24px; }
+  .ref-service #main .ref-width { width: min(var(--width), 100% - 40px); }
+  .ref-service #main .ref-cover { min-height: 570px; padding-bottom: 40px; }
+  .ref-service #main .ref-cover__body { margin-inline: auto; }
+  .ref-service #main .ref-cover h1 { font-size: clamp(29px, 9.23vw, 36px); line-height: 1.06; }
+  .ref-service #main .ref-section:not(.ref-tip) { margin-top: 40px; }
+  .ref-service #main .ref-section:not(.ref-tip) h2 { font-size: 24px; line-height: 1.18; }
+  .ref-service #main .ref-service-photos { margin-top: 40px; }
+  .ref-service #main :is(.ref-triptych,.ref-service-photos__grid,.ref-occasions) { gap: 10px; }
+  .ref-service #main .ref-service-faq > div { margin-top: 14px; gap: 10px; }
+  .ref-service #main .ref-service-faq summary {
+    min-height: 44px; padding: 10px 16px; font-size: 16px; line-height: 20px;
+  }
+  .ref-service #main .ref-calculator h2 br { display: none; }
+  .ref-service #main .ref-calculator h2 { max-width: none; text-wrap: balance; }
+  .ref-service #main .ref-calculator__copy { width: 100%; }
+  .ref-service #main :is(.ref-gazebo-includes__list,.ref-calculator,.ref-pack) { padding: 24px 20px; min-height: 0; }
+  .ref-service #main .ref-pack .ref-checklist { margin-block: 20px; }
+  .ref-service #main .ref-gazebo-includes { gap: 14px; }
+  .ref-service #main .ref-gazebo-includes .ref-checklist li span:not([aria-hidden]) {
+    width: auto; height: auto; min-width: 0; line-height: inherit;
+    color: inherit; text-align: left; border: 0; flex: 0 1 auto;
+  }
+  .ref-service #main .ref-service-photos--gazebo li:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .ref-service #main .ref-service-photos--gazebo li:last-child:nth-child(even) .ref-photo-card { aspect-ratio: 2/1; }
+  .ref-service #main .ref-rain::after { background: linear-gradient(transparent, rgb(0 0 0 / 64%) 42%, rgb(0 0 0 / 78%)); }
+  .ref-service #main .ref-actions { flex-wrap: wrap; gap: 10px; }
+  .ref-service #main .ref-button { max-width: 100%; min-height: 44px; }
+}

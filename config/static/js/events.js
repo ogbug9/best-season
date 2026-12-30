@@ -1,6 +1,26 @@
 (function () {
   "use strict";
 
+  // Одна модель фильтра для кнопок на компьютере и списка на телефоне.
+  document.querySelectorAll('.page-events [data-chips="month"], .page-events [data-chips="archive"]').forEach(group => {
+    const chips = Array.from(group.querySelectorAll("[data-chip]"));
+    if (!chips.length) return;
+    const select = document.createElement("select");
+    select.className = "event-picker";
+    select.setAttribute("aria-label", group.getAttribute("aria-label"));
+    chips.forEach(chip => {
+      const option = new Option(chip.textContent.trim(), chip.dataset.chip);
+      option.selected = chip.getAttribute("aria-pressed") === "true";
+      select.add(option);
+    });
+    select.addEventListener("change", () => chips[select.selectedIndex].click());
+    group.addEventListener("click", event => {
+      const chip = event.target.closest("[data-chip]");
+      if (chip) select.value = chip.dataset.chip;
+    });
+    group.before(select);
+  });
+
   const gallery = document.querySelector("[data-events-gallery]");
   if (!gallery) return;
   const filters = gallery.querySelector('[data-chips="archive"]');

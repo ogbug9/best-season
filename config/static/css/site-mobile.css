@@ -1,0 +1,47 @@
+/* №116. При нехватке места прокручивается только строка фильтров. */
+.page-territory #main .t-activities .territory__chips {
+  display: flex; flex-wrap: nowrap; justify-content: flex-start;
+  overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none;
+  scroll-snap-type: x proximity; gap: 8px; padding: 4px; margin: -4px -4px 16px;
+}
+.territory__chips::-webkit-scrollbar { display: none; }
+.page-territory #main .territory__chips .filter-chip {
+  flex: none; white-space: nowrap; scroll-snap-align: start;
+  min-height: 44px; padding-inline: 18px;
+}
+
+/* №117. Только советы, без служебных заметок и форм. */
+.site #main .things-tip-wrap { height: auto; padding: 0; transform: none; }
+.site #main :is(.things-tip,.page-pet .x-note,.t-tip,.pn-note[aria-label="Совет"],.ref-tip,.guide-card__tip) {
+  display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  position: relative; inset: auto; transform: none; rotate: none;
+  width: min(100%, 350px); max-width: 100%; margin-inline: auto;
+  height: auto; min-height: 0; padding: 17px 16px 18px;
+  border: 0; border-radius: 12px; box-shadow: none;
+  background: #efe2d4; color: #494949; text-align: left;
+  font: 400 16px/21px var(--font-body); letter-spacing: normal;
+}
+.site #main :is(.pn-note[aria-label="Совет"],.ref-tip) {
+  width: min(350px, 100% - 40px);
+  max-width: min(350px, 100% - 40px);
+}
+.site #main :is(.things-tip,.page-pet .x-note,.things-tip-wrap,.t-tip,.pn-note[aria-label="Совет"],.ref-tip,.guide-card__tip)::before,
+.site #main :is(.things-tip,.page-pet .x-note,.things-tip-wrap,.t-tip,.pn-note[aria-label="Совет"],.ref-tip,.guide-card__tip)::after {
+  content: none;
+}
+.site #main :is(.things-tip,.page-pet .x-note,.t-tip,.pn-note[aria-label="Совет"],.ref-tip) > :is(p,h3) {
+  font: inherit; text-align: left; color: inherit; margin: 0;
+  width: auto; max-width: 100%; padding: 0; letter-spacing: normal;
+}
+.site #main :is(.things-tip,.page-pet .x-note,.t-tip,.pn-note[aria-label="Совет"],.ref-tip,.guide-card__tip) > :first-child {
+  color: #984b22; margin: 0; text-align: left; padding: 0;
+  font: 400 23px/26px var(--font-heading); letter-spacing: 0;
+}
+.site #main :is(.things-tip,.page-pet .x-note,.t-tip,.pn-note[aria-label="Совет"],.ref-tip) :is(.btn,.ref-actions) { margin-top: 8px; }
+.page-pet #main .x-note .x-note__text,
+.page-pet #main .x-note .x-note__text p {
+  margin: 0; padding: 0; font: inherit; color: inherit; text-align: left;
+}
+.page-pet #main .x-note .x-note__text p + p { margin-top: 6px; }
+.site #main .things-tip-section { padding-block: 40px; }
+.site #main .things-tip .x-note__text { text-wrap: pretty; }

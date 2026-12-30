@@ -63,7 +63,7 @@
 .season-calendar__inner { max-width: 1143px; }
 .season-calendar__months { max-width: 770px; margin: 38px auto 20px; }
 .page-events .filter-chip { min-height: 42px; padding: 8px 23px; border-color: var(--c-olive); font-family: var(--font-body); font-size: 16px; font-weight: 400; }
-.season-calendar__month { padding: 32px; border-radius: 40px; color: var(--c-white); background: #463c19; }
+.season-calendar__month { padding: 32px; border-radius: 40px; color: var(--c-white); background: #57563b; }
 .season-calendar__overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) 148px; align-items: center; gap: 20px; min-height: 130px; }
 .season-calendar__current { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: clamp(16px, 1.4vw, 20px); }
 .season-calendar__current::before { width: 14px; height: 14px; border-radius: 50%; background: var(--events-gold); content: ""; }

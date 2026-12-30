@@ -9,6 +9,7 @@
   Кнопка бронирования на первом экране — точка входа №2 из таблицы п. 5.1 ТЗ.
 {% endcomment %}
 
+{% block layout_css %}<link rel="stylesheet" href="{% static 'css/home-layout.css' %}?v=20261230-layout">{% endblock %}
 {% block body_class %}page-home{% endblock %}
 
 
@@ -191,13 +192,14 @@
   <div class="home-bg" aria-hidden="true"><picture class="desktop-background"><source media="(min-width: 900px)" srcset="{% static 'img/home-backgrounds/fon-houses.svg' %}"><img class="home-bg__layer home-bg__layer--houses" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" width="1186" height="1333" alt="" loading="lazy" decoding="async"></picture></div>
   <div class="container">
     <h2 class="section__title section__title--center">{% cms_text "home_page-0dafa11ce08d" %}</h2>
+    <p class="home-houses-lead">Четыре дома — четыре разных характера.<br>Какой выберете Вы?</p>
     <ul class="cards cards--houses">
       {% for house in houses %}
         {% include "houses/_house_card.html" with house=house entry="3" %}
       {% endfor %}
     </ul>
     {% if houses_index %}
-      <p class="home-houses-link center"><a class="btn btn--outline" href="{% pageurl houses_index %}">Смотреть дома</a></p>
+      <p class="home-houses-link center"><a class="btn btn--outline" href="{% pageurl houses_index %}">Познакомиться с домиками поближе <span aria-hidden="true">→</span></a></p>
     {% endif %}
   </div>
 </section>
@@ -217,7 +219,7 @@
       {% endcomment %}
       <li class="mosaic__head">
         <h2 class="section__title">{% cms_text "home_page-5f07fab5a183" %}</h2>
-        {% if page.territory_lead %}<p class="section__lead">{{ page.territory_lead }}</p>{% endif %}
+        {% if page.territory_lead %}<p class="section__lead"><span class="home-desktop-copy">{{ page.territory_lead }}</span><span class="home-mobile-copy">Здесь начинается территория вашего отдыха.<br>Мы устроили всё так, как хотели бы сами.</span></p>{% endif %}
       </li>
       {% for item in territory %}
         {% if item.spacer_before %}
@@ -264,7 +266,7 @@
 {% if nearby %}
 <section class="section home-nearby">
   <div class="container">
-    <h2 class="section__title section__title--center"><span class="home-desktop-copy">{% cms_text "home_page-82c3bd246f5a" %}</span><span class="home-mobile-copy">{% cms_text "home_page-da6258d9e1d3" %}<br>{% cms_text "home_page-51ee4ce808e8" %}</span></h2>
+    <h2 class="section__title section__title--center"><span class="home-desktop-copy">{% cms_text "home_page-82c3bd246f5a" %}</span><span class="home-mobile-copy">{% cms_text "home_page-da6258d9e1d3" %} {% cms_text "home_page-51ee4ce808e8" %}</span></h2>
     <ul class="cards cards--nearby">
       {% for place in nearby %}
         {% comment %}

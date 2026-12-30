@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% load static wagtailcore_tags media_tags content_tags marketing_tags layout_tags %}
+{% block layout_css %}<link rel="stylesheet" href="{% static 'css/events-mobile.css' %}?v=20261230-layout">{% endblock %}
 {% block body_class %}page-dop page-events page-with-section-backgrounds{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'css/events.css' %}?v=20261214-video"><link rel="stylesheet" href="{% static 'css/upcoming-event.css' %}?v=20261121-reference"><link rel="stylesheet" href="{% static 'css/section-backgrounds.css' %}?v=20261123-partners-faq">{% endblock %}
 
-{% block extra_js %}<script defer src="{% static 'js/events.js' %}?v=20261121"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/events.js' %}?v=20261230-layout"></script>{% endblock %}
 {% block content %}
 <section class="section page-head"><div class="container container--narrow">
   <h1>{{ page.title }}</h1><p class="section__lead">{% if page.intro|filled %}{{ page.intro }}{% else %}Поводы, ради которых точно стоит приехать.{% endif %}</p>

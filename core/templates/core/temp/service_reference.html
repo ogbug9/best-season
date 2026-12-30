@@ -1,5 +1,6 @@
 {% extends "core/reference_base.html" %}
 {% load static wagtailcore_tags media_tags reference_pages %}
+{% block layout_css %}<link rel="stylesheet" href="{% static 'css/reference-services.css' %}?v=20261230-layout">{% endblock %}
 {% block body_class %}ref-page ref-page--photo ref-service ref-service--{{ page.slug }}{% endblock %}
 {% block extra_js %}
 <script src="{% static 'js/services.js' %}?v=20261229-acceptance" defer></script>

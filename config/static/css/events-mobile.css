@@ -1,0 +1,86 @@
+/* Мероприятия · 4089:5567. Без JS остаются штатные кнопки фильтров. */
+.page-events .event-picker { display: none; }
+@media (max-width: 699px) {
+  .page-events #main .section { margin-block: 0; padding-block: 20px; }
+  .page-events #main .page-head { padding-top: 104px; padding-bottom: 30px; }
+  .page-events #main .page-head h1 { font: 500 30px/29px var(--font-heading); color: #847f57; margin: 0; }
+  .page-events #main .page-head .section__lead { margin: 10px auto 0; max-width: 289px; font-size: 16px; line-height: 19.2px; }
+  .page-events #main .events-intro { padding-block: 24px; }
+  .page-events #main .events-intro__grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .page-events #main .events-intro h2 { margin: 0; font: 400 32px/32px var(--font-heading); }
+  .page-events #main .events-intro__grid p { margin: 0; font-size: 16px; line-height: 19.2px; }
+  .page-events #main .events-intro__actions { display: grid; gap: 10px; margin-top: 24px; }
+  .page-events #main .section__title { font: 400 24px/31.5px var(--font-heading); margin: 0; text-align: center; color: #494949; }
+  .page-events #main .events-upcoming { padding-top: 40px; }
+  .page-events #main .events-list { margin-top: 14px; gap: 24px; }
+  .page-events #main .events-card {
+    position: relative; display: flex; flex-direction: column; align-items: stretch;
+    padding: 0 0 14px; gap: 24px; border-radius: 20px; background: #fff;
+  }
+  .page-events #main .events-card__media {
+    order: -1; margin: 0; width: 100%; height: auto; aspect-ratio: 350/285;
+    overflow: hidden; border-radius: 20px;
+  }
+  .page-events #main .events-card__media :is(picture,img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .page-events #main .events-card__body { position: static; padding: 0 14px; gap: 0; }
+  .page-events #main .events-card__date {
+    position: absolute; z-index: 1; top: 10px; left: 10px;
+    background: #847f57; color: white; padding: 8px 20px; max-width: calc(100% - 20px);
+    margin: 0; border-radius: 14px; font: 400 16px/22.8px var(--font-body);
+  }
+  .page-events #main .events-card h3 { margin: 0; max-width: 300px; font: 400 20px/27.3px var(--font-heading); }
+  .page-events #main .events-card__description { margin-top: 10px; font: 400 14px/17px var(--font-body); }
+  .page-events #main .events-card__actions { display: grid; gap: 10px; max-width: 278px; margin: 24px auto 0; }
+  .page-events #main .events-card__actions .btn { padding-inline: 12px; width: 100%; min-height: 40px; font-size: 16px; }
+  .page-events #main .events-card__meta {
+    margin: 0 14px; width: auto; border-radius: 10px; background: #e9d8ca;
+    text-align: center; font: 400 12px/15px var(--font-body); padding: 14px;
+  }
+  .page-events #main .event-picker {
+    display: block; height: 42px; margin: 14px auto; max-width: 100%;
+    color: #3a3c15; border: 1px solid #847f57; border-radius: 21px;
+    background: transparent; text-align: center; font: 400 16px/19.2px var(--font-body);
+    padding: 0 20px; cursor: pointer; width: 160px; field-sizing: content; min-width: 156px;
+  }
+  @supports (field-sizing: content) { .page-events #main .event-picker { width: auto; } }
+  .page-events #main .event-picker + .chips { display: none; }
+  .page-events #main :is(.season-calendar__inner,.events-gallery__inner) > p.center {
+    margin: 0 auto; font-size: 14px; line-height: 17px; max-width: 350px; text-wrap: balance;
+  }
+  .page-events #main .season-calendar__month {
+    background: #57563b; padding: 20px; border-radius: 30px; color: white;
+    width: 100%; margin: 0 auto;
+  }
+  .page-events #main .season-calendar__overview {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 6px; align-items: center;
+  }
+  .page-events #main .season-calendar__current { margin: 0 0 6px; font-size: 14px; line-height: 19.52px; }
+  .page-events #main .season-calendar__month h3 { font: 400 clamp(19px,6.15vw,24px)/32px var(--font-heading); }
+  .page-events #main .season-calendar__weekends { grid-area: 1 / 2; padding: 14px; max-width: 119px; margin: 0; font-size: 15px; line-height: 20px; }
+  .page-events #main .season-calendar__weekends strong { margin: 0; font: 400 54px/54px var(--font-heading); }
+  .page-events #main .season-calendar__highlights { grid-column: 1 / -1; gap: 10px; margin: 0; }
+  .page-events #main .season-calendar__highlights li { font: 400 14px/20px var(--font-body); gap: 6px; }
+  .page-events #main :is(.season-calendar__holiday,.season-calendar__activities) {
+    margin-top: 20px; padding-top: 16px; display: flex; flex-direction: column; align-items: start; gap: 10px;
+  }
+  .page-events #main .season-calendar__holiday strong { font-size: 18px; }
+  .page-events #main .season-calendar__activities ul { margin: 0; gap: 8px; }
+  .page-events #main .season-calendar__activities li { min-height: 36px; width: auto; padding: 7px 14px; font: 400 14px/20px var(--font-body); }
+  .page-events #main .season-calendar__inner p.season-calendar__note { color: #75716b; margin-top: 14px; }
+  .page-events #main .events-gallery__track { margin: 14px 0; }
+  .page-events #main .events-archive__feature { display: grid; grid-template-columns: minmax(0,1fr); margin-top: 14px; gap: 40px; }
+  .page-events #main .events-archive__feature h3 { font: 400 16px/21px var(--font-heading); }
+  .page-events #main .events-archive__feature p { margin: 6px 0; font-size: 14px; line-height: 17px; }
+  .page-events #main .events-archive__feature .btn { margin-top: 8px; width: 100%; }
+  .page-events #event-form .form { padding: 20px; border-radius: 20px; }
+  .page-events #event-form .form__title { font: 400 24px/30px var(--font-heading); text-align: left; margin: 0; }
+  .page-events #event-form .form__grid { gap: 16px; }
+  .page-events #event-form .form__label { font: 400 14px/17px var(--font-body); }
+  .page-events #main .events-faq .faq-reference__questions { margin-top: 14px; gap: 10px; }
+  .page-events #main .events-faq summary { min-height: 40px; padding: 10px 16px; font: 400 16px/20px var(--font-body); }
+}
+@media (max-width: 365px) {
+  .page-events #main .season-calendar__weekends { padding: 8px; font-size: 13px; max-width: 93px; }
+  .page-events #main .season-calendar__month { padding-inline: 14px; }
+  .page-events #main .season-calendar__weekends strong { font-size: 40px; }
+}
