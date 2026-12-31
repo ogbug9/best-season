@@ -20,7 +20,7 @@
     <p>Топим заранее, к тому часу,<br class="ref-desktop-break"> который вы назовёте. Вам остаётся<br class="ref-desktop-break"> прийти и ничего больше не планировать.</p>
     <ul class="ref-cover__facts ref-list">
       {% if service.price %}<li>от <strong>{{ service.price_display }} ₽</strong> в час</li>{% endif %}
-      <li>вместимость до <strong>10</strong> человек</li>
+      <li>вместимость <strong>10–12</strong> человек</li>
     </ul>
     {% else %}
     <h1>Беседка «Корабль»</h1>
@@ -96,7 +96,7 @@
     </article>
     {% endfor %}
   </div>
-  <div class="ref-actions ref-actions--center"><button type="button" class="btn btn--primary ref-button" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button></div>
+  <div class="ref-actions ref-actions--center"><button type="button" class="btn btn--primary ref-button" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">Уточнить время</button></div>
 </section>
 
 <section class="ref-section ref-width ref-pack ref-center" style="--width: 583px" data-pack="{{ page.slug }}">
@@ -143,7 +143,7 @@
     <h2>Дождь<br>ничего не меняет</h2>
     <p>Беседка крытая и отапливается печью, поэтому планировать можно без оглядки на прогноз. В дождь здесь, честно говоря, даже атмосфернее: шум по крыше, огонь и никто никуда не торопится.</p>
     <p>Зимой можем затопить заранее — скажите, к какому часу.</p>
-    <button type="button" class="btn ref-button ref-button--white" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">Свободные даты</button>
+    <button type="button" class="btn ref-button ref-button--white" data-booking-open data-hourly-service="{{ service.name }}" data-entry-point="5" data-entry-page="{{ page.slug }}">Уточнить время</button>
   </div>
 </section>
 

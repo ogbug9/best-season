@@ -148,9 +148,12 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-pet-calc]"), function (form) {
     var out = form.querySelector("[data-pet-out]");
     function render() {
-      var size = form.elements.size;
-      out.textContent = "Доплату за питомца (" + size.options[size.selectedIndex].text +
-        ") уточните у администратора до бронирования.";
+      var small = form.elements.small, large = form.elements.large;
+      var amount = small.valueAsNumber * Number(small.dataset.petPrice) +
+          large.valueAsNumber * Number(large.dataset.petPrice);
+      out.textContent = small.validity.valid && large.validity.valid && Number.isSafeInteger(amount)
+        ? "За всех питомцев за всю поездку — " + money(amount) + "."
+        : "Укажите количество питомцев каждого размера целым числом от нуля.";
     }
     form.addEventListener("input", render);
     render();

@@ -258,7 +258,7 @@ class FallbackBookingForm(BaseRequestForm):
             "date_from": "Заезд",
             "date_to": "Выезд",
             "guests": "Гостей",
-            "message": "Пожелания",
+            "message": "Желаемые услуги, время и другие пожелания",
         }
 
     def clean(self):

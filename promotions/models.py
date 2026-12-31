@@ -173,7 +173,17 @@ class PromotionsPage(Page):
         from core.models import FaqItem
 
         context = super().get_context(request)
-        context["promotions"] = [p for p in Promotion.objects.all() if p.is_active]
+        offers = list(Promotion.objects.all())
+        context["promotions"] = [p for p in offers if p.is_active]
+        # Guests may be planning a stay in the other season. Respect editorial
+        # visibility and fixed campaign dates even when previewing its scale.
+        today = timezone.localdate()
+        context["stay_seasons"] = [
+            (p.public_title, p.duration_discounts) for p in offers
+            if p.is_visible and p.is_published and p.duration_discounts
+            and (not p.date_from or p.date_from <= today)
+            and (not p.date_to or p.date_to >= today)
+        ]
         context["certificate"] = next((p for p in context["promotions"]
                                        if p.slug == "podarochnyy-sertifikat"), None)
         context["duration_discounts"] = next((p.duration_discounts for p in context["promotions"]

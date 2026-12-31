@@ -31,7 +31,7 @@ function fixture(options = {}) {
   const fallbackForm = node('fallback-form');
   nodes['[data-fallback-form] form, form[data-fallback-form]'] = fallbackForm;
   if (options.fields) nodes['[data-fallback-form] form'] = {elements: options.fields};
-  for (const name of ['host', 'fallback', 'loading', 'note', 'retry', 'help', 'catalog', 'selection']) {
+  for (const name of ['host', 'fallback', 'loading', 'note', 'retry', 'help', 'catalog', 'selection', 'online']) {
     nodes['[data-booking-' + name + ']'] = node(name);
   }
   const host = nodes['[data-booking-host]']; host.id = 'BookingFormWidget'; host.hidden = true;
@@ -328,14 +328,18 @@ test('hourly reminder keeps the calculator estimate only for the current opening
   f.click('[data-booking-open]', undefined, {'data-hourly-service': 'Русская баня'});
   const shortcut = f.nodes['[data-hourly-shortcut]'];
   assert.equal(shortcut.hidden, true);
-  f.frame(); f.load();
-  assert.equal(shortcut.hidden, false);
+  f.frame();
+  assert.equal(f.scripts.length, 0);
+  assert.equal(f.fallback.hidden, false);
+  assert.equal(f.nodes['[data-booking-online]'].hidden, true);
   assert.match(f.nodes['[data-booking-selection]'].textContent, /Русская баня.*2 ч.*4 000 ₽/);
-  assert.match(f.nodes['[data-booking-note]'].textContent, /вручную/);
+  assert.match(f.nodes['[data-booking-note]'].textContent, /Заявка на услугу/);
   assert.match(fields.calculation.value, /Русская баня.*2 ч/);
   assert.equal(f.nodes.hourlyText.hidden, false);
   assert.equal(f.nodes.houseText.hidden, true);
   f.close(); f.open();
+  assert.equal(f.nodes['[data-booking-online]'].hidden, false);
+  assert.equal(f.fallback.hidden, true);
   assert.equal(f.nodes.hourlyText.hidden, true);
   assert.equal(f.nodes.houseText.hidden, false);
   assert.equal(fields.calculation.value, '');

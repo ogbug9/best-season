@@ -21,7 +21,7 @@
   </div>
   <div class="container container--wide">
     <h1 class="offers-title">{{ page.title }}</h1>
-    <p class="booking-notice">При прямом бронировании на сайте действует наибольшая из подходящих скидок. К ней может добавиться скидка за раннее бронирование. Общий предел — 25%. Уточните применимые акции и итоговую стоимость до оплаты.</p>
+    <p class="booking-notice">До бронирования выберите акцию и укажите даты в заявке. Администратор проверит условия и выдаст промокод. В январе, на Новый год и в праздничные выходные, включая переносы, действуют только специальные промокоды.</p>
     {% if certificate %}
     <section class="promo-certificate-wide" aria-labelledby="promo-certificate-title">
       {% include "promotions/_certificate_image.html" with certificate=certificate photo_class="promo-certificate-wide__photo" loading="eager" only %}
@@ -50,7 +50,11 @@
         </div>
         <div class="promo__copy">
           <h2 class="promo__title">{{ promo.public_title|linebreaksbr }}</h2>
-          {% if promo.short_description %}
+          {% if promo.slug == 'gostepriimstvo' %}
+            <p class="promo__text">При прямой брони вас ждёт подарок от хозяев. Уточните у администратора, какой подарок доступен на ваши даты.</p>
+          {% elif promo.slug == 'den-rozhdeniya' %}
+            <p class="promo__text">Скидка 15% по разовому промокоду. Напишите до бронирования. Документ покажите при заселении, отправлять фото заранее не нужно.</p>
+          {% elif promo.short_description %}
             <p class="promo__text">
               <span class="home-desktop-copy">{{ promo.short_description|promotion_description|linebreaksbr }}</span>
               <span class="home-mobile-copy">{{ promo.short_description|mobile_promotion_description|linebreaksbr }}</span>
@@ -63,11 +67,7 @@
             <p class="promo__text">{% cms_text "promotions_page-97b8783453d5" %} {{ promo.date_to|date:"d.m.Y" }}</p>
           {% endif %}
         </div>
-        {% if promo.cta_type == 'request' %}
-          <a class="btn btn--primary promo__book" href="?promotion={{ promo.slug }}#promotion-request" data-promotion-request-open data-form-type="{{ promo.request_form_type }}" data-topic="Акция: {{ promo.public_title }}">{{ promo.button_label }}</a>
-        {% else %}
-          <button type="button" class="btn btn--primary promo__book" data-booking-open data-entry-point="7">{{ promo.button_label }}</button>
-        {% endif %}
+        <a class="btn btn--primary promo__book" href="?promotion={{ promo.slug }}#promotion-request" data-promotion-request-open data-form-type="{{ promo.request_form_type }}" data-topic="Акция: {{ promo.public_title }}">Уточнить акцию</a>
       </li>
       {% endif %}
       {% endfor %}
@@ -78,18 +78,23 @@
     {% endif %}
 
 
-    {% if duration_discounts %}
-    <section class="duration-discounts" aria-labelledby="duration-discounts-title">
-      <h2 id="duration-discounts-title">{% cms_label "copy-promotions-page-0f8c3fc9b741" %}</h2>
-      <p>{% cms_label "copy-promotions-page-03ece5925301" %}</p>
+    <section class="duration-discounts" aria-labelledby="stay-offers-title">
+      <h2 id="stay-offers-title">Скидки на проживание</h2>
+      {% if stay_seasons %}
+      <p id="duration-discounts-title">Сезон определяем по дате заезда на всю поездку. В январе и на праздничные даты эта шкала не действует.</p>
+      {% for title, scale in stay_seasons %}
+      <h3>{{ title }}</h3>
       <ul>
-        <li><span>{% cms_label "copy-promotions-page-528e3ef890e0" %}</span><span class="duration-discounts__bar" aria-hidden="true"><i></i></span><strong>{% cms_label "copy-promotions-page-027cb7f75b53" %}</strong></li>
-        {% for nights, discount in duration_discounts %}
-        <li><span>От {{ nights }} суток</span><span class="duration-discounts__bar duration-discounts__bar--{% cycle 'three' 'five' 'seven' %}" aria-hidden="true"><i></i></span><strong>−{{ discount }}%</strong></li>
+        <li><span>1–2 ночи</span><strong>Без скидки</strong></li>
+        {% for nights, discount in scale %}
+        <li><span>От {{ nights }} ночей</span><span class="duration-discounts__bar duration-discounts__bar--{% cycle 'three' 'five' 'seven' %}" aria-hidden="true"><i></i></span><strong>−{{ discount }}%</strong></li>
         {% endfor %}
       </ul>
+      {% endfor %}
+      {% endif %}
+      <p>За 3 дня до заезда или ближе действует горящая скидка 10%. Из обычных скидок выбираем наибольшую. Только раннее бронирование за 21 день и более даёт ещё 5%. Общий предел — 25%.</p>
+      <p>Пятница за полцены и четыре будних дня по цене трёх не суммируются со скидкой за три ночи. За развёрнутый отзыв после поездки можно получить бонус 500 ₽. Он не уменьшает цену текущей брони.</p>
     </section>
-    {% endif %}
   </div>
 </section>
 {% include "includes/faq_section.html" with promotion_faq=True %}

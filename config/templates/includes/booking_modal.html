@@ -32,7 +32,15 @@
     </p>
 
     <p class="booking-modal__lead" data-booking-selection hidden></p>
-    <p class="booking-notice">Если цена или условия в окне отличаются от расчёта на сайте, уточните их у администратора до оплаты. Для нескольких домов оставьте одну заявку с пожеланиями.</p>
+    <p class="booking-notice" data-house-copy>
+      При прямой брони предоплата — 50% стоимости дома, остаток при заселении.
+      Подготовьте <strong>5 000 ₽ наличными</strong> на залог за дом при заезде.
+      Услуги оплачиваются отдельно после подтверждения администратором.
+      До оплаты уточните у нас свободные даты, скидки и любые расхождения в условиях.
+    </p>
+    <p class="booking-notice" data-hourly-copy hidden>Укажите дату и желаемое время. Оплата только после подтверждения услуги администратором. Заявка не гарантирует бронь.</p>
+    <div data-booking-online>
+    <button type="button" class="btn btn--outline" data-booking-request>Заявка на дом и услуги</button>
     {% if s.booking_show_hourly %}
       <div data-hourly-shortcut hidden>
         <button type="button" class="btn btn--primary" aria-controls="BookingHourlyWidget">Перейти к бане и беседкам</button>
@@ -72,6 +80,8 @@
       <button type="button" class="btn btn--outline" data-booking-request>{% cms_text "booking_modal-40bcd1704497" %}</button>
     </div>
 
+    </div>
+
     {% comment %} ---- Резервный блок, п. 5.6.2 ---- {% endcomment %}
     <div class="booking-fallback" data-booking-fallback hidden>
       {% comment %}
@@ -80,6 +90,7 @@
         словом «недоступно» незачем. Второй текст показывается, когда
         виджет действительно не поднялся.
       {% endcomment %}
+      <div data-fallback-status>
       <p class="booking-fallback__note" data-fallback-note-idle role="status">
         <span data-house-copy>{% cms_text "booking_modal-1c2b1f9736f4" %}</span>
         <span data-hourly-copy hidden>Оставьте заявку. Мы уточним свободное время и стоимость. Отправка заявки не подтверждает бронирование.</span>
@@ -95,6 +106,7 @@
         {% cms_text "booking_modal-298e41327fee" %}
       </button>
 
+      </div>
       <div data-fallback-form>
         {% include "forms/request_form.html" with form=fallback_booking_form form_type="fallback" %}
       </div>
@@ -102,10 +114,10 @@
       <p class="booking-fallback__contacts">
         {% firstof s.telegram_chat_url s.telegram_url as telegram %}
         {% if telegram %}
-          <a class="btn btn--outline" href="{% marketing_url telegram 'booking_modal' 'Здравствуйте! Не получилось забронировать на сайте' %}" rel="noopener" target="_blank">{% cms_text "booking_modal-5de96583a02b" %}</a>
+          <a class="btn btn--outline" href="{% marketing_url telegram 'booking_modal' 'Здравствуйте! Хочу уточнить доступность и стоимость' %}" rel="noopener" target="_blank">{% cms_text "booking_modal-5de96583a02b" %}</a>
         {% endif %}
         {% if s.whatsapp_url %}
-          <a class="btn btn--outline" href="{% marketing_url s.whatsapp_url 'booking_modal' 'Здравствуйте! Не получилось забронировать на сайте' %}" rel="noopener" target="_blank">{% cms_text "booking_modal-3adb5333cfe3" %}</a>
+          <a class="btn btn--outline" href="{% marketing_url s.whatsapp_url 'booking_modal' 'Здравствуйте! Хочу уточнить доступность и стоимость' %}" rel="noopener" target="_blank">{% cms_text "booking_modal-3adb5333cfe3" %}</a>
         {% endif %}
         {% if s.phone %}
           <a class="btn btn--outline" href="tel:{{ s.phone }}">{{ s.phone_display|default:s.phone }}</a>

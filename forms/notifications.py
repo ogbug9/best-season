@@ -29,7 +29,7 @@ TIMEOUT_SECONDS = 5
 
 def _lines(submission):
     rows = [
-        f"Заявка: {submission.get_form_type_display()}",
+        f"[Сайт] Заявка: {submission.get_form_type_display()}",
         f"Имя: {submission.name}",
     ]
     if submission.form_type == FormType.FALLBACK and submission.pk:

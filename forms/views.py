@@ -198,7 +198,7 @@ def widget_error(request):
         from .notifications import send_service_message
 
         sent = send_service_message(
-            "⚠️ Сбой виджета бронирования\n"
+            "[Сайт] ⚠️ Сбой виджета бронирования\n"
             f"Время сигнала: {timezone.localtime():%d.%m.%Y %H:%M:%S %Z}\n"
             f"Причина: {reason}\nЭтап: {phase}\nСтатус виджета: {status}\n"
             f"Страница: {page}\nТочка входа: {entry_point} {source}\n\n"

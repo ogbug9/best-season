@@ -29,6 +29,8 @@
   }
   var host = modal.querySelector("[data-booking-host]");
   var fallback = modal.querySelector("[data-booking-fallback]");
+  var online = modal.querySelector("[data-booking-online]");
+  var fallbackStatus = modal.querySelector("[data-fallback-status]");
   var spinner = modal.querySelector("[data-booking-loading]");
   var noteBox = modal.querySelector("[data-booking-note]");
   var defaultNote = noteBox && noteBox.textContent;
@@ -141,11 +143,12 @@
     clearTimeout(state.timer);
     if (state.renderObserver) state.renderObserver.disconnect();
 
+    if (online) online.hidden = true;
     if (spinner) spinner.hidden = true;
     if (host) host.hidden = true;
     if (catalog) catalog.hidden = true;
     if (hourlyShortcut) hourlyShortcut.hidden = true;
-    if (noteBox) noteBox.hidden = true;
+    if (noteBox) noteBox.hidden = !state.contextService;
     if (fallback) fallback.hidden = false;
     if (help) help.hidden = true;
     modal.removeAttribute("aria-busy");
@@ -367,7 +370,7 @@
       copy.hidden = copy.hasAttribute("data-hourly-copy") !== serviceOnly;
     });
     if (noteBox) noteBox.textContent = serviceOnly
-      ? "Выберите услугу, дату и время вручную. Наличие и итоговую стоимость покажет система бронирования."
+      ? "Заявка на услугу"
       : defaultNote;
     if (calculation.length) {
       selection.textContent = "Ваш выбор — " + calculation.join(" · ") + ".";
@@ -460,7 +463,13 @@
       return;
     }
     if (form) prepareRequest(form, service, weekend);
+    // A service inquiry needs no vendor script or widget failure event.
+    // Keep any previously mounted SDK intact for the next house search.
     state.contextService = service;
+    if (online) online.hidden = Boolean(service) || state.failed;
+    if (fallbackStatus) fallbackStatus.hidden = Boolean(service);
+    if (fallback) fallback.hidden = Boolean(!service && !state.failed);
+    if (noteBox) noteBox.hidden = Boolean(!service && state.failed);
     if (form && button.getAttribute("data-booking-date-from")) {
       // HotelWidget не принимает даты при открытии. Передаём их в памятку
       // гостю и в резервную заявку, чтобы даты были видны в обоих сценариях.
@@ -475,7 +484,7 @@
     // Имя страницы — отдельным параметром: номер точки входа по ТЗ не меняется
     // (docs/dop-stranicy/README.md, «Аналитика»).
     var entryPage = button.getAttribute("data-entry-page");
-    track("booking_widget_open", entryPage ? { entry_point: state.entryPoint, page: entryPage } : { entry_point: state.entryPoint });
+    track(service ? "service_request_open" : "booking_widget_open", entryPage ? { entry_point: state.entryPoint, page: entryPage } : { entry_point: state.entryPoint });
 
     // Прокрутку страницы фиксируем: п. 5.2 требует, чтобы при закрытии гость
     // вернулся на то же место. Без этого фон уезжает наверх на мобильных.
@@ -496,6 +505,10 @@
     // На телефоне при повторном открытии сохраняется прокрутка каталога.
     // Начинаем с поиска, затем переходим к дому, если его выбрал гость.
     modal.scrollTop = 0;
+    if (service) {
+      modal.removeAttribute("aria-busy");
+      return;
+    }
     var roomSource = button.hasAttribute("data-pms-name") ? button : panel;
     state.roomName = houseId && roomSource && roomSource.getAttribute("data-pms-name");
     if (state.ready) revealRoom(state.roomName);
@@ -512,6 +525,7 @@
   }
 
   function startLoading() {
+    if (online) online.hidden = false;
     clearTimeout(state.timer);
     if (spinner) spinner.hidden = false;
     if (host) host.hidden = false;
@@ -612,6 +626,7 @@
     }
     if (event.target.closest("[data-booking-retry]")) retry();
     if (event.target.closest("[data-booking-request]")) {
+      if (fallbackStatus) fallbackStatus.hidden = true;
       if (fallback) fallback.hidden = false;
       var idle = modal.querySelector("[data-fallback-note-idle]");
       var error = modal.querySelector("[data-fallback-note-error]");

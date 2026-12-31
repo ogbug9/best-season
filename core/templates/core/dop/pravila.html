@@ -45,7 +45,8 @@
     </form>
     <form class="rules-calc" data-pet-calc onsubmit="return false" data-reveal>
       <h3>{% cms_label "copy-pravila-1d6a517e2ecc" %}</h3>
-      <label>Рост в холке<select name="size"><option value="{{ pet_small_fee|stringformat:'d' }}">до 45 см</option><option value="{{ pet_large_fee|stringformat:'d' }}">выше 45 см</option></select></label>
+      <label>До 45 см в холке включительно<input type="number" name="small" min="0" step="1" value="1" data-pet-price="{{ pet_small_fee|stringformat:'d' }}" required></label>
+      <label>Выше 45 см<input type="number" name="large" min="0" step="1" value="0" data-pet-price="{{ pet_large_fee|stringformat:'d' }}" required></label>
       <output data-pet-out aria-live="polite"></output>
       <p class="guide__note">{% cms_label "copy-pravila-3d7abda67325" %}</p>
     </form>
